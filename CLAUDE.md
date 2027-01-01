@@ -1,0 +1,92 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Smart-home lighting: a Lattice MachXO5 FPGA drives 64 PWM channels, controlled over UART by ESP32-C3 firmware.
+
+## Commands
+
+Run from the repository root.
+
+**RTL regression** (Questa, about 25 s; exit code 0 = pass; needs a licensed install):
+
+```
+vsim -c -do sim/run.do
+```
+
+**One clock/baud configuration** (after the regression has compiled the library; run from `sim/.regression`):
+
+```
+vsim -c -t 1fs -gg_CLK_FREQ=22500000 -gg_BAUD_RATE=115200 work.rtl_regression_tb -do "run -all; quit -f"
+```
+
+- The testbench has no per-test selection; a configuration is the smallest unit. Look for `ALL RTL REGRESSION TESTS PASSED`.
+- The Questa license allows one session at a time, so never run simulations in parallel.
+- `vopt` errors about `_deps` or `@_opt` mean the generated library is stale: delete `sim/.regression` and rerun.
+- `rtl/uart/questa_uart_tb.do` is for the Questa GUI; it fails in batch mode. `sim/top_tb.v` is for waveforms, not pass/fail.
+
+**RTL regression without Questa** (GHDL; repeat the last line for each clock/baud pair in `sim/regression.do`):
+
+```
+mkdir -p /tmp/ghdl
+ghdl -a --std=08 --workdir=/tmp/ghdl rtl/uart/uart.vhd rtl/pwm/pwm.vhd rtl/pwm/beat.vhd rtl/registers/reg.vhd rtl/arbiter/arbiter.vhd rtl/top.vhd sim/rtl_regression_tb.vhd
+ghdl -r --std=08 --workdir=/tmp/ghdl rtl_regression_tb -gg_CLK_FREQ=22500000 -gg_BAUD_RATE=115200
+```
+
+**Firmware** (compile only, Windows PowerShell):
+
+```
+.\dora_soba\build_firmware.ps1 -Target sender
+.\dora_soba\build_firmware.ps1 -Target receiver
+```
+
+This needs `arduino-cli.exe` and `secrets.h` in `dora_soba/` (neither is in git) and the `esp32:esp32` core. The protocol tests are `static_assert`s in `*_protocol_checks.cpp`, so a successful build is the test. To check only the protocol headers, without the ESP32 toolchain:
+
+```
+g++ -std=gnu++17 -fsyntax-only dora_soba/light_protocol_checks.cpp
+g++ -std=gnu++17 -fsyntax-only dora_soba/bridge_protocol_checks.cpp
+```
+
+Don't compile `dora_soba/` as one sketch: it holds several independent programs.
+
+**FPGA bitstream**: open `radiant/radiant.rdf` in Lattice Radiant and run the `impl_1` flow (Synplify, top `top`). `radiant/.gitignore` excludes the pin constraints (`input.pdc`) and strategy (`radiant1.sty`), so a fresh clone lacks them.
+
+**Verification status** (2027-01-01): the GHDL regression passed in all three configurations and the `g++` checks passed. The Questa commands, the PowerShell firmware build and the Radiant flow were not run when this file was checked; only their scripts and paths were compared with the repository.
+
+## Architecture
+
+```
+buttons -> ESP32 sender --ESP-NOW--> ESP32 receiver --UART--> FPGA -> 64 PWM outputs
+           (dora_soba.ino)           (blinds_receiver_UDP.ino)
+           Python/UDP port 5000 -----^
+```
+
+In the FPGA (`rtl/top.vhd`): `uart` -> `arbiter` (command FSM) -> `reg` (register bank) -> 64 x `pwm`, all stepped by one shared `beat`.
+
+- **The same raw frames travel end to end.** Write: `4B addr len-1 data... 0D`, no reply. Read: `B4 addr len-1`, reply `87 data... 6D`. Parse by length, since data may contain marker bytes.
+- **Register map** (`rtl/registers/reg.vhd`). Each 64-bit field is 8 bytes, lowest byte = channels 0..7. A mask selects which channels the following write may change.
+
+  | Address | Field |
+  | --- | --- |
+  | `00`-`01` | Initial duty, 12 bits used, low byte first |
+  | `02`-`09` / `0A`-`11` | Enable mask / enable state |
+  | `12`-`19` / `1A`-`21` | Increment mask / one-clock increment pulses |
+  | `22`-`29` / `2A`-`31` | Decrement mask / one-clock decrement pulses |
+
+- **A protocol or register change spans** `arbiter.vhd`/`reg.vhd`, the model in `sim/rtl_regression_tb.vhd`, `light_protocol.h`, `bridge_protocol.h` and their checks, the Python scripts, `dora_soba/README.md` and the register map above.
+- **On/off state comes from FPGA readback**, never optimistically from a button press. Duty cannot be read back, and dim commands must not be retried because each one applies another step.
+- **Initial duty is global** and loads only while a channel is disabled, so set it before enabling channels.
+- **The clock is fixed at 22.5 MHz by the PLL IP.** To change it, regenerate the IP and update `g_CLK_FREQ` and its assertion in `top.vhd` together.
+
+`dora_soba/README.md` covers queueing, timeouts and reply routing in the firmware.
+
+## Conventions
+
+- RTL must stay VHDL-93 compatible; only testbenches use VHDL-2008.
+- Use `numeric_std`, asynchronous active-high `i_rst`, and direct `entity work.x` instantiation (components only for the vendor IP).
+- Prefixes: `i_`/`o_` ports, `s_` combinational, `r_` registered, `g_` generics, `c_` constants, `t_` types, `p_` processes. Existing entity names are lowercase. Comment ports and signals with `--!`.
+- FSMs separate the state register, next-state logic and outputs, as in `arbiter.vhd`.
+- A new RTL file must be added to both `sim/regression.do` and `radiant/radiant.rdf`.
+- Keep the `syn_preserve` attributes on the UART input synchronizer.
+- `dora_soba/blinds_receiver_UDP/` is a manual copy of the receiver and protocol files for Arduino IDE. The build script uses the originals in `dora_soba/`; edit those, then update the copy.
+- Credentials live in `dora_soba/secrets.h`, which must stay untracked. To create it, copy `dora_soba/secrets.example.h` and fill it in; the standalone `blinds_receiver_UDP/` folder needs its own copy. `run_ard.bat` reads `OTA_PASSWORD` from it. Never print or commit its values.
