@@ -1,6 +1,6 @@
 # Wall buttons for the blinds
 
-`blind_buttons.vhd` handles the two wall buttons of one blind; `top.vhd` has one per blind.
+`top.vhd` connects each button straight to its relay, ORed with the blind's UART control.
 The inputs are active low: a pull-up holds the pin high and the button connects it to GND.
 The headers J4 and J5 have no GND pin, so take GND from elsewhere on the board.
 
@@ -28,16 +28,11 @@ supply is 3.3 V, not 5 V. `pins.pdc` also turns on the FPGA's own pull-ups.
 
 ## Behavior
 
-Same as the buttons in `dora_soba.ino`:
-
-- Press while stopped: the blind moves. A short press keeps it moving to the end.
-- Hold longer than 400 ms: the blind stops on release.
-- Press either button while it moves: the blind stops.
-
-After a restart each blind opens and closes fully (`g_SELF_SETUP`), also without an ESP32,
-and ignores all commands until done. A later UART setup can change the travel time.
-For up and down commands the last one wins: the blind stops, pauses 1.6 s, then reverses.
-
-The ESP32 button sender does not know about movements started or stopped on the wall. After a
-wall stop, its first press may therefore only send a stop, and its own travel timeout can
-stop a movement that was started on the wall in the meantime.
+- A relay is on while its button is held or while UART control moves the blind.
+- Nothing stops up and down of one blind from being on together: this happens when both
+  buttons are held, or a button is held against a running UART movement.
+- There is no debouncing and no pause between directions: change direction only after the
+  blind has stopped.
+- The UART control does not see the buttons. Its position count is wrong after a blind was
+  moved on the wall, so an ESP32 command may then stop early or not move the blind at all.
+  A new setup (opening and closing fully) corrects it.

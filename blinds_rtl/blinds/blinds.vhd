@@ -9,9 +9,7 @@ entity blinds is
         --! Generic parameters can be added here if needed
         g_timer : integer := 100; --! Default timer value for timing operations
         g_dly_timer : integer := 50; --! Default timer value for delay operations
-        N_BASE_ADDR : integer := 0; --! Base address for the blinds registers
-        g_RST_TIMER_LIMIT : integer := 0; --! Travel limit after reset, in beats
-        g_RST_INIT_EN : std_logic := '0' --! '1' = open and close fully after reset without a UART write
+        N_BASE_ADDR : integer := 0 --! Base address for the blinds registers
     );
     port (
         i_clk   : in std_logic; --! Clock signal
@@ -24,13 +22,9 @@ entity blinds is
         o_rdata : out std_logic_vector(7 downto 0); --! Read data bus for register access
 
         o_relay_up : out std_logic; --! Output signal to control the relay for opening
-        o_relay_down : out std_logic; --! Output signal to control the relay for closing
+        o_relay_down : out std_logic --! Output signal to control the relay for closing
 
-        i_up_set : in std_logic := '0'; --! One-clock pulse from the wall buttons: start opening
-        i_down_set : in std_logic := '0'; --! One-clock pulse from the wall buttons: start closing
-        i_stop : in std_logic := '0'; --! One-clock pulse from the wall buttons: stop
-        o_ready : out std_logic; --! Opening and closing after a restart is done, commands are accepted
-        o_moving : out std_logic --! An up or down command is active, from UART or wall buttons
+        
     );
 end entity blinds;
 
@@ -74,7 +68,6 @@ architecture rtl of blinds is
     signal r_up_clear : std_logic; --! Clear register for up command when up level is reached
     signal s_down_clear : std_logic; --! Clear register for down command when down level is reached
     signal r_down_clear : std_logic; --! Clear register for down command when down level is reached
-    signal r_ready : std_logic; --! Set after the opening and closing that follows a restart
 
 begin
     assert g_timer >= 0 and g_timer <= 65535
@@ -86,9 +79,7 @@ begin
 
     reg_blinds_inst : entity work.reg_blinds
     generic map (
-        N_BASE_ADDR => N_BASE_ADDR,
-        g_RST_TIMER_LIMIT => g_RST_TIMER_LIMIT,
-        g_RST_INIT_EN => g_RST_INIT_EN
+        N_BASE_ADDR => N_BASE_ADDR
     )
     port map (
         i_clk => i_clk,
@@ -102,11 +93,7 @@ begin
         o_up => s_up,
         o_down => s_down,
         i_up_clear => r_up_clear,
-        i_down_clear => r_down_clear,
-        i_cmd_en => r_ready,
-        i_up_set => i_up_set,
-        i_down_set => i_down_set,
-        i_stop => i_stop
+        i_down_clear => r_down_clear
     );
 
 
@@ -203,7 +190,7 @@ begin
                             if (s_up = '1') then
                                 s_fsm <= UP_USER_OPEN;
                             else
-                                s_fsm <= WAIT_1s_CLOSED; --! Command was withdrawn in the same clock
+                                s_fsm <= UP_FULLY_OPEN;
                             end if;
                         else
                             s_fsm <= UP_WAIT; --! Stay in UP_WAIT until timer expires
@@ -273,7 +260,7 @@ begin
                         if (s_down = '1') then
                             s_fsm <= DOWN_USER_CLOSED;
                         else
-                            s_fsm <= WAIT_1s_CLOSED; --! Command was withdrawn in the same clock
+                            s_fsm <= DOWN_FULLY_CLOSED;
                         end if;
                     else
                         s_fsm <= DOWN_WAIT; --! Stay in DOWN_WAIT until timer expires
@@ -497,22 +484,6 @@ begin
         end if;
     end process p_fsm_data_sync;
 
-    --! Commands are accepted only after the blind has opened and closed fully.
-    p_ready : process(i_clk, i_rst)
-    begin
-        if i_rst = '1' then
-            r_ready <= '0';
-        elsif rising_edge(i_clk) then
-            if (s_init_en = '0' or r_fsm = IDLE or r_fsm = WAIT_INIT) then
-                r_ready <= '0';
-            elsif (r_fsm = WAIT_CMD) then
-                r_ready <= '1';
-            end if;
-        end if;
-    end process p_ready;
-
-    o_ready <= r_ready;
-    o_moving <= s_up or s_down;
     o_relay_up <= r_relay_up;
     o_relay_down <= r_relay_down;
 end architecture;

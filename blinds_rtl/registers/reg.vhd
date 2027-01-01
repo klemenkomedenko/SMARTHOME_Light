@@ -6,9 +6,7 @@ use ieee.math_real.all;
 
 entity reg_blinds is
     generic (
-        N_BASE_ADDR : integer := 8; --! First register address of this blind
-        g_RST_TIMER_LIMIT : integer := 0; --! Travel limit after reset, in beats
-        g_RST_INIT_EN : std_logic := '0' --! '1' = the blind is set up after reset without a UART write
+        N_BASE_ADDR : integer := 8 --! Number of blinds
     );
     port (
         i_clk   : in std_logic;
@@ -25,12 +23,9 @@ entity reg_blinds is
         o_down : out std_logic;
 
         i_up_clear : in std_logic;
-        i_down_clear : in std_logic;
+        i_down_clear : in std_logic
 
-        i_cmd_en : in std_logic; --! Up and down commands are accepted; '0' clears and ignores them
-        i_up_set : in std_logic; --! One-clock pulse from the wall buttons: start opening
-        i_down_set : in std_logic; --! One-clock pulse from the wall buttons: start closing
-        i_stop : in std_logic --! One-clock pulse from the wall buttons: clear both commands
+        
     );
 end entity reg_blinds;
 
@@ -46,7 +41,7 @@ begin
     p_timer_limit : process(i_clk, i_rst)
     begin
         if (i_rst = '1') then
-            r_timer_limit <= std_logic_vector(to_unsigned(g_RST_TIMER_LIMIT, r_timer_limit'length));
+            r_timer_limit <= (others => '0');
         elsif rising_edge(i_clk) then
             if (i_we = '1' and i_addr = std_logic_vector(to_unsigned(N_BASE_ADDR+0, i_addr'length))) then
                 r_timer_limit(7 downto 0) <= i_wdata;
@@ -63,7 +58,7 @@ begin
     p_init_en : process(i_clk, i_rst)
     begin
         if (i_rst = '1') then
-            r_init_en <= g_RST_INIT_EN;
+            r_init_en <= '0';
         elsif rising_edge(i_clk) then
             if (i_we = '1' and i_addr = std_logic_vector(to_unsigned(N_BASE_ADDR+2, i_addr'length))) then
                 r_init_en <= i_wdata(0);
@@ -73,32 +68,36 @@ begin
         end if;
     end process;
 
-    --! Up and down commands. Only one can be set: the last one wins, and the blind
-    --! then stops and pauses before it moves the other way.
-    p_cmd : process(i_clk, i_rst)
+    p_up : process(i_clk, i_rst)
     begin
         if (i_rst = '1') then
             r_up <= '0';
+        elsif rising_edge(i_clk) then
+            if (i_we = '1' and i_addr = std_logic_vector(to_unsigned(N_BASE_ADDR+3, i_addr'length))) then
+                r_up <= i_wdata(0);
+            else
+                if (i_up_clear = '1') then
+                    r_up <= '0';
+                else
+                    r_up <= r_up;
+                end if;
+            end if;
+        end if;
+    end process;
+
+    p_down : process(i_clk, i_rst)
+    begin
+        if (i_rst = '1') then
             r_down <= '0';
         elsif rising_edge(i_clk) then
-            if (i_cmd_en = '0' or i_stop = '1') then
-                r_up <= '0';
-                r_down <= '0';
-            elsif (i_we = '1' and i_addr = std_logic_vector(to_unsigned(N_BASE_ADDR+3, i_addr'length))) then
-                r_up <= i_wdata(0);
-                r_down <= r_down and not i_wdata(0);
-            elsif (i_we = '1' and i_addr = std_logic_vector(to_unsigned(N_BASE_ADDR+4, i_addr'length))) then
+            if (i_we = '1' and i_addr = std_logic_vector(to_unsigned(N_BASE_ADDR+4, i_addr'length))) then
                 r_down <= i_wdata(0);
-                r_up <= r_up and not i_wdata(0);
-            elsif (i_up_set = '1') then
-                r_up <= '1';
-                r_down <= '0';
-            elsif (i_down_set = '1') then
-                r_up <= '0';
-                r_down <= '1';
             else
-                r_up <= r_up and not i_up_clear;
-                r_down <= r_down and not i_down_clear;
+                if (i_down_clear = '1') then
+                    r_down <= '0';
+                else
+                    r_down <= r_down;
+                end if;
             end if;
         end if;
     end process;

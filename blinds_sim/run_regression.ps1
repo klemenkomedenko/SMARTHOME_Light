@@ -12,8 +12,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot create simulation library' }
     $sources = @(
         'blinds_rtl/registers/reg.vhd', 'blinds_rtl/blinds/blinds.vhd',
-        'blinds_rtl/beat/beat.vhd', 'blinds_rtl/buttons/blind_buttons.vhd',
-        'blinds_rtl/reley_lights/reley_lights.vhd',
+        'blinds_rtl/beat/beat.vhd', 'blinds_rtl/reley_lights/reley_lights.vhd',
         'blinds_rtl/uart/uart.vhd', 'blinds_rtl/arbiter/arbiter.vhd', 'blinds_rtl/top.vhd',
         'blinds_sim/rtl_units_tb.vhd', 'blinds_sim/uart_regression_tb.vhd',
         'blinds_sim/top_regression_tb.vhd', 'blinds_sim/wall_buttons_tb.vhd'

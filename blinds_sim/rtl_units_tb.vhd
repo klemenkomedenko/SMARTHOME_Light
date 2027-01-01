@@ -268,18 +268,6 @@ begin
         wr(2, 0); wr(2, 1);
         for i in 1 to 2 loop idle_cycles(4); pulse; end loop;
         assert relay_up = '1' and relay_down = '0' report "Homing did not restart after pause" severity failure;
-        -- A command withdrawn at any clock after it was given must not run the full travel.
-        beat <= '1'; tick(clk, 60);
-        for is_up in 0 to 1 loop
-            for k in 0 to 6 loop
-                -- Move to the middle first, so both directions have travel left.
-                wr(4, 1); tick(clk, 30); wr(3, 1); tick(clk, 3); wr(3, 0); tick(clk, 12);
-                wr(4 - is_up, 1);
-                if k > 0 then tick(clk, k); end if;
-                wr(4 - is_up, 0); tick(clk, 3);
-                idle_cycles(20);
-            end loop;
-        end loop;
         report "PASS: blinds calibration, restart pause, endpoints, release, limit changes, fast beat, disable and reset";
         std.env.finish;
     end process;
