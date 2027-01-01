@@ -166,6 +166,10 @@ FPGA produces an arbitrarily late valid response; the raw protocol has no IDs.
   treats the blind as stopped, so the next press moves it at once. Set it above the
   blind's full travel time; a shorter value stops it early. At startup the sender
   also writes this time to the blind FPGA as that blind's travel limit.
+- The FPGA ignores a blind's buttons until it has received this setup, so the
+  sender repeats it every `BLIND_SETUP_RESEND_MS` (5 s). A blind that is already
+  set up does not react. One that lost its setup, for example because its FPGA
+  restarted, opens and closes fully and then accepts buttons again.
 
 ## Delivery and limitations
 

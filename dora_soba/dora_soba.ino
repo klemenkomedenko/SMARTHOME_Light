@@ -52,6 +52,8 @@ const uint8_t BLIND_TRAVEL_MAX_S = 131;
 // Stop has no reply and is safe to repeat, so a lost packet is covered.
 const uint8_t BLIND_STOP_REPEATS = 3; // Extra sends after the first
 const unsigned long BLIND_STOP_REPEAT_MS = 100;
+// How often each blind's setup is sent again. The FPGA ignores buttons without it.
+const unsigned long BLIND_SETUP_RESEND_MS = 5000;
 // One command changes duty by one count; a full sweep takes 409.5 seconds.
 // Preserve the existing pacing instead of flooding the radio with a burst.
 const unsigned long DIM_STEP_MS = 100;
@@ -258,8 +260,10 @@ void onLightReceive(const esp_now_recv_info_t *info, const uint8_t *data, int le
 int getBlindButtonState(BlindButton &button);
 void handleBlindButton(Blind &blind, BlindButton &button);
 void sendBlindCommandPacket(Blind &blind, uint8_t addr, uint8_t data);
-void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[]);
+void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[], bool logPacket);
 void sendBlindInitPacket(Blind &blind);
+void sendBlindEnablePacket(Blind &blind, bool logPacket);
+void resendBlindSetup();
 uint8_t blindTravelSeconds(const Blind &blind);
 void sendBlindBothStop(Blind &blind, BlindButton &triggeringButton);
 void sendBlindStopPackets(Blind &blind);
@@ -372,6 +376,7 @@ void loop() {
     handleBlindButton(myBlinds[i], myBlinds[i].btnDown);
     serviceBlind(myBlinds[i]);
   }
+  resendBlindSetup();
 }
 
 void addEspNowPeer(const uint8_t receiverMac[], const char* receiverName) {
@@ -914,10 +919,10 @@ void handleBlindButton(Blind &blind, BlindButton &button) {
 
 void sendBlindCommandPacket(Blind &blind, uint8_t addr, uint8_t data) {
   const uint8_t payload[] = {data};
-  sendBlindRawPacket(blind, addr, 0x00, payload);
+  sendBlindRawPacket(blind, addr, 0x00, payload, true);
 }
 
-void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[]) {
+void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[], bool logPacket) {
   const size_t dataBytes = (size_t)length + 1;
   const size_t packetBytes = 3 + dataBytes + 1;
 
@@ -932,6 +937,11 @@ void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_
   packet[2] = length;
   memcpy(&packet[3], data, dataBytes);
   packet[3 + dataBytes] = PACKET_EOP;
+
+  if (!logPacket) {
+    esp_now_send(blind.receiverMac, packet, packetBytes);
+    return;
+  }
 
   Serial.printf("[BLINDS %s -> %s] 0x%02X 0x%02X 0x%02X", blind.name, blind.receiverName, PACKET_HEADER, addr, length);
   for (size_t i = 0; i < dataBytes; i++) {
@@ -948,13 +958,35 @@ uint8_t blindTravelSeconds(const Blind &blind) {
   return blind.travelSeconds > BLIND_TRAVEL_MAX_S ? BLIND_TRAVEL_MAX_S : blind.travelSeconds;
 }
 
+// Startup only: switching setup off and on makes the blind open and close fully.
 void sendBlindInitPacket(Blind &blind) {
+  const uint16_t travelLimit = blindTravelSeconds(blind) * 500U;
+  const uint8_t payload[] = {lowByte(travelLimit), highByte(travelLimit), 0x00};
+  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload, true);
+  sendBlindEnablePacket(blind, true);
+}
+
+void sendBlindEnablePacket(Blind &blind, bool logPacket) {
   // 500 steps of 2 ms per second, low byte first.
   const uint16_t travelLimit = blindTravelSeconds(blind) * 500U;
-  uint8_t payload[] = {lowByte(travelLimit), highByte(travelLimit), 0x00};
-  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload);
-  payload[2] = 0x01;
-  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload);
+  const uint8_t payload[] = {lowByte(travelLimit), highByte(travelLimit), 0x01};
+  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload, logPacket);
+}
+
+// Covers a lost setup packet and a restarted FPGA. A blind that is already set up
+// does not react; one that lost its setup opens and closes fully, as at startup.
+// Blinds take turns, so the receiver queue never gets a burst.
+void resendBlindSetup() {
+  static unsigned long lastSentAt = millis();
+  static int nextBlind = 0;
+  const unsigned long interval = BLIND_SETUP_RESEND_MS / (NUM_BLINDS > 0 ? NUM_BLINDS : 1);
+
+  if (NUM_BLINDS == 0 || millis() - lastSentAt < interval) {
+    return;
+  }
+  lastSentAt = millis();
+  sendBlindEnablePacket(myBlinds[nextBlind], false);
+  nextBlind = (nextBlind + 1) % (NUM_BLINDS > 0 ? NUM_BLINDS : 1);
 }
 
 void sendBlindBothStop(Blind &blind, BlindButton &triggeringButton) {
