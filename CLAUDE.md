@@ -81,6 +81,7 @@ In the FPGA (`rtl/top.vhd`): `uart` -> `arbiter` (command FSM) -> `reg` (registe
 - **Full-range dimming takes 10 s**: 100 dim commands, one per `DIM_STEP_MS` (100 ms) in the sender, each `g_DIM_STEP` (41) counts in `rtl/top.vhd`. Change them together.
 - **Firmware never blocks on WiFi.** Both sketches hold the same `serviceWiFi()` code; only `radioBusy()` and the OTA names differ, so change both.
 - **Initial duty is global** and loads only while a channel is disabled, so set it before enabling channels.
+- **Pin order follows the boards.** `radiant/input.pdc` numbers PWM channels in header pin order on the carry board; `blinds_radiant_1/pins.pdc` numbers blinds and on/off relays in relay order on the relay board. When a pin moves, update the tables and drawings in `pcb/` too.
 - **The clock is fixed at 22.5 MHz by the PLL IP.** To change it, regenerate the IP and update `g_CLK_FREQ` and its assertion in `top.vhd` together.
 
 `dora_soba/README.md` covers queueing, timeouts and reply routing in the firmware.
