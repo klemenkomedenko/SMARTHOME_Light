@@ -21,6 +21,7 @@
 // ============================================================
 
 #include <WiFi.h>
+#include <Preferences.h>
 #include <ArduinoOTA.h>
 #include <esp_now.h>
 #include <esp_wifi.h>
@@ -54,7 +55,8 @@ const uint8_t BLIND_STOP_REPEATS = 3; // Extra sends after the first
 const unsigned long BLIND_STOP_REPEAT_MS = 100;
 // How often each blind's setup is sent again. The FPGA ignores buttons without it.
 const unsigned long BLIND_SETUP_RESEND_MS = 5000;
-// One command changes duty by one count; a full sweep takes 409.5 seconds.
+// The FPGA changes duty by g_DIM_STEP (41) per command, so the full range takes
+// 100 commands: 10 seconds.
 // Preserve the existing pacing instead of flooding the radio with a burst.
 const unsigned long DIM_STEP_MS = 100;
 const unsigned long LIGHT_POLL_MS = 500;
@@ -66,14 +68,30 @@ const uint16_t DEFAULT_BRIGHTNESS = 2048; // Half of the 4096-step PWM period
 static_assert(DEFAULT_BRIGHTNESS <= LightRtl::MAX_DUTY, "Initial duty exceeds 12 bits");
 const uint8_t ESPNOW_CHANNEL = 1;
 const char* OTA_HOSTNAME = "dora_soba";
-const unsigned long WIFI_CONNECT_TIMEOUT_MS = 15000;
-const unsigned long WIFI_CHECK_INTERVAL_MS = 30000;
+// WiFi is only needed for OTA. It is searched for in the background, one
+// channel at a time, so the radio is never away from the ESP-NOW channel for long.
+const unsigned long WIFI_CONNECT_TIMEOUT_MS = 10000;
+const unsigned long WIFI_RETRY_MS = 30000;            // Pause after a failed connection
+const unsigned long WIFI_SCAN_CHANNEL_MS = 120;       // Time away from ESP-NOW per scan
+const unsigned long WIFI_FIRST_SCAN_INTERVAL_MS = 100; // First pass over all channels
+const unsigned long WIFI_SCAN_INTERVAL_MS = 5000;     // Every later scan
+const unsigned long WIFI_MAX_DEFER_MS = 60000;        // Scan at the latest after this long
+const unsigned long WIFI_STATUS_INTERVAL_MS = 30000;
+const uint8_t WIFI_CHANNEL_COUNT = 13;
 
 uint8_t activeEspNowChannel = ESPNOW_CHANNEL;
-bool espNowReady = false;
 bool otaReady = false;
-bool wifiWasConnected = false;
-unsigned long lastWiFiCheckMs = 0;
+bool startupPacketsSent = false;
+
+enum class WiFiLink : uint8_t { SEARCHING, SCANNING, CONNECTING, CONNECTED };
+WiFiLink wifiLink = WiFiLink::SEARCHING;
+uint8_t lastWiFiChannel = ESPNOW_CHANNEL; // Where the router was last seen
+uint8_t wifiFirstScans = 0;               // Channels done in the first pass
+uint8_t wifiSweepChannel = 0;
+bool wifiScanKnownNext = true;
+unsigned long wifiStepAt = 0;             // Last scan, connection start or status check
+unsigned long wifiWaitMs = 0;
+unsigned long lastChannelCheckMs = 0;
 
 // ============================================================
 // Packet format
@@ -233,12 +251,16 @@ const int NUM_BLINDS = sizeof(myBlinds) / sizeof(myBlinds[0]);
 // Forward declarations
 // ============================================================
 void addEspNowPeer(const uint8_t receiverMac[], const char* receiverName);
-void refreshEspNowPeers();
-bool setEspNowFallbackChannel();
-void syncEspNowChannelWithWiFi();
-void connectWiFiForOta();
-void startWiFiConnection();
-void checkWiFiForOta();
+void setupWiFi();
+void serviceWiFi();
+bool radioBusy();
+uint8_t nextWiFiScanChannel();
+void searchWiFiAgain(unsigned long waitMs);
+void useEspNowFallbackChannel();
+void handleWiFiConnected();
+void rememberWiFiChannel(uint8_t channel);
+bool anyButtonDown();
+void sendStartupPackets();
 void setupOta();
 void warnIfPinConflict(int firstPin, const char* firstName, int secondPin, const char* secondName);
 
@@ -277,7 +299,7 @@ void onSendCallback(const wifi_tx_info_t *info, esp_now_send_status_t status);
 // ============================================================
 void setup() {
   Serial.begin(115200);
-  delay(2000);
+  delay(300);
 
   for (int i = 0; i < NUM_LIGHT_BUTTONS; i++) {
     pinMode(lightButtons[i].pin, INPUT_PULLUP);
@@ -295,24 +317,10 @@ void setup() {
     }
   }
 
-  connectWiFiForOta();
-
-  if (WiFi.status() == WL_CONNECTED) {
-    activeEspNowChannel = WiFi.channel();
-  } else {
-    if (!setEspNowFallbackChannel()) {
-      while (true) delay(1000);
-    }
-  }
+  setupWiFi();
 
   Serial.print("Sender MAC address: ");
   Serial.println(WiFi.macAddress());
-  Serial.printf("ESP-NOW channel: %u\n", activeEspNowChannel);
-  if (activeEspNowChannel != ESPNOW_CHANNEL) {
-    Serial.printf("WARNING: WiFi is on channel %u, not configured channel %u. ESP-NOW receivers must use the same channel.\n",
-      activeEspNowChannel,
-      ESPNOW_CHANNEL);
-  }
 
   if (esp_now_init() != ESP_OK) {
     Serial.println("ESP-NOW init failed!");
@@ -320,7 +328,6 @@ void setup() {
   }
 
   esp_now_register_send_cb(onSendCallback);
-  espNowReady = true;
   setupLightReadback();
 
   for (int i = 0; i < NUM_LIGHT_BUTTONS; i++) {
@@ -346,12 +353,10 @@ void setup() {
       }
     }
     Serial.println();
-    sendLightBrightness(lightButtons[i]);
   }
 
   for (int i = 0; i < NUM_BLINDS; i++) {
     Serial.printf("%s up pin=%d down pin=%d sends to %s\n", myBlinds[i].name, myBlinds[i].btnUp.pin, myBlinds[i].btnDown.pin, myBlinds[i].receiverName);
-    sendBlindInitPacket(myBlinds[i]);
   }
 }
 
@@ -359,10 +364,24 @@ void setup() {
 // Main loop
 // ============================================================
 void loop() {
-  checkWiFiForOta();
+  serviceWiFi();
 
-  if (otaReady && WiFi.status() == WL_CONNECTED) {
+  if (otaReady && wifiLink == WiFiLink::CONNECTED) {
     ArduinoOTA.handle();
+  }
+
+  // The radio is on another channel for a moment. A press ends the scan early and
+  // is handled as soon as the radio is back.
+  if (wifiLink == WiFiLink::SCANNING) {
+    if (anyButtonDown()) esp_wifi_scan_stop();
+    return;
+  }
+
+  // Wait for the first WiFi search, because the receivers follow the router's
+  // channel. A button press does not wait.
+  if (!startupPacketsSent && (wifiLink == WiFiLink::CONNECTED || anyButtonDown() ||
+      (wifiLink == WiFiLink::SEARCHING && wifiFirstScans >= WIFI_CHANNEL_COUNT))) {
+    sendStartupPackets();
   }
 
   serviceLightTransport();
@@ -376,7 +395,9 @@ void loop() {
     handleBlindButton(myBlinds[i], myBlinds[i].btnDown);
     serviceBlind(myBlinds[i]);
   }
-  resendBlindSetup();
+  if (startupPacketsSent) {
+    resendBlindSetup();
+  }
 }
 
 void addEspNowPeer(const uint8_t receiverMac[], const char* receiverName) {
@@ -390,7 +411,7 @@ void addEspNowPeer(const uint8_t receiverMac[], const char* receiverName) {
 
   esp_now_peer_info_t peerInfo = {};
   memcpy(peerInfo.peer_addr, receiverMac, 6);
-  peerInfo.channel = activeEspNowChannel;
+  peerInfo.channel = 0; // Whatever channel the radio is on
   peerInfo.encrypt = false;
 
   if (esp_now_add_peer(&peerInfo) != ESP_OK) {
@@ -399,135 +420,171 @@ void addEspNowPeer(const uint8_t receiverMac[], const char* receiverName) {
   }
 }
 
-void refreshEspNowPeers() {
-  if (!espNowReady) {
-    return;
-  }
-
+bool anyButtonDown() {
   for (int i = 0; i < NUM_LIGHT_BUTTONS; i++) {
-    for (int destinationIndex = 0; destinationIndex < LIGHT_DESTINATION_SLOTS; destinationIndex++) {
-      LightDestination &destination = lightButtons[i].destinations[destinationIndex];
-      if (destination.receiverMac != nullptr && esp_now_is_peer_exist(destination.receiverMac)) {
-        esp_now_del_peer(destination.receiverMac);
-      }
-      addEspNowPeer(destination.receiverMac, destination.receiverName);
-    }
+    if (digitalRead(lightButtons[i].pin) == LOW) return true;
   }
-
   for (int i = 0; i < NUM_BLINDS; i++) {
-    if (esp_now_is_peer_exist(myBlinds[i].receiverMac)) {
-      esp_now_del_peer(myBlinds[i].receiverMac);
+    if (digitalRead(myBlinds[i].btnUp.pin) == LOW || digitalRead(myBlinds[i].btnDown.pin) == LOW) return true;
+  }
+  return false;
+}
+
+// Postpones WiFi scans while a button, command or reply needs the radio.
+bool radioBusy() {
+  for (int i = 0; i < NUM_BLINDS; i++) {
+    if (myBlinds[i].stopRepeatsLeft > 0) return true;
+  }
+  return anyButtonDown() || pendingLightRead >= 0 || urgentLightRead >= 0 || lightWriteCount > 0;
+}
+
+void sendStartupPackets() {
+  startupPacketsSent = true;
+  for (int i = 0; i < NUM_LIGHT_BUTTONS; i++) {
+    sendLightBrightness(lightButtons[i]);
+  }
+  for (int i = 0; i < NUM_BLINDS; i++) {
+    sendBlindInitPacket(myBlinds[i]);
+  }
+}
+
+void setupWiFi() {
+  WiFi.persistent(false);
+  WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false);
+  WiFi.setAutoReconnect(false); // Its scans would take the radio away from ESP-NOW
+  Preferences storage;
+  if (storage.begin("wifi", true)) { // Fails until a channel has been saved
+    const uint8_t channel = storage.getUChar("channel", ESPNOW_CHANNEL);
+    if (channel >= 1 && channel <= WIFI_CHANNEL_COUNT) lastWiFiChannel = channel;
+    storage.end();
+  }
+  useEspNowFallbackChannel();
+}
+
+// Kept over a restart, so the router is found quickly after a power cut.
+void rememberWiFiChannel(uint8_t channel) {
+  if (channel == lastWiFiChannel || channel < 1 || channel > WIFI_CHANNEL_COUNT) return;
+  lastWiFiChannel = channel;
+  Preferences storage;
+  if (storage.begin("wifi", false)) {
+    storage.putUChar("channel", channel);
+    storage.end();
+  }
+}
+
+// Never blocks. Call from every loop().
+void serviceWiFi() {
+  const unsigned long now = millis();
+  const bool connected = WiFi.status() == WL_CONNECTED;
+
+  if (connected && wifiLink != WiFiLink::CONNECTED) {
+    handleWiFiConnected();
+    return;
+  }
+
+  switch (wifiLink) {
+    case WiFiLink::SEARCHING: {
+      if (now - lastChannelCheckMs >= 1000) {
+        lastChannelCheckMs = now;
+        if (WiFi.channel() != ESPNOW_CHANNEL) useEspNowFallbackChannel();
+      }
+      const unsigned long waited = now - wifiStepAt;
+      if (waited < wifiWaitMs || (radioBusy() && waited < WIFI_MAX_DEFER_MS)) return;
+      wifiStepAt = now;
+      wifiWaitMs = wifiFirstScans < WIFI_CHANNEL_COUNT ? WIFI_FIRST_SCAN_INTERVAL_MS : WIFI_SCAN_INTERVAL_MS;
+      // One channel, this network only, also when its name is hidden.
+      if (WiFi.scanNetworks(true, true, false, WIFI_SCAN_CHANNEL_MS, nextWiFiScanChannel(), WIFI_SSID) == WIFI_SCAN_RUNNING) {
+        wifiLink = WiFiLink::SCANNING;
+      }
+      return;
     }
-    addEspNowPeer(myBlinds[i].receiverMac, myBlinds[i].receiverName);
+
+    case WiFiLink::SCANNING: {
+      const int found = WiFi.scanComplete();
+      if (found == WIFI_SCAN_RUNNING) return;
+      const int32_t channel = found > 0 ? WiFi.channel(0) : 0;
+      WiFi.scanDelete();
+      wifiStepAt = now;
+      if (channel == 0) {
+        wifiLink = WiFiLink::SEARCHING;
+        return;
+      }
+      Serial.printf("WiFi found on channel %d, connecting\n", static_cast<int>(channel));
+      wifiLink = WiFiLink::CONNECTING;
+      WiFi.setAutoReconnect(true); // Only until connected or timed out
+      WiFi.begin(WIFI_SSID, WIFI_PASSWORD, channel);
+      return;
+    }
+
+    case WiFiLink::CONNECTING:
+      if (now - wifiStepAt >= WIFI_CONNECT_TIMEOUT_MS) {
+        Serial.printf("WiFi connection failed with status %d\n", WiFi.status());
+        wifiFirstScans = WIFI_CHANNEL_COUNT;
+        searchWiFiAgain(WIFI_RETRY_MS);
+      }
+      return;
+
+    case WiFiLink::CONNECTED:
+      if (!connected) {
+        Serial.println("WiFi connection lost; ESP-NOW continues without it");
+        wifiFirstScans = 0;
+        searchWiFiAgain(0);
+      } else if (now - wifiStepAt >= WIFI_STATUS_INTERVAL_MS) {
+        wifiStepAt = now;
+        const uint8_t channel = WiFi.channel();
+        if (channel != 0 && channel != activeEspNowChannel) {
+          Serial.printf("WiFi channel changed from %u to %u\n", activeEspNowChannel, channel);
+          activeEspNowChannel = channel;
+          rememberWiFiChannel(channel);
+        }
+        Serial.printf("WiFi OK, RSSI: %d dBm\n", WiFi.RSSI());
+      }
+      return;
   }
 }
 
-bool setEspNowFallbackChannel() {
-  WiFi.disconnect(false);
-  esp_err_t channelResult = esp_wifi_set_channel(ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE);
-  if (channelResult != ESP_OK) {
-    Serial.println("Failed to set ESP-NOW fallback channel!");
-    return false;
+// First every channel once, starting where the router was last seen. After that
+// alternate between that channel and the others.
+uint8_t nextWiFiScanChannel() {
+  if (wifiFirstScans < WIFI_CHANNEL_COUNT) {
+    return (lastWiFiChannel - 1 + wifiFirstScans++) % WIFI_CHANNEL_COUNT + 1;
   }
+  wifiScanKnownNext = !wifiScanKnownNext;
+  if (!wifiScanKnownNext) return lastWiFiChannel;
+  wifiSweepChannel = wifiSweepChannel % WIFI_CHANNEL_COUNT + 1;
+  return wifiSweepChannel;
+}
 
-  if (activeEspNowChannel != ESPNOW_CHANNEL) {
+void searchWiFiAgain(unsigned long waitMs) {
+  WiFi.setAutoReconnect(false);
+  esp_wifi_disconnect(); // WiFi.disconnect() does nothing while still connecting
+  useEspNowFallbackChannel();
+  wifiLink = WiFiLink::SEARCHING;
+  wifiStepAt = millis();
+  wifiWaitMs = waitMs;
+}
+
+// Can fail while WiFi is still stopping; serviceWiFi() then tries again.
+void useEspNowFallbackChannel() {
+  if (esp_wifi_set_channel(ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE) == ESP_OK) {
     activeEspNowChannel = ESPNOW_CHANNEL;
-    refreshEspNowPeers();
-  }
-
-  return true;
-}
-
-void syncEspNowChannelWithWiFi() {
-  if (!espNowReady || WiFi.status() != WL_CONNECTED) {
-    return;
-  }
-
-  uint8_t wifiChannel = WiFi.channel();
-  if (wifiChannel == 0 || wifiChannel == activeEspNowChannel) {
-    return;
-  }
-
-  Serial.printf("WiFi channel changed from %u to %u. Updating ESP-NOW peers.\n", activeEspNowChannel, wifiChannel);
-  activeEspNowChannel = wifiChannel;
-  refreshEspNowPeers();
-
-  if (activeEspNowChannel != ESPNOW_CHANNEL) {
-    Serial.printf("WARNING: WiFi is on channel %u, not configured channel %u. ESP-NOW receivers must use the same channel.\n",
-      activeEspNowChannel,
-      ESPNOW_CHANNEL);
   }
 }
 
-void connectWiFiForOta() {
-  startWiFiConnection();
-
-  Serial.printf("Connecting to WiFi SSID: %s", WIFI_SSID);
-  // Try briefly during startup so ESP-NOW can still start if WiFi is down.
-  // checkWiFiForOta() continues retrying forever from loop().
-  unsigned long startedAt = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - startedAt < WIFI_CONNECT_TIMEOUT_MS) {
-    delay(250);
-    Serial.print(".");
-  }
-  Serial.println();
-
-  if (WiFi.status() != WL_CONNECTED) {
-    wifiWasConnected = false;
-    lastWiFiCheckMs = millis();
-    Serial.printf("WiFi not connected with status %d. OTA disabled, ESP-NOW will continue without WiFi.\n", WiFi.status());
-    return;
-  }
-
-  wifiWasConnected = true;
-  lastWiFiCheckMs = millis();
+void handleWiFiConnected() {
+  WiFi.setAutoReconnect(false);
+  wifiLink = WiFiLink::CONNECTED;
+  wifiStepAt = millis();
+  activeEspNowChannel = WiFi.channel();
+  rememberWiFiChannel(activeEspNowChannel);
   Serial.print("WiFi connected, IP address: ");
   Serial.println(WiFi.localIP());
-  setupOta();
-}
-
-void startWiFiConnection() {
-  WiFi.mode(WIFI_STA);
-  WiFi.persistent(false);
-  WiFi.setSleep(false);
-  WiFi.setAutoReconnect(true);
-  WiFi.disconnect(false);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-}
-
-void checkWiFiForOta() {
-  unsigned long now = millis();
-  if (now - lastWiFiCheckMs < WIFI_CHECK_INTERVAL_MS) {
-    return;
+  if (activeEspNowChannel != ESPNOW_CHANNEL) {
+    Serial.printf("WARNING: WiFi is on channel %u, not configured channel %u. All ESP-NOW boards must use the same channel.\n",
+      activeEspNowChannel, ESPNOW_CHANNEL);
   }
-  lastWiFiCheckMs = now;
-
-  if (WiFi.status() == WL_CONNECTED) {
-    syncEspNowChannelWithWiFi();
-    if (!wifiWasConnected) {
-      wifiWasConnected = true;
-      Serial.print("WiFi connected again, IP address: ");
-      Serial.println(WiFi.localIP());
-      if (!otaReady) {
-        setupOta();
-      }
-    } else {
-      Serial.printf("WiFi OK, RSSI: %d dBm\n", WiFi.RSSI());
-    }
-    return;
-  }
-
-  wl_status_t wifiStatus = WiFi.status();
-  if (wifiWasConnected) {
-    Serial.printf("WiFi connection lost with status %d. Reconnecting for OTA...\n", wifiStatus);
-  } else {
-    Serial.printf("WiFi still not connected, status %d. Retrying for OTA...\n", wifiStatus);
-  }
-
-  wifiWasConnected = false;
-  setEspNowFallbackChannel();
-  Serial.println("WiFi retry started; retries continue forever while disconnected.");
-  startWiFiConnection();
+  if (!otaReady) setupOta();
 }
 
 void setupOta() {

@@ -4,6 +4,9 @@ use ieee.numeric_std.all;
 
 
 entity pwm is
+    generic (
+        g_DIM_STEP : positive := 1 --! Duty counts added or removed per request, 1 to 4095
+    );
     port (
         i_clk   : in std_logic; --! Clock signal
         i_rst : in std_logic; --! Reset signal, active high
@@ -23,6 +26,7 @@ architecture rtl of pwm is
 
     subtype t_pwm_value is unsigned(i_init_dim'range);
     constant c_PWM_MAX : t_pwm_value := (others => '1');
+    constant c_DIM_STEP : t_pwm_value := to_unsigned(g_DIM_STEP, t_pwm_value'length); --! Duty change per request
     signal r_pwm_cnt_limit : t_pwm_value; -- Requested duty, saturating
     signal r_pwm_active_limit : t_pwm_value; -- Applied at period boundaries
     signal r_pwm_cnt : t_pwm_value; -- Per-channel phase
@@ -30,6 +34,10 @@ architecture rtl of pwm is
 
 begin
 
+    assert (g_DIM_STEP <= 4095)
+        report "g_DIM_STEP must fit the 12-bit duty" severity failure;
+
+    --! Loads the initial duty while disabled, then steps it and stops at 0 and 4095.
     p_pwm_cnt_limit : process(i_clk, i_rst)
     begin
         if (i_rst = '1') then
@@ -40,12 +48,16 @@ begin
             else
                 -- Simultaneous increment/decrement requests cancel each other.
                 if (i_inc_pwm = '1' and i_dec_pwm = '0') then
-                    if r_pwm_cnt_limit < c_PWM_MAX then
-                        r_pwm_cnt_limit <= r_pwm_cnt_limit + 1;
+                    if (r_pwm_cnt_limit > c_PWM_MAX - c_DIM_STEP) then
+                        r_pwm_cnt_limit <= c_PWM_MAX;
+                    else
+                        r_pwm_cnt_limit <= r_pwm_cnt_limit + c_DIM_STEP;
                     end if;
                 elsif (i_dec_pwm = '1' and i_inc_pwm = '0') then
-                    if r_pwm_cnt_limit > 0 then
-                        r_pwm_cnt_limit <= r_pwm_cnt_limit - 1;
+                    if (r_pwm_cnt_limit < c_DIM_STEP) then
+                        r_pwm_cnt_limit <= (others => '0');
+                    else
+                        r_pwm_cnt_limit <= r_pwm_cnt_limit - c_DIM_STEP;
                     end if;
                 end if;
             end if;
