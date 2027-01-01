@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dora_soba Pin Configurator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: board drawing pinned on the left, configuration forms on the right, generated sketch full width below. */
+:root{
+  --bg:#f2f5f2; --surface:#ffffff; --ink:#16211c; --muted:#5a6961; --line:#d3dbd5;
+  --accent:#0b6e4f; --light:#a86a0c; --up:#1f5fa8; --down:#7a3aa3; --relay:#0a7f8c; --err:#b3261e; --warn:#8a5a00;
+  --board:#0f5c44; --board-edge:#0a4332; --copper:#dcae4f; --silk:#e9f2ec; --module:#c9ced1; --module-ink:#22292d;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e1411; --surface:#161e1a; --ink:#e5ece7; --muted:#93a39a; --line:#2a362f;
+    --accent:#4cc29a; --light:#f0b345; --up:#6fadf2; --down:#c590ea; --relay:#4fd0dc; --err:#ff8a80; --warn:#f0c060;
+    --board:#0d4a37; --board-edge:#072a20; --copper:#d2a548; --silk:#dfe9e3; --module:#aab1b5; --module-ink:#161b1e;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e1411; --surface:#161e1a; --ink:#e5ece7; --muted:#93a39a; --line:#2a362f;
+  --accent:#4cc29a; --light:#f0b345; --up:#6fadf2; --down:#c590ea; --relay:#4fd0dc; --err:#ff8a80; --warn:#f0c060;
+  --board:#0d4a37; --board-edge:#072a20; --copper:#d2a548; --silk:#dfe9e3; --module:#aab1b5; --module-ink:#161b1e;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-direction:column;gap:20px}
+header h1{font-size:22px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:65ch}
+.cols{display:grid;grid-template-columns:minmax(340px,540px) 1fr;gap:20px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.boardpanel{position:sticky;top:12px}
+@media (max-width:900px){.boardpanel{position:static}}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600}
+h3{font-size:15px;margin:0;font-weight:600}
+.forms{display:flex;flex-direction:column;gap:20px;min-width:0}
+svg.board{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.info{font-size:13.5px;min-height:3em;border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
+.info b{color:var(--ink);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
+input,select,button{font:inherit;color:inherit}
+input[type=text],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;color:var(--ink);min-width:0}
+input.mono,.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+input.bad{border-color:var(--err);outline:1px solid var(--err)}
+input:focus-visible,select:focus-visible,button:focus-visible,svg [tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.w-mac{width:22ch}.w-addr{width:8ch}.w-name{width:16ch}.w-hex{width:22ch}
+button.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button.btn:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+button.btn[disabled]{opacity:.45;cursor:not-allowed}
+button.link{background:none;border:0;color:var(--err);cursor:pointer;padding:4px 6px;font-size:13px}
+.item{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.item.flash{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.itemhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-family:var(--font-mono);font-size:12px;font-weight:600;border-radius:4px;padding:2px 6px;color:var(--surface)}
+.tag.light{background:var(--light)}.tag.up{background:var(--up)}.tag.down{background:var(--down)}.tag.relay{background:var(--relay)}
+.dest{border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.bytes{display:flex;flex-wrap:wrap;gap:8px 14px}
+.byte{display:flex;flex-direction:column;gap:3px}
+.byte small{font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.bits{display:grid;grid-template-columns:repeat(8,24px);gap:2px}
+.bit{height:24px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--muted);font-family:var(--font-mono);font-size:10px;padding:0;cursor:pointer}
+.bit.on{background:var(--light);border-color:var(--light);color:var(--surface);font-weight:600}
+.same{font-size:12.5px;color:var(--muted)}
+.problems{display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.problems div{padding:6px 10px;border-radius:6px;border-left:4px solid var(--warn);background:var(--bg)}
+.problems div.e{border-left-color:var(--err)}
+.codehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;max-height:560px;font-family:var(--font-mono);font-size:12.5px;line-height:1.5;tab-size:2}
+.note{font-size:13px;color:var(--muted);max-width:75ch}
+svg text{font-family:var(--font-mono)}
+.rooms{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.rooms button{background:none;border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;padding:9px 14px;cursor:pointer;color:var(--muted);max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rooms button:hover{color:var(--ink)}
+.rooms button[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+.rooms #add-room{color:var(--accent)}
+[hidden]{display:none!important}
+svg .tp{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>dora_soba Pin Configurator</h1>
+    <p>Assign the twelve board inputs to light, blind and relay buttons, give each light its own receiver MAC and output bits, choose a receiver for each blind, then download or copy the generated Arduino sketch. Each room has its own tab, its own button board and its own sketch. The first tab opens with the configuration from your current <span class="mono">dora_soba.ino</span>.</p>
+  </header>
+
+  <nav class="rooms" id="rooms" aria-label="Rooms"></nav>
+
+  <div class="cols">
+    <section class="panel boardpanel" aria-label="Board view">
+      <h2>Board: esp_base, ESP32-C3-WROOM-02</h2>
+      <div id="board"></div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--light)"></i>Light button</span>
+        <span><i class="sw" style="background:var(--up)"></i>Blind up</span>
+        <span><i class="sw" style="background:var(--down)"></i>Blind down</span>
+        <span><i class="sw" style="background:var(--relay)"></i>Relay</span>
+        <span><i class="sw" style="background:var(--copper)"></i>Free</span>
+        <span><i class="sw" style="background:var(--err)"></i>Used twice</span>
+      </div>
+      <div class="info" id="info"></div>
+    </section>
+
+    <div class="forms">
+      <section class="panel">
+        <div class="itemhead"><h2>Room</h2><button type="button" class="link" id="del-room">Remove room</button></div>
+        <div class="row">
+          <label class="f" for="room">Room name
+            <input type="text" id="room" data-k="room" maxlength="40" autocomplete="off"></label>
+        </div>
+        <div class="same" id="room-note">The OTA hostname and the sketch file name follow the room name until you change the hostname yourself. Receiver MACs start empty, so this room can't control another room by accident.</div>
+      </section>
+
+      <section class="panel">
+        <h2>Receivers</h2>
+        <div class="row">
+          <label class="f" for="mac-blind">Shared blind receiver MAC
+            <input type="text" class="mono w-mac" id="mac-blind" data-k="macBlind" autocomplete="off" spellcheck="false"></label>
+          <label class="f" for="chan">ESP-NOW channel
+            <select id="chan" data-k="channel"></select></label>
+          <label class="f" for="host">OTA hostname
+            <input type="text" class="mono w-name" id="host" data-k="host" autocomplete="off" spellcheck="false"></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="itemhead"><h2>Lights</h2><button type="button" class="btn" id="add-light">Add light button</button></div>
+        <div id="lights" style="display:flex;flex-direction:column;gap:12px"></div>
+      </section>
+
+      <section class="panel">
+        <div class="itemhead"><h2>Blinds</h2><button type="button" class="btn" id="add-blind">Add blind</button></div>
+        <div class="same">Full travel time is 1 to 131 seconds for each blind. After this long the blind is sent stop, and the same time is written to the blind FPGA as its travel limit at startup. Set it a few seconds above the blind's real full travel time.</div>
+        <div id="blinds" style="display:flex;flex-direction:column;gap:12px"></div>
+      </section>
+
+      <section class="panel">
+        <div class="itemhead"><h2>Relays</h2><button type="button" class="btn" id="add-relay">Add relay button</button></div>
+        <div id="relays" style="display:flex;flex-direction:column;gap:12px"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="codehead">
+      <h2>Generated sketch: <span class="mono" id="fname" style="text-transform:none;letter-spacing:0"></span></h2>
+      <div class="row">
+        <button type="button" class="btn" id="reset">Reset to original</button>
+        <button type="button" class="btn" id="copy">Copy sketch</button>
+        <button type="button" class="btn primary" id="download">Download .ino</button>
+      </div>
+    </div>
+    <div class="problems" id="problems"></div>
+    <pre id="code" tabindex="0"></pre>
+    <p class="note">Only the receiver addresses, channel, hostname and the two button tables (with each blind's travel time) change. Every function is copied from your sketch as it is; the light write queue grows only when there are more than eight light receivers. Relay buttons add their own struct and functions; with no relays the sketch contains none of that code. Wi-Fi and OTA passwords still come from <span class="mono">secrets.h</span>. Keep <span class="mono">secrets.h</span> and <span class="mono">light_protocol.h</span> next to the sketch.</p>
+  </section>
+
+  <section class="panel">
+    <div class="codehead">
+      <h2>Flash over Wi-Fi</h2>
+      <button type="button" class="btn" id="copy-cmd">Copy commands</button>
+    </div>
+    <div class="row">
+      <label class="f" for="ip">IP address of the ESP
+        <input type="text" class="mono w-mac" id="ip" data-k="ip" placeholder="192.168.1.50" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <pre id="cmd" tabindex="0" style="max-height:none"></pre>
+    <p class="note">A web page cannot compile a sketch or send firmware to a device, so this prepares the two commands for <span class="mono">arduino-cli</span> instead. Save the sketch as <span class="mono" id="cmdpath"></span> with <span class="mono">secrets.h</span> and <span class="mono">light_protocol.h</span> in the same folder and no other sketch there, run the commands from the folder above it, and replace <span class="mono">YOUR_OTA_PASSWORD</span> with the <span class="mono">OTA_PASSWORD</span> from <span class="mono">secrets.h</span>. The ESP must be running a sketch with OTA and be connected to Wi-Fi. A new board isn't yet, so connect it over USB the first time and use <span class="mono">arduino-cli upload --fqbn esp32:esp32:esp32c3 --port COM3 <span id="usbname"></span></span> with your own COM port.</p>
+  </section>
+</div>
+
+<script id="core">
+/* ---------- pure logic (no DOM) ---------- */
+var TEMPLATE = "// ============================================================\n// COMBINED SENDER ESP32\n// Light buttons -> ESP-NOW -> light receiver ESP32\n// Blind buttons -> ESP-NOW -> blind receiver ESP32\n//\n// Both receivers must use the same ESP-NOW channel as this sender.\n//\n@@SUMMARY@@\n// ============================================================\n\n#include \u003cWiFi.h>\n#include \u003cPreferences.h>\n#include \u003cArduinoOTA.h>\n#include \u003cesp_now.h>\n#include \u003cesp_wifi.h>\n#include \u003cstdint.h>\n#include \u003cstring.h>\n#include \u003cfreertos/FreeRTOS.h>\n#include \u003cfreertos/queue.h>\n\n#include \"secrets.h\"\n#include \"light_protocol.h\"\n\n// ============================================================\n// Receiver ESP32 MAC addresses\n// ============================================================\n@@MACS@@\n\n// ============================================================\n// Tuning\n// ============================================================\nconst unsigned long DEBOUNCE_MS = 25;\nconst unsigned long BLIND_RELEASE_DEBOUNCE_MS = 5;\nconst unsigned long LIGHT_TAP_MAX_MS = 500;\nconst unsigned long BLIND_TAP_MAX_MS = 400;\n// Each blind has its own travel time in myBlinds. The FPGA counts it in 16 bits\n// of 2 ms steps, so 131 s is the longest time it can hold.\nconst uint8_t BLIND_TRAVEL_MAX_S = 131;\n// Stop has no reply and is safe to repeat, so a lost packet is covered.\nconst uint8_t BLIND_STOP_REPEATS = 3; // Extra sends after the first\nconst unsigned long BLIND_STOP_REPEAT_MS = 100;\n// A move is repeated too: the FPGA ignores it while the blind already moves that way.\n// The repeats last longer than one WiFi scan of the receiver (120 ms).\nconst uint8_t BLIND_MOVE_REPEATS = 3; // Extra sends after the first\nconst unsigned long BLIND_MOVE_REPEAT_MS = 100;\n// How often each blind's setup is sent again. The FPGA ignores buttons without it.\nconst unsigned long BLIND_SETUP_RESEND_MS = 5000;\n// The FPGA changes duty by g_DIM_STEP (41) per command, so the full range takes\n// 100 commands: 10 seconds.\n// Preserve the existing pacing instead of flooding the radio with a burst.\nconst unsigned long DIM_STEP_MS = 100;\nconst unsigned long LIGHT_POLL_MS = 500;\nconst unsigned long LIGHT_REPLY_TIMEOUT_MS = 250;\nconst unsigned long LIGHT_STATE_MAX_AGE_MS = 2000;\nconst unsigned long LIGHT_WRITE_GUARD_MS = 10;\nconst unsigned long LIGHT_RECOVERY_MS = 150; // Longer than RTL's 100 ms parser timeout\nconst uint16_t DEFAULT_BRIGHTNESS = 2048; // Half of the 4096-step PWM period\nstatic_assert(DEFAULT_BRIGHTNESS \u003c= LightRtl::MAX_DUTY, \"Initial duty exceeds 12 bits\");\n@@CHANNEL@@\n@@HOST@@\n// WiFi is only needed for OTA. It is searched for in the background, one\n// channel at a time, so the radio is never away from the ESP-NOW channel for long.\nconst unsigned long WIFI_CONNECT_TIMEOUT_MS = 10000;\nconst unsigned long WIFI_RETRY_MS = 30000;            // Pause after a failed connection\nconst unsigned long WIFI_SCAN_CHANNEL_MS = 120;       // Time away from ESP-NOW per scan\nconst unsigned long WIFI_FIRST_SCAN_INTERVAL_MS = 100; // First pass over all channels\nconst unsigned long WIFI_SCAN_INTERVAL_MS = 5000;     // Every later scan\nconst unsigned long WIFI_MAX_DEFER_MS = 60000;        // Scan at the latest after this long\nconst unsigned long WIFI_STATUS_INTERVAL_MS = 30000;\nconst uint8_t WIFI_CHANNEL_COUNT = 13;\n\nuint8_t activeEspNowChannel = ESPNOW_CHANNEL;\nbool otaReady = false;\nbool startupPacketsSent = false;\n\nenum class WiFiLink : uint8_t { SEARCHING, SCANNING, CONNECTING, CONNECTED };\nWiFiLink wifiLink = WiFiLink::SEARCHING;\nuint8_t lastWiFiChannel = ESPNOW_CHANNEL; // Where the router was last seen\nuint8_t wifiFirstScans = 0;               // Channels done in the first pass\nuint8_t wifiSweepChannel = 0;\nbool wifiScanKnownNext = true;\nunsigned long wifiStepAt = 0;             // Last scan, connection start or status check\nunsigned long wifiWaitMs = 0;\nunsigned long lastChannelCheckMs = 0;\n\n// ============================================================\n// Packet format\n// ============================================================\nconst uint8_t PACKET_HEADER = 0x4B;\nconst uint8_t PACKET_EOP = 0x0D;\nconst size_t MAX_PACKET_BYTES = 250;\n\nusing LightPacket = LightRtl::Packet;\n\n// ============================================================\n// Light buttons: tap toggles on/off, hold dims up/down\n// ============================================================\nconst int LIGHT_DESTINATION_SLOTS = 2;\n\nstruct LightDestination {\n  const uint8_t* receiverMac;\n  const char* receiverName;\n  const uint8_t on_off_addr;\n  const uint8_t inc_addr;\n  const uint8_t dec_addr;\n\n  // Configuration only, not cached live duty. Destinations sharing a receiver\n  // must use the same global initial duty.\n  const uint16_t initialDuty;\n  uint64_t mask;\n  uint64_t incrementBits;\n  uint64_t decrementBits;\n  uint64_t enableBits;\n  uint64_t disableBits;\n};\n\nstruct LightButton {\n  const int pin;\n  LightDestination destinations[LIGHT_DESTINATION_SLOTS];\n\n  int buttonState;\n  int lastButtonState;\n  unsigned long lastDebounceTime;\n\n  bool isPressed;\n  bool wasOnAtPress;\n  bool isDimming;\n  bool dimmingUp;\n  bool lightOn;\n\n  unsigned long pressStartTime;\n  unsigned long dimTimer;\n  bool stateKnown = false;\n  bool ignorePress = false;\n};\n\n@@LIGHTS@@\n\n// Only loop() changes these states. The WiFi callback copies replies into a\n// FreeRTOS queue, never directly modifies buttons or transmits from the callback.\nstruct LightPeerState {\n  const uint8_t *mac;\n  uint64_t enabled;\n  bool known;\n  unsigned long confirmedAt;\n  unsigned long requestedAt;\n};\nLightPeerState lightPeers[NUM_LIGHT_BUTTONS * LIGHT_DESTINATION_SLOTS] = {};\nint lightPeerCount = 0;\nint pendingLightRead = -1;\nint urgentLightRead = -1;\nint nextLightPoll = 0;\nunsigned long lightReadStartedAt = 0;\nunsigned long lightTransportReadyAt = 0;\n\nstruct LightReplyEvent {\n  uint8_t mac[6];\n  uint8_t bytes[LightRtl::ENABLE_REPLY_SIZE];\n};\nQueueHandle_t lightReplyQueue = nullptr;\n\nstruct LightWriteRequest {\n  LightButton *button;\n  LightDestination *destination;\n  LightPacket packet;\n  unsigned long queuedAt;\n};\n@@WRITE_QUEUE@@\nLightWriteRequest lightWrites[LIGHT_WRITE_QUEUE_SIZE] = {};\nsize_t lightWriteHead = 0;\nsize_t lightWriteCount = 0;\n\n// ============================================================\n// Blind buttons\n// ============================================================\nstruct BlindButton {\n  const int pin;\n  const bool goingUp;\n\n  int buttonState;\n  int lastButtonState;\n  unsigned long lastDebounceTime;\n\n  bool isPressed;\n  unsigned long pressStartTime;\n  bool holdActive;\n  bool wasStopPress;\n};\n\nenum BlindMotion { STOPPED, GOING_UP, GOING_DOWN };\n\nstruct Blind {\n  BlindButton btnUp;\n  BlindButton btnDown;\n  BlindMotion motion;\n  uint8_t addrBase;\n  uint8_t addrUp;\n  uint8_t addrDown;\n  const char* name;\n  const uint8_t* receiverMac;\n  const char* receiverName;\n  // Seconds for a full movement plus a margin. After this long the sender sends\n  // stop and treats the blind as stopped. Also the travel limit in the FPGA.\n  uint8_t travelSeconds;\n\n  unsigned long moveStartedAt = 0;\n  unsigned long lastStopSentAt = 0;\n  uint8_t stopRepeatsLeft = 0;\n  unsigned long lastMoveSentAt = 0;\n  uint8_t moveRepeatsLeft = 0;\n};\n\n@@BLINDS@@@@RELAYS@@\n\n// ============================================================\n// Forward declarations\n// ============================================================\nvoid addEspNowPeer(const uint8_t receiverMac[], const char* receiverName);\nvoid setupWiFi();\nvoid serviceWiFi();\nbool radioBusy();\nuint8_t nextWiFiScanChannel();\nvoid searchWiFiAgain(unsigned long waitMs);\nvoid useEspNowFallbackChannel();\nvoid handleWiFiConnected();\nvoid rememberWiFiChannel(uint8_t channel);\nbool anyButtonDown();\nvoid sendStartupPackets();\nvoid setupOta();\nvoid warnIfPinConflict(int firstPin, const char* firstName, int secondPin, const char* secondName);\n\nint getLightButtonState(LightButton &button);\nvoid handleLightButton(LightButton &button);\nvoid sendLightDim(LightButton &button);\nvoid sendLightOn(LightButton &button);\nvoid sendLightOff(LightButton &button);\nvoid sendLightBrightness(LightButton &button);\nvoid sendLightPacket(LightButton &button, LightDestination &destination, const LightPacket &packet);\nvoid printLightResult(LightButton &button, LightDestination &destination, const LightPacket &packet, esp_err_t result);\nint findLightPeer(const uint8_t *mac);\nvoid setupLightReadback();\nvoid updateConfirmedLightStates();\nvoid serviceLightTransport();\nvoid startLightRead(int peerIndex);\nvoid onLightReceive(const esp_now_recv_info_t *info, const uint8_t *data, int length);\n\nint getBlindButtonState(BlindButton &button);\nvoid handleBlindButton(Blind &blind, BlindButton &button);\nvoid sendBlindCommandPacket(Blind &blind, uint8_t addr, uint8_t data);\nvoid sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[], bool logPacket);\nvoid sendBlindInitPacket(Blind &blind);\nvoid sendBlindEnablePacket(Blind &blind, bool logPacket);\nvoid resendBlindSetup();\nuint8_t blindTravelSeconds(const Blind &blind);\nvoid sendBlindBothStop(Blind &blind, BlindButton &triggeringButton);\nvoid sendBlindStopPackets(Blind &blind);\nvoid stopBlind(Blind &blind);\nvoid serviceBlind(Blind &blind);\n\nvoid onSendCallback(const wifi_tx_info_t *info, esp_now_send_status_t status);\n\n// ============================================================\n// Setup\n// ============================================================\nvoid setup() {\n  Serial.begin(115200);\n  delay(300);\n\n  for (int i = 0; i \u003c NUM_LIGHT_BUTTONS; i++) {\n    pinMode(lightButtons[i].pin, INPUT_PULLUP);\n  }\n\n  for (int i = 0; i \u003c NUM_BLINDS; i++) {\n    pinMode(myBlinds[i].btnUp.pin, INPUT_PULLUP);\n    pinMode(myBlinds[i].btnDown.pin, INPUT_PULLUP);\n  }@@RELAY_PINS@@\n\n  for (int lightIndex = 0; lightIndex \u003c NUM_LIGHT_BUTTONS; lightIndex++) {\n    for (int blindIndex = 0; blindIndex \u003c NUM_BLINDS; blindIndex++) {\n      warnIfPinConflict(lightButtons[lightIndex].pin, \"light\", myBlinds[blindIndex].btnUp.pin, \"blind up\");\n      warnIfPinConflict(lightButtons[lightIndex].pin, \"light\", myBlinds[blindIndex].btnDown.pin, \"blind down\");\n    }\n  }\n\n  setupWiFi();\n\n  Serial.print(\"Sender MAC address: \");\n  Serial.println(WiFi.macAddress());\n\n  if (esp_now_init() != ESP_OK) {\n    Serial.println(\"ESP-NOW init failed!\");\n    while (true) delay(1000);\n  }\n\n  esp_now_register_send_cb(onSendCallback);\n  setupLightReadback();\n\n  for (int i = 0; i \u003c NUM_LIGHT_BUTTONS; i++) {\n    for (int destinationIndex = 0; destinationIndex \u003c LIGHT_DESTINATION_SLOTS; destinationIndex++) {\n      addEspNowPeer(lightButtons[i].destinations[destinationIndex].receiverMac, lightButtons[i].destinations[destinationIndex].receiverName);\n    }\n  }\n\n  for (int i = 0; i \u003c NUM_BLINDS; i++) {\n    addEspNowPeer(myBlinds[i].receiverMac, myBlinds[i].receiverName);\n  }@@RELAY_PEERS@@\n\n  Serial.println(\"--- Combined Sender Ready ---\");\n\n  for (int i = 0; i \u003c NUM_LIGHT_BUTTONS; i++) {\n    Serial.printf(\"Light button pin=%d sends to\", lightButtons[i].pin);\n    bool printedDestination = false;\n    for (int destinationIndex = 0; destinationIndex \u003c LIGHT_DESTINATION_SLOTS; destinationIndex++) {\n      LightDestination &destination = lightButtons[i].destinations[destinationIndex];\n      if (destination.receiverMac != nullptr) {\n        Serial.printf(printedDestination ? \" and %s\" : \" %s\", destination.receiverName);\n        printedDestination = true;\n      }\n    }\n    Serial.println();\n  }\n\n  for (int i = 0; i \u003c NUM_BLINDS; i++) {\n    Serial.printf(\"%s up pin=%d down pin=%d sends to %s\\n\", myBlinds[i].name, myBlinds[i].btnUp.pin, myBlinds[i].btnDown.pin, myBlinds[i].receiverName);\n  }@@RELAY_PRINT@@\n}\n\n// ============================================================\n// Main loop\n// ============================================================\nvoid loop() {\n  serviceWiFi();\n\n  if (otaReady && wifiLink == WiFiLink::CONNECTED) {\n    ArduinoOTA.handle();\n  }\n\n  // The radio is on another channel for a moment. A press ends the scan early and\n  // is handled as soon as the radio is back.\n  if (wifiLink == WiFiLink::SCANNING) {\n    if (anyButtonDown()) esp_wifi_scan_stop();\n    return;\n  }\n\n  // Wait for the first WiFi search, because the receivers follow the router's\n  // channel. A button press does not wait.\n  if (!startupPacketsSent && (wifiLink == WiFiLink::CONNECTED || anyButtonDown() ||\n      (wifiLink == WiFiLink::SEARCHING && wifiFirstScans >= WIFI_CHANNEL_COUNT))) {\n    sendStartupPackets();\n  }\n\n  serviceLightTransport();\n\n  for (int i = 0; i \u003c NUM_LIGHT_BUTTONS; i++) {\n    handleLightButton(lightButtons[i]);\n  }\n\n  for (int i = 0; i \u003c NUM_BLINDS; i++) {\n    handleBlindButton(myBlinds[i], myBlinds[i].btnUp);\n    handleBlindButton(myBlinds[i], myBlinds[i].btnDown);\n    serviceBlind(myBlinds[i]);\n  }@@RELAY_LOOP@@\n  if (startupPacketsSent) {\n    resendBlindSetup();\n  }\n}\n\nvoid addEspNowPeer(const uint8_t receiverMac[], const char* receiverName) {\n  if (receiverMac == nullptr) {\n    return;\n  }\n\n  if (esp_now_is_peer_exist(receiverMac)) {\n    return;\n  }\n\n  esp_now_peer_info_t peerInfo = {};\n  memcpy(peerInfo.peer_addr, receiverMac, 6);\n  peerInfo.channel = 0; // Whatever channel the radio is on\n  peerInfo.encrypt = false;\n\n  if (esp_now_add_peer(&peerInfo) != ESP_OK) {\n    Serial.printf(\"Failed to add ESP-NOW peer for %s!\\n\", receiverName);\n    while (true) delay(1000);\n  }\n}\n\nbool anyButtonDown() {\n  for (int i = 0; i \u003c NUM_LIGHT_BUTTONS; i++) {\n    if (digitalRead(lightButtons[i].pin) == LOW) return true;\n  }\n  for (int i = 0; i \u003c NUM_BLINDS; i++) {\n    if (digitalRead(myBlinds[i].btnUp.pin) == LOW || digitalRead(myBlinds[i].btnDown.pin) == LOW) return true;\n  }\n  return false;\n}\n\n// Postpones WiFi scans while a button, command or reply needs the radio.\nbool radioBusy() {\n  for (int i = 0; i \u003c NUM_BLINDS; i++) {\n    if (myBlinds[i].stopRepeatsLeft > 0 || myBlinds[i].moveRepeatsLeft > 0) return true;\n  }\n  return anyButtonDown() || pendingLightRead >= 0 || urgentLightRead >= 0 || lightWriteCount > 0;\n}\n\nvoid sendStartupPackets() {\n  startupPacketsSent = true;\n  for (int i = 0; i \u003c NUM_LIGHT_BUTTONS; i++) {\n    sendLightBrightness(lightButtons[i]);\n  }\n  for (int i = 0; i \u003c NUM_BLINDS; i++) {\n    sendBlindInitPacket(myBlinds[i]);\n  }\n}\n\nvoid setupWiFi() {\n  WiFi.persistent(false);\n  WiFi.mode(WIFI_STA);\n  WiFi.setSleep(false);\n  WiFi.setAutoReconnect(false); // Its scans would take the radio away from ESP-NOW\n  Preferences storage;\n  if (storage.begin(\"wifi\", true)) { // Fails until a channel has been saved\n    const uint8_t channel = storage.getUChar(\"channel\", ESPNOW_CHANNEL);\n    if (channel >= 1 && channel \u003c= WIFI_CHANNEL_COUNT) lastWiFiChannel = channel;\n    storage.end();\n  }\n  useEspNowFallbackChannel();\n}\n\n// Kept over a restart, so the router is found quickly after a power cut.\nvoid rememberWiFiChannel(uint8_t channel) {\n  if (channel == lastWiFiChannel || channel \u003c 1 || channel > WIFI_CHANNEL_COUNT) return;\n  lastWiFiChannel = channel;\n  Preferences storage;\n  if (storage.begin(\"wifi\", false)) {\n    storage.putUChar(\"channel\", channel);\n    storage.end();\n  }\n}\n\n// Never blocks. Call from every loop().\nvoid serviceWiFi() {\n  const unsigned long now = millis();\n  const bool connected = WiFi.status() == WL_CONNECTED;\n\n  if (connected && wifiLink != WiFiLink::CONNECTED) {\n    handleWiFiConnected();\n    return;\n  }\n\n  switch (wifiLink) {\n    case WiFiLink::SEARCHING: {\n      if (now - lastChannelCheckMs >= 1000) {\n        lastChannelCheckMs = now;\n        if (WiFi.channel() != ESPNOW_CHANNEL) useEspNowFallbackChannel();\n      }\n      const unsigned long waited = now - wifiStepAt;\n      if (waited \u003c wifiWaitMs || (radioBusy() && waited \u003c WIFI_MAX_DEFER_MS)) return;\n      wifiStepAt = now;\n      wifiWaitMs = wifiFirstScans \u003c WIFI_CHANNEL_COUNT ? WIFI_FIRST_SCAN_INTERVAL_MS : WIFI_SCAN_INTERVAL_MS;\n      // One channel, this network only, also when its name is hidden.\n      if (WiFi.scanNetworks(true, true, false, WIFI_SCAN_CHANNEL_MS, nextWiFiScanChannel(), WIFI_SSID) == WIFI_SCAN_RUNNING) {\n        wifiLink = WiFiLink::SCANNING;\n      }\n      return;\n    }\n\n    case WiFiLink::SCANNING: {\n      const int found = WiFi.scanComplete();\n      if (found == WIFI_SCAN_RUNNING) return;\n      const int32_t channel = found > 0 ? WiFi.channel(0) : 0;\n      WiFi.scanDelete();\n      wifiStepAt = now;\n      if (channel == 0) {\n        wifiLink = WiFiLink::SEARCHING;\n        return;\n      }\n      Serial.printf(\"WiFi found on channel %d, connecting\\n\", static_cast\u003cint>(channel));\n      wifiLink = WiFiLink::CONNECTING;\n      WiFi.setAutoReconnect(true); // Only until connected or timed out\n      WiFi.begin(WIFI_SSID, WIFI_PASSWORD, channel);\n      return;\n    }\n\n    case WiFiLink::CONNECTING:\n      if (now - wifiStepAt >= WIFI_CONNECT_TIMEOUT_MS) {\n        Serial.printf(\"WiFi connection failed with status %d\\n\", WiFi.status());\n        wifiFirstScans = WIFI_CHANNEL_COUNT;\n        searchWiFiAgain(WIFI_RETRY_MS);\n      }\n      return;\n\n    case WiFiLink::CONNECTED:\n      if (!connected) {\n        Serial.println(\"WiFi connection lost; ESP-NOW continues without it\");\n        wifiFirstScans = 0;\n        searchWiFiAgain(0);\n      } else if (now - wifiStepAt >= WIFI_STATUS_INTERVAL_MS) {\n        wifiStepAt = now;\n        const uint8_t channel = WiFi.channel();\n        if (channel != 0 && channel != activeEspNowChannel) {\n          Serial.printf(\"WiFi channel changed from %u to %u\\n\", activeEspNowChannel, channel);\n          activeEspNowChannel = channel;\n          rememberWiFiChannel(channel);\n        }\n        Serial.printf(\"WiFi OK, RSSI: %d dBm\\n\", WiFi.RSSI());\n      }\n      return;\n  }\n}\n\n// First every channel once, starting where the router was last seen. After that\n// alternate between that channel and the others.\nuint8_t nextWiFiScanChannel() {\n  if (wifiFirstScans \u003c WIFI_CHANNEL_COUNT) {\n    return (lastWiFiChannel - 1 + wifiFirstScans++) % WIFI_CHANNEL_COUNT + 1;\n  }\n  wifiScanKnownNext = !wifiScanKnownNext;\n  if (!wifiScanKnownNext) return lastWiFiChannel;\n  wifiSweepChannel = wifiSweepChannel % WIFI_CHANNEL_COUNT + 1;\n  return wifiSweepChannel;\n}\n\nvoid searchWiFiAgain(unsigned long waitMs) {\n  WiFi.setAutoReconnect(false);\n  esp_wifi_disconnect(); // WiFi.disconnect() does nothing while still connecting\n  useEspNowFallbackChannel();\n  wifiLink = WiFiLink::SEARCHING;\n  wifiStepAt = millis();\n  wifiWaitMs = waitMs;\n}\n\n// Can fail while WiFi is still stopping; serviceWiFi() then tries again.\nvoid useEspNowFallbackChannel() {\n  if (esp_wifi_set_channel(ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE) == ESP_OK) {\n    activeEspNowChannel = ESPNOW_CHANNEL;\n  }\n}\n\nvoid handleWiFiConnected() {\n  WiFi.setAutoReconnect(false);\n  wifiLink = WiFiLink::CONNECTED;\n  wifiStepAt = millis();\n  activeEspNowChannel = WiFi.channel();\n  rememberWiFiChannel(activeEspNowChannel);\n  Serial.print(\"WiFi connected, IP address: \");\n  Serial.println(WiFi.localIP());\n  if (activeEspNowChannel != ESPNOW_CHANNEL) {\n    Serial.printf(\"WARNING: WiFi is on channel %u, not configured channel %u. All ESP-NOW boards must use the same channel.\\n\",\n      activeEspNowChannel, ESPNOW_CHANNEL);\n  }\n  if (!otaReady) setupOta();\n}\n\nvoid setupOta() {\n  ArduinoOTA.setHostname(OTA_HOSTNAME);\n  ArduinoOTA.setPassword(OTA_PASSWORD);\n\n  ArduinoOTA.onStart([]() {\n    Serial.println(\"OTA update started\");\n  });\n\n  ArduinoOTA.onEnd([]() {\n    Serial.println(\"OTA update finished\");\n  });\n\n  ArduinoOTA.onProgress([](unsigned int progress, unsigned int total) {\n    if (total > 0) {\n      Serial.printf(\"OTA progress: %u%%\\r\", (progress * 100) / total);\n    }\n  });\n\n  ArduinoOTA.onError([](ota_error_t error) {\n    Serial.printf(\"OTA error[%u]\\n\", error);\n  });\n\n  ArduinoOTA.begin();\n  otaReady = true;\n  Serial.println(\"OTA ready\");\n}\n\nvoid warnIfPinConflict(int firstPin, const char* firstName, int secondPin, const char* secondName) {\n  if (firstPin == secondPin) {\n    Serial.printf(\"WARNING: GPIO %d is used by both %s and %s controls.\\n\", firstPin, firstName, secondName);\n  }\n}\n\n// ============================================================\n// Light state machine\n// ============================================================\nint findLightPeer(const uint8_t *mac) {\n  if (mac == nullptr) return -1;\n  for (int i = 0; i \u003c lightPeerCount; ++i) {\n    if (memcmp(lightPeers[i].mac, mac, 6) == 0) return i;\n  }\n  return -1;\n}\n\nvoid setupLightReadback() {\n  for (int i = 0; i \u003c NUM_LIGHT_BUTTONS; ++i) {\n    for (int d = 0; d \u003c LIGHT_DESTINATION_SLOTS; ++d) {\n      const uint8_t *mac = lightButtons[i].destinations[d].receiverMac;\n      if (mac != nullptr && findLightPeer(mac) \u003c 0) {\n        lightPeers[lightPeerCount++] = {mac, 0, false, 0, millis() - LIGHT_POLL_MS};\n      }\n    }\n  }\n  lightReplyQueue = xQueueCreate(8, sizeof(LightReplyEvent));\n  if (lightReplyQueue == nullptr || esp_now_register_recv_cb(onLightReceive) != ESP_OK) {\n    Serial.println(\"Cannot initialize light readback; stopping setup\");\n    while (true) delay(1000);\n  }\n}\n\nvoid onLightReceive(const esp_now_recv_info_t *info, const uint8_t *data, int length) {\n  if (info == nullptr || data == nullptr || lightReplyQueue == nullptr ||\n      length != static_cast\u003cint>(LightRtl::ENABLE_REPLY_SIZE)) return;\n  LightReplyEvent event = {};\n  memcpy(event.mac, info->src_addr, sizeof(event.mac));\n  memcpy(event.bytes, data, sizeof(event.bytes));\n  // Full queue drops the reply; timeout leaves state unknown, never falsely OFF.\n  xQueueSend(lightReplyQueue, &event, 0);\n}\n\nvoid updateConfirmedLightStates() {\n  const unsigned long now = millis();\n  for (int i = 0; i \u003c NUM_LIGHT_BUTTONS; ++i) {\n    LightButton &button = lightButtons[i];\n    bool known = true;\n    bool anyOn = false;\n    bool hasDestination = false;\n    for (int d = 0; d \u003c LIGHT_DESTINATION_SLOTS; ++d) {\n      const LightDestination &destination = button.destinations[d];\n      if (destination.receiverMac == nullptr) continue;\n      hasDestination = true;\n      const int p = findLightPeer(destination.receiverMac);\n      if (p \u003c 0 || !lightPeers[p].known || now - lightPeers[p].confirmedAt >= LIGHT_STATE_MAX_AGE_MS) {\n        known = false;\n      } else {\n        anyOn = anyOn || LightRtl::groupIsOn(lightPeers[p].enabled, destination.mask);\n      }\n    }\n    known = known && hasDestination;\n    if (known && (!button.stateKnown || button.lightOn != anyOn)) {\n      Serial.printf(\"[Light pin %d] FPGA confirmed %s\\n\", button.pin, anyOn ? \"ON\" : \"OFF\");\n    } else if (!known && button.stateKnown) {\n      Serial.printf(\"[Light pin %d] state UNKNOWN; waiting for FPGA readback\\n\", button.pin);\n    }\n    if (known) button.lightOn = anyOn; // The only assignment to live on/off state\n    button.stateKnown = known;\n  }\n}\n\nvoid startLightRead(int peerIndex) {\n  const LightPacket request = LightRtl::readEnables();\n  lightPeers[peerIndex].requestedAt = millis();\n  // No other light write/read is sent until the response or timeout.\n  pendingLightRead = peerIndex;\n  lightReadStartedAt = millis();\n  if (esp_now_send(lightPeers[peerIndex].mac, request.bytes, request.size) != ESP_OK) {\n    lightPeers[peerIndex].known = false;\n    pendingLightRead = -1;\n    lightTransportReadyAt = millis() + LIGHT_RECOVERY_MS;\n    Serial.println(\"[LIGHT] Read request could not be queued\");\n  }\n}\n\nvoid serviceLightTransport() {\n  const unsigned long now = millis();\n  LightReplyEvent event;\n  while (xQueueReceive(lightReplyQueue, &event, 0) == pdTRUE) {\n    // Reject unrelated, unsolicited, expired and malformed replies.\n    if (pendingLightRead \u003c 0 || now - lightReadStartedAt >= LIGHT_REPLY_TIMEOUT_MS ||\n        memcmp(event.mac, lightPeers[pendingLightRead].mac, 6) != 0) continue;\n    const LightRtl::EnableReply reply = LightRtl::decodeEnables(event.bytes, sizeof(event.bytes));\n    if (!reply.valid) continue;\n    LightPeerState &peer = lightPeers[pendingLightRead];\n    peer.enabled = reply.enabled;\n    peer.known = true;\n    peer.confirmedAt = now;\n    pendingLightRead = -1;\n    lightTransportReadyAt = now + LIGHT_WRITE_GUARD_MS;\n  }\n  if (pendingLightRead >= 0 && now - lightReadStartedAt >= LIGHT_REPLY_TIMEOUT_MS) {\n    Serial.println(\"[LIGHT] Readback timeout; receiver must return 87 + 8 enable bytes + 6D\");\n    lightPeers[pendingLightRead].known = false;\n    pendingLightRead = -1;\n    lightTransportReadyAt = now + LIGHT_RECOVERY_MS;\n  }\n  updateConfirmedLightStates();\n  if (pendingLightRead >= 0 || static_cast\u003clong>(now - lightTransportReadyAt) \u003c 0) return;\n\n  // Confirm enable writes before sending more light traffic.\n  if (urgentLightRead >= 0) {\n    const int peer = urgentLightRead;\n    urgentLightRead = -1;\n    startLightRead(peer);\n    return;\n  }\n  if (lightWriteCount != 0) {\n    const LightWriteRequest request = lightWrites[lightWriteHead];\n    lightWriteHead = (lightWriteHead + 1) % LIGHT_WRITE_QUEUE_SIZE;\n    --lightWriteCount;\n    // Do not replay a long backlog of dim pulses after an outage.\n    if (now - request.queuedAt > LIGHT_REPLY_TIMEOUT_MS * 2) {\n      Serial.println(\"[LIGHT] Expired queued write discarded\");\n      return;\n    }\n    const esp_err_t result = esp_now_send(request.destination->receiverMac,\n      request.packet.bytes, request.packet.size);\n    printLightResult(*request.button, *request.destination, request.packet, result);\n    lightTransportReadyAt = now + LIGHT_WRITE_GUARD_MS;\n    if (request.packet.bytes[1] == LightRtl::ENABLE_MASK) {\n      const int peer = findLightPeer(request.destination->receiverMac);\n      if (peer >= 0) {\n        lightPeers[peer].known = false;\n        urgentLightRead = peer; // Even failed writes are reconciled, not assumed applied\n        updateConfirmedLightStates();\n      }\n    }\n    return;\n  }\n  for (int offset = 0; offset \u003c lightPeerCount; ++offset) {\n    const int peer = (nextLightPoll + offset) % lightPeerCount;\n    if (now - lightPeers[peer].requestedAt >= LIGHT_POLL_MS) {\n      nextLightPoll = (peer + 1) % lightPeerCount;\n      startLightRead(peer);\n      return;\n    }\n  }\n}\n\nvoid handleLightButton(LightButton &button) {\n  int currentState = getLightButtonState(button);\n  unsigned long now = millis();\n\n  if (currentState == LOW && !button.isPressed) {\n    button.isPressed = true;\n    button.wasOnAtPress = button.lightOn;\n    button.isDimming = false;\n    button.pressStartTime = now;\n    button.dimTimer = now;\n    button.ignorePress = !button.stateKnown;\n    if (button.ignorePress) {\n      Serial.printf(\"[Light pin %d] Waiting for confirmed state; press again after readback\\n\", button.pin);\n      return;\n    }\n\n    if (!button.lightOn) {\n      // FPGA loads initial duty while disabled; enabling writes a bitmap,\n      // not a duty value. There is no live per-channel duty readback/cache.\n      sendLightOn(button);\n    }\n  }\n\n  if (currentState == LOW && button.isPressed && !button.ignorePress && button.stateKnown) {\n    unsigned long heldMs = now - button.pressStartTime;\n\n    if (heldMs > LIGHT_TAP_MAX_MS) {\n      if (!button.isDimming) {\n        button.isDimming = true;\n        button.dimmingUp = !button.dimmingUp;\n        button.dimTimer = now;\n        Serial.printf(\"[Light pin %d] Dim %s\\n\", button.pin, button.dimmingUp ? \"UP\" : \"DOWN\");\n      }\n\n      if (now - button.dimTimer >= DIM_STEP_MS) {\n        button.dimTimer = now;\n        sendLightDim(button);\n      }\n    }\n  }\n\n  if (currentState == HIGH && button.isPressed) {\n    button.isPressed = false;\n\n    if (!button.ignorePress && button.stateKnown && !button.isDimming && button.wasOnAtPress) {\n      sendLightOff(button);\n    }\n\n    button.isDimming = false;\n    button.ignorePress = false;\n  }\n}\n\nvoid sendLightDim(LightButton &button) {\n  for (int destinationIndex = 0; destinationIndex \u003c LIGHT_DESTINATION_SLOTS; destinationIndex++) {\n    LightDestination &destination = button.destinations[destinationIndex];\n    if (destination.receiverMac == nullptr) {\n      continue;\n    }\n\n    const LightPacket packet = LightRtl::maskedWrite(\n      button.dimmingUp ? destination.inc_addr : destination.dec_addr,\n      destination.mask,\n      button.dimmingUp ? destination.incrementBits : destination.decrementBits);\n    sendLightPacket(button, destination, packet);\n  }\n}\n\nvoid sendLightOn(LightButton &button) {\n  for (int destinationIndex = 0; destinationIndex \u003c LIGHT_DESTINATION_SLOTS; destinationIndex++) {\n    LightDestination &destination = button.destinations[destinationIndex];\n    if (destination.receiverMac == nullptr) {\n      continue;\n    }\n\n    // The FPGA resets its initial duty to 0. Send it before every turn-on, so an\n    // FPGA that started late or restarted does not turn the light on dark.\n    // Only disabled channels load it; lights that are already on do not change.\n    sendLightPacket(button, destination, LightRtl::initialDuty(destination.initialDuty));\n    const LightPacket packet = LightRtl::maskedWrite(\n      destination.on_off_addr, destination.mask, destination.enableBits);\n    sendLightPacket(button, destination, packet);\n  }\n}\n\nvoid sendLightBrightness(LightButton &button) {\n  for (int destinationIndex = 0; destinationIndex \u003c LIGHT_DESTINATION_SLOTS; destinationIndex++) {\n    LightDestination &destination = button.destinations[destinationIndex];\n    if (destination.receiverMac == nullptr) {\n      continue;\n    }\n\n    const LightPacket packet = LightRtl::initialDuty(destination.initialDuty);\n    sendLightPacket(button, destination, packet);\n  }\n}\n\nvoid sendLightOff(LightButton &button) {\n  for (int destinationIndex = 0; destinationIndex \u003c LIGHT_DESTINATION_SLOTS; destinationIndex++) {\n    LightDestination &destination = button.destinations[destinationIndex];\n    if (destination.receiverMac == nullptr) {\n      continue;\n    }\n\n    const LightPacket packet = LightRtl::maskedWrite(\n      destination.on_off_addr, destination.mask, destination.disableBits);\n    sendLightPacket(button, destination, packet);\n  }\n}\n\nvoid sendLightPacket(LightButton &button, LightDestination &destination, const LightPacket &packet) {\n  if (lightWriteCount == LIGHT_WRITE_QUEUE_SIZE) {\n    Serial.println(\"[LIGHT] Write queue full; command dropped, state not changed\");\n    return;\n  }\n  const size_t tail = (lightWriteHead + lightWriteCount) % LIGHT_WRITE_QUEUE_SIZE;\n  lightWrites[tail] = {&button, &destination, packet, millis()};\n  ++lightWriteCount;\n}\n\nvoid printLightResult(LightButton &button, LightDestination &destination, const LightPacket &packet, esp_err_t result) {\n  Serial.printf(\"[LIGHT pin %d -> %s] bytes=%u frame=\", button.pin,\n    destination.receiverName, static_cast\u003cunsigned>(packet.size));\n  for (size_t i = 0; i \u003c packet.size; ++i) {\n    Serial.printf(\"%02X \", packet.bytes[i]);\n  }\n  // ESP_OK means queued for radio transmission, not applied by the FPGA.\n  Serial.printf(\"queued=%s\\n\", result == ESP_OK ? \"OK\" : \"FAIL\");\n}\n\nint getLightButtonState(LightButton &button) {\n  int reading = digitalRead(button.pin);\n\n  if (reading != button.lastButtonState) {\n    button.lastDebounceTime = millis();\n  }\n\n  if ((millis() - button.lastDebounceTime) > DEBOUNCE_MS) {\n    if (reading != button.buttonState) {\n      button.buttonState = reading;\n    }\n  }\n\n  button.lastButtonState = reading;\n  return button.buttonState;\n}\n\n// ============================================================\n// Blind state machine\n// ============================================================\nvoid handleBlindButton(Blind &blind, BlindButton &button) {\n  int currentState = getBlindButtonState(button);\n  unsigned long now = millis();\n  uint8_t addr = button.goingUp ? blind.addrUp : blind.addrDown;\n\n  if (currentState == LOW && !button.isPressed) {\n    button.isPressed = true;\n    button.pressStartTime = now;\n    button.holdActive = false;\n    button.wasStopPress = false;\n\n    if (blind.motion != STOPPED) {\n      Serial.printf(\"[Blind pin %d] %s pressed while moving - full stop\\n\",\n        button.pin, button.goingUp ? \"UP\" : \"DOWN\");\n      sendBlindBothStop(blind, button);\n      button.wasStopPress = true;\n      return;\n    }\n\n    if (blind.stopRepeatsLeft > 0) {\n      // Earlier stops may have been lost. Cancel the remaining repeats, but make\n      // sure the opposite direction is off before starting this one.\n      blind.stopRepeatsLeft = 0;\n      sendBlindCommandPacket(blind, button.goingUp ? blind.addrDown : blind.addrUp, 0x00);\n    }\n\n    blind.motion = button.goingUp ? GOING_UP : GOING_DOWN;\n    blind.moveStartedAt = now;\n    blind.lastMoveSentAt = now;\n    blind.moveRepeatsLeft = BLIND_MOVE_REPEATS;\n    sendBlindCommandPacket(blind, addr, 0x01);\n    Serial.printf(\"[Blind pin %d] Press - MOVE addr=0x%02X\\n\", button.pin, addr);\n  }\n\n  if (currentState == LOW && button.isPressed && !button.wasStopPress) {\n    unsigned long heldMs = now - button.pressStartTime;\n    if (heldMs > BLIND_TAP_MAX_MS && !button.holdActive) {\n      button.holdActive = true;\n      Serial.printf(\"[Blind pin %d] Hold active addr=0x%02X\\n\", button.pin, addr);\n    }\n  }\n\n  if (currentState == HIGH && button.isPressed) {\n    button.isPressed = false;\n\n    if (button.wasStopPress) {\n      button.wasStopPress = false;\n      Serial.printf(\"[Blind pin %d] Stop press released - ignored\\n\", button.pin);\n      return;\n    }\n\n    if (button.holdActive) {\n      stopBlind(blind);\n      button.holdActive = false;\n      Serial.printf(\"[Blind pin %d] Hold released - STOP addr=0x%02X\\n\", button.pin, addr);\n    } else {\n      Serial.printf(\"[Blind pin %d] Tap released - movement continues\\n\", button.pin);\n    }\n  }\n}\n\nvoid sendBlindCommandPacket(Blind &blind, uint8_t addr, uint8_t data) {\n  const uint8_t payload[] = {data};\n  sendBlindRawPacket(blind, addr, 0x00, payload, true);\n}\n\nvoid sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[], bool logPacket) {\n  const size_t dataBytes = (size_t)length + 1;\n  const size_t packetBytes = 3 + dataBytes + 1;\n\n  if (packetBytes > MAX_PACKET_BYTES) {\n    Serial.println(\"[BLINDS] Packet too large\");\n    return;\n  }\n\n  uint8_t packet[MAX_PACKET_BYTES];\n  packet[0] = PACKET_HEADER;\n  packet[1] = addr;\n  packet[2] = length;\n  memcpy(&packet[3], data, dataBytes);\n  packet[3 + dataBytes] = PACKET_EOP;\n\n  if (!logPacket) {\n    esp_now_send(blind.receiverMac, packet, packetBytes);\n    return;\n  }\n\n  Serial.printf(\"[BLINDS %s -> %s] 0x%02X 0x%02X 0x%02X\", blind.name, blind.receiverName, PACKET_HEADER, addr, length);\n  for (size_t i = 0; i \u003c dataBytes; i++) {\n    Serial.printf(\" 0x%02X\", data[i]);\n  }\n  Serial.printf(\" 0x%02X\\n\", PACKET_EOP);\n\n  esp_err_t result = esp_now_send(blind.receiverMac, packet, packetBytes);\n  Serial.printf(\"[BLINDS] Sent to %s - %s\\n\", blind.receiverName, result == ESP_OK ? \"OK\" : \"FAIL\");\n}\n\nuint8_t blindTravelSeconds(const Blind &blind) {\n  if (blind.travelSeconds \u003c 1) return 1;\n  return blind.travelSeconds > BLIND_TRAVEL_MAX_S ? BLIND_TRAVEL_MAX_S : blind.travelSeconds;\n}\n\n// Startup only: switching setup off and on makes the blind open and close fully.\nvoid sendBlindInitPacket(Blind &blind) {\n  const uint16_t travelLimit = blindTravelSeconds(blind) * 500U;\n  const uint8_t payload[] = {lowByte(travelLimit), highByte(travelLimit), 0x00};\n  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload, true);\n  sendBlindEnablePacket(blind, true);\n}\n\nvoid sendBlindEnablePacket(Blind &blind, bool logPacket) {\n  // 500 steps of 2 ms per second, low byte first.\n  const uint16_t travelLimit = blindTravelSeconds(blind) * 500U;\n  const uint8_t payload[] = {lowByte(travelLimit), highByte(travelLimit), 0x01};\n  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload, logPacket);\n}\n\n// Covers a lost setup packet and a restarted FPGA. A blind that is already set up\n// does not react; one that lost its setup opens and closes fully, as at startup.\n// Blinds take turns, so the receiver queue never gets a burst.\nvoid resendBlindSetup() {\n  static unsigned long lastSentAt = millis();\n  static int nextBlind = 0;\n  const unsigned long interval = BLIND_SETUP_RESEND_MS / (NUM_BLINDS > 0 ? NUM_BLINDS : 1);\n\n  if (NUM_BLINDS == 0 || millis() - lastSentAt \u003c interval) {\n    return;\n  }\n  lastSentAt = millis();\n  sendBlindEnablePacket(myBlinds[nextBlind], false);\n  nextBlind = (nextBlind + 1) % (NUM_BLINDS > 0 ? NUM_BLINDS : 1);\n}\n\nvoid sendBlindBothStop(Blind &blind, BlindButton &triggeringButton) {\n  stopBlind(blind);\n  BlindButton &otherButton = triggeringButton.goingUp ? blind.btnDown : blind.btnUp;\n  otherButton.wasStopPress = true;\n}\n\nvoid sendBlindStopPackets(Blind &blind) {\n  sendBlindCommandPacket(blind, blind.addrUp, 0x00);\n  sendBlindCommandPacket(blind, blind.addrDown, 0x00);\n  blind.lastStopSentAt = millis();\n}\n\nvoid stopBlind(Blind &blind) {\n  sendBlindStopPackets(blind);\n  blind.stopRepeatsLeft = BLIND_STOP_REPEATS;\n  blind.moveRepeatsLeft = 0; // A late repeat would start the blind again\n  blind.motion = STOPPED;\n}\n\n// Repeats stop commands and ends a movement after the full travel time.\nvoid serviceBlind(Blind &blind) {\n  const unsigned long now = millis();\n\n  if (blind.stopRepeatsLeft > 0 && now - blind.lastStopSentAt >= BLIND_STOP_REPEAT_MS) {\n    --blind.stopRepeatsLeft;\n    sendBlindStopPackets(blind);\n  }\n\n  if (blind.moveRepeatsLeft > 0 && now - blind.lastMoveSentAt >= BLIND_MOVE_REPEAT_MS) {\n    --blind.moveRepeatsLeft;\n    blind.lastMoveSentAt = now;\n    sendBlindCommandPacket(blind, blind.motion == GOING_UP ? blind.addrUp : blind.addrDown, 0x01);\n  }\n\n  if (blind.motion != STOPPED && now - blind.moveStartedAt >= blindTravelSeconds(blind) * 1000UL) {\n    Serial.printf(\"[BLINDS %s] Travel time over - STOP\\n\", blind.name);\n    stopBlind(blind);\n  }\n}\n\nint getBlindButtonState(BlindButton &button) {\n  int reading = digitalRead(button.pin);\n\n  if (reading != button.lastButtonState) {\n    button.lastDebounceTime = millis();\n  }\n\n  unsigned long debounceMs = (reading == HIGH && button.buttonState == LOW) ? BLIND_RELEASE_DEBOUNCE_MS : DEBOUNCE_MS;\n  if ((millis() - button.lastDebounceTime) > debounceMs) {\n    if (reading != button.buttonState) {\n      button.buttonState = reading;\n    }\n  }\n\n  button.lastButtonState = reading;\n  return button.buttonState;\n}@@RELAY_FUNCS@@\n\n// ============================================================\n// ESP-NOW send callback\n// ============================================================\nvoid onSendCallback(const wifi_tx_info_t *info, esp_now_send_status_t status) {\n  // Only failures: a line for every delivered packet would fill the monitor.\n  if (status != ESP_NOW_SEND_SUCCESS) Serial.println(\"[ESP-NOW] Delivery: Failed\");\n}";
+var PINS = [
+  {tp:'I1', gpio:5,  x:47.22,y:78.26,side:'L'},
+  {tp:'I2', gpio:6,  x:47.22,y:80.81,side:'L'},
+  {tp:'I3', gpio:4,  x:47.22,y:83.37,side:'L'},
+  {tp:'I4', gpio:7,  x:47.22,y:85.92,side:'L'},
+  {tp:'I5', gpio:8,  x:47.22,y:88.61,side:'L', note:'GPIO8 is a strapping pin.'},
+  {tp:'I6', gpio:0,  x:47.22,y:90.93,side:'L'},
+  {tp:'I7', gpio:1,  x:75.19,y:91.26,side:'R'},
+  {tp:'I8', gpio:2,  x:75.19,y:88.72,side:'R', note:'GPIO2 is a strapping pin.'},
+  {tp:'I9', gpio:3,  x:75.19,y:86.17,side:'R'},
+  {tp:'I10',gpio:19, x:75.19,y:83.48,side:'R', note:'GPIO19 is USB D+. Using it as a button gives up the built-in USB serial/JTAG.'},
+  {tp:'I11',gpio:18, x:75.19,y:81.17,side:'R', note:'GPIO18 is USB D-. Using it as a button gives up the built-in USB serial/JTAG.'},
+  {tp:'I12',gpio:10, x:75.19,y:78.68,side:'R'}
+];
+var DEFMAC = '34:CD:B0:91:32:AC';
+var FULL = 'ffffffffffffffff', ZERO = '0000000000000000';
+function defaultState(){
+  var d = function(rx,bits){return {rx:rx,mac:DEFMAC,on:'0x02',inc:'0x12',dec:'0x22',bits:bits};};
+  return {
+    v:2, room:'dora_soba', ip:'', macBlind:'34:CD:B0:84:A6:D8', channel:'1', host:'dora_soba',
+    lights:[{pin:0,dest:[d('light','0000000020701000'),d('none',ZERO)]},{pin:8,dest:[d('light','0000002208000000'),d('none',ZERO)]}],
+    blinds:[{name:'Blind 1',up:4,down:7,base:'0x00',travel:'60',rx:'shared',mac:''}],
+    relays:[]
+  };
+}
+// A room added in the page. Its receivers start empty, so that it cannot control another room by accident.
+function newRoom(name,channel){
+  return {v:2, room:name, added:true, hostAuto:true, ip:'', macBlind:'', channel:channel, host:roomHost(name), lights:[], blinds:[], relays:[]};
+}
+// Room name as a hostname, file name and folder name: "Otroška soba" gives "Otroska_soba".
+function roomHost(name){
+  return String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D')
+    .replace(/[^A-Za-z0-9-]+/g,'_').replace(/^[_-]+/,'').slice(0,32).replace(/[_-]+$/,'')||'new_room';
+}
+function parseMac(s){
+  var h = String(s).replace(/0x/gi,'').replace(/[^0-9a-fA-F]/g,'');
+  if(h.length!==12) return null;
+  var o=[]; for(var i=0;i<12;i+=2) o.push(parseInt(h.substr(i,2),16)); return o;
+}
+function parseByte(s){
+  s=String(s).trim(); var n;
+  if(/^0x[0-9a-f]{1,2}$/i.test(s)) n=parseInt(s,16);
+  else if(/^\d{1,3}$/.test(s)) n=parseInt(s,10);
+  else return null;
+  return (n>=0&&n<=255)?n:null;
+}
+function parseBits(s){
+  s=String(s).trim().replace(/^0x/i,'').replace(/ull$/i,'').replace(/[_\s]/g,'');
+  if(!/^[0-9a-f]{1,16}$/i.test(s)) return null;
+  return ('0000000000000000'+s.toLowerCase()).slice(-16);
+}
+function hx(n){return '0x'+('0'+n.toString(16).toUpperCase()).slice(-2);}
+function u64(h){return '0x'+h.toUpperCase()+'ULL';}
+function cstr(s){return String(s).replace(/[\\"\r\n]/g,'');}
+function pinInfo(g){for(var i=0;i<PINS.length;i++) if(PINS[i].gpio===Number(g)) return PINS[i]; return null;}
+function usage(S){
+  var u={};
+  var add=function(g,o){g=Number(g);(u[g]=u[g]||[]).push(o);};
+  S.lights.forEach(function(l,i){add(l.pin,{role:'light',tag:'L'+(i+1),text:'Light '+(i+1)+' button',ref:'light-'+i});});
+  S.blinds.forEach(function(b,i){
+    add(b.up,{role:'up',tag:'B'+(i+1)+'▲',text:(b.name||'Blind '+(i+1))+' up',ref:'blind-'+i});
+    add(b.down,{role:'down',tag:'B'+(i+1)+'▼',text:(b.name||'Blind '+(i+1))+' down',ref:'blind-'+i});
+  });
+  (S.relays||[]).forEach(function(r,i){add(r.pin,{role:'relay',tag:'R'+(i+1),text:(r.name||'Relay '+(i+1))+' toggle',ref:'relay-'+i});});
+  return u;
+}
+function parseTravel(s){s=String(s).trim();var n=/^\d{1,3}$/.test(s)?Number(s):0;return n>=1&&n<=131?n:null;}
+// Relay registers in the blinds FPGA: 9 blinds x 5 registers, then 10 relays.
+var RELAY_FIRST = 0x2D, RELAY_LAST = 0x36, BLIND_COUNT = 9, BLIND_REGS = 5, BLIND_UP = 3, BLIND_DOWN = 4;
+function isBlindBase(x){return x!==null&&x%BLIND_REGS===0&&x<BLIND_COUNT*BLIND_REGS;}
+function nextRelayAddr(S,rooms){
+  var used=S.relays.slice(), m=parseMac(S.macBlind);
+  rooms.forEach(function(R){if(R!==S&&m) R.relays.forEach(function(r){var k=parseMac(r.mac);if(k&&k.join()===m.join())used.push(r);});});
+  for(var n=RELAY_FIRST;n<=RELAY_LAST;n++) if(!used.some(function(r){return parseByte(r.base)===n;})) return n;
+  return RELAY_LAST;
+}
+// Receiver of one blind as six hex bytes, or null while its MAC is not valid.
+function blindMacKey(S,b){var m=parseMac(b.rx==='own'?b.mac:S.macBlind);return m?m.map(hx).join(':'):null;}
+// The shared blind receiver may stay empty while nothing uses it.
+function needsBlindMac(S){
+  return S.macBlind!==''||S.blinds.some(function(b){return b.rx!=='own';})||S.lights.some(function(l){return l.dest.some(function(d){return d.rx==='blind';});});
+}
+// What this room has in common with the other rooms. Sharing can be intended, so these never block the download.
+function validateRooms(S,rooms){
+  var p=[];
+  var lights=function(R){
+    var o=[]; R.lights.forEach(function(l,i){l.dest.forEach(function(d){
+      var m=d.rx==='none'?null:parseMac(d.rx==='blind'?R.macBlind:d.mac), b=parseBits(d.bits);
+      if(m&&b) o.push({n:'Light '+(i+1),m:m.join(),b:BigInt('0x'+b)});
+    });}); return o;
+  };
+  rooms.forEach(function(R){
+    if(R===S) return;
+    if(R.host.toLowerCase()===S.host.toLowerCase()) p.push({e:0,t:'Room '+R.room+' has the same OTA hostname and file name. Give each room its own.'});
+    S.blinds.forEach(function(b,i){R.blinds.forEach(function(c,j){
+      var k=blindMacKey(S,b), x=parseByte(b.base), y=parseByte(c.base);
+      if(!k||k!==blindMacKey(R,c)||x===null||y===null||Math.abs(x-y)>=5) return;
+      var a=b.name||'Blind '+(i+1), o=(c.name||'Blind '+(j+1))+' in room '+R.room;
+      p.push({e:0,t:x===y?a+' has the same receiver and address as '+o+', so both rooms move the same blind.':a+' and '+o+' use the same receiver and overlapping addresses. Choose a different blind for one of them.'});
+    });});
+    S.relays.forEach(function(r,i){R.relays.forEach(function(q,j){
+      var m=parseMac(r.mac), n=parseMac(q.mac), x=parseByte(r.base);
+      if(m&&n&&m.join()===n.join()&&x!==null&&x===parseByte(q.base)) p.push({e:0,t:(r.name||'Relay '+(i+1))+' switches the same relay as '+(q.name||'Relay '+(j+1))+' in room '+R.room+'.'});
+    });});
+    var seen={}, theirs=lights(R);
+    lights(S).forEach(function(a){theirs.forEach(function(b){
+      var t=a.n+' switches some of the same outputs as '+b.n+' in room '+R.room+'.';
+      if(a.m===b.m&&(a.b&b.b)!==0n&&!seen[t]){ seen[t]=1; p.push({e:0,t:t}); }
+    });});
+  });
+  return p;
+}
+function validate(S){
+  var p=[];
+  if(!S.lights.length&&!S.blinds.length&&!S.relays.length) p.push({e:0,t:'This room has no buttons yet. Add a light, blind or relay.'});
+  if(!parseMac(S.macBlind)&&needsBlindMac(S)) p.push({e:1,t:'Shared blind receiver MAC needs six hex bytes, for example 34:CD:B0:84:A6:D8.'});
+  if(!/^[A-Za-z0-9_-]{1,32}$/.test(S.host)) p.push({e:1,t:'OTA hostname may use letters, digits, - and _ only.'});
+  S.lights.forEach(function(l,i){
+    var any=false;
+    l.dest.forEach(function(d,j){
+      if(d.rx==='none') return; any=true;
+      if(d.rx==='light'&&!parseMac(d.mac)) p.push({e:1,t:'Light '+(i+1)+', receiver '+(j+1)+': MAC needs six hex bytes, for example 34:CD:B0:91:32:AC.'});
+      ['on','inc','dec'].forEach(function(k){ if(parseByte(d[k])===null) p.push({e:1,t:'Light '+(i+1)+', receiver '+(j+1)+': address "'+d[k]+'" is not a byte (0x00 to 0xFF).'}); });
+      ['on','inc','dec'].forEach(function(k){ var n=parseByte(d[k]); if(n!==null&&n!==RTL_ADDR[k][0]) p.push({e:0,t:'Light '+(i+1)+', receiver '+(j+1)+': '+{on:'on/off',inc:'inc',dec:'dec'}[k]+' address is '+hx(n)+', but the FPGA register is '+hx(RTL_ADDR[k][0])+'.'}); });
+      if(d.rx==='blind') p.push({e:0,t:'Light '+(i+1)+', receiver '+(j+1)+': the button only works if the blind receiver answers on/off state reads like the light receiver does.'});
+      if(!parseBits(d.bits)) p.push({e:1,t:'Light '+(i+1)+', receiver '+(j+1)+': bit value is not valid hex.'});
+      else if(parseBits(d.bits)===ZERO) p.push({e:0,t:'Light '+(i+1)+', receiver '+(j+1)+': no bits enabled, so this button changes nothing there.'});
+    });
+    if(!any) p.push({e:0,t:'Light '+(i+1)+' has no receiver, so its button sends nothing.'});
+  });
+  S.blinds.forEach(function(b,i){
+    if(parseTravel(b.travel)===null) p.push({e:1,t:(b.name||'Blind '+(i+1))+': full travel time must be a whole number of seconds from 1 to 131.'});
+    if(parseByte(b.base)===null) p.push({e:1,t:(b.name||'Blind '+(i+1))+': address "'+b.base+'" is not a byte (0x00 to 0xFF).'});
+    if(parseByte(b.base)>255-BLIND_DOWN) p.push({e:1,t:(b.name||'Blind '+(i+1))+': the addresses after the base address are above 0xFF.'});
+  });
+  S.blinds.forEach(function(b,i){
+    var nm=b.name||'Blind '+(i+1), key=blindMacKey(S,b), x=parseByte(b.base);
+    if(b.rx==='own'&&!key) p.push({e:1,t:nm+': receiver MAC needs six hex bytes, for example 34:CD:B0:84:A6:D8.'});
+    if(x!==null&&!isBlindBase(x)) p.push({e:0,t:nm+': address '+hx(x)+' is not the start of a blind in the blinds FPGA. Choose a blind from the list.'});
+    // Each blind has five registers. The same addresses are fine on different receivers.
+    S.blinds.slice(0,i).forEach(function(c,j){
+      var y=parseByte(c.base);
+      if(key&&key===blindMacKey(S,c)&&x!==null&&y!==null&&Math.abs(x-y)<5) p.push({e:0,t:(c.name||'Blind '+(j+1))+' and '+nm+' use the same receiver and overlapping addresses. Choose a different blind for one of them.'});
+    });
+  });
+  S.relays.forEach(function(r,i){
+    var nm=r.name||'Relay '+(i+1);
+    if(!parseMac(r.mac)) p.push({e:1,t:nm+': MAC needs six hex bytes, for example 34:CD:B0:84:A6:D8.'});
+    ['base'].forEach(function(k){ if(parseByte(r[k])===null) p.push({e:1,t:nm+': address "'+r[k]+'" is not a byte (0x00 to 0xFF).'}); });
+    var ra=parseByte(r.base); if(ra!==null&&(ra<RELAY_FIRST||ra>RELAY_LAST)) p.push({e:0,t:nm+': address '+hx(ra)+' is not a relay in the blinds FPGA. Its relays are '+hx(RELAY_FIRST)+' to '+hx(RELAY_LAST)+'.'});
+  });
+  var u=usage(S);
+  Object.keys(u).forEach(function(g){
+    if(u[g].length>1){ var pi=pinInfo(g); p.push({e:0,t:(pi?pi.tp+' / ':'')+'GPIO'+g+' is used by '+u[g].map(function(x){return x.text;}).join(' and ')+'.'}); }
+  });
+  return p;
+}
+function macName(i,j){return 'LIGHT_'+(i+1)+'_RECEIVER'+(j?'_'+(j+1):'')+'_MAC';}
+var RTL_ADDR = {on:[0x02,'LightRtl::ENABLE_MASK'],inc:[0x12,'LightRtl::INCREMENT_MASK'],dec:[0x22,'LightRtl::DECREMENT_MASK']};
+function genDest(d,i,j){
+  if(d.rx==='none') return '      {nullptr, nullptr, 0x00, 0x00, 0x00, 0, 0, 0, 0, 0, 0},';
+  var b=u64(parseBits(d.bits)||ZERO);
+  var mac=d.rx==='light'?macName(i,j)+', "light '+(i+1)+' receiver"':'BLIND_RECEIVER_MAC, "blind receiver"';
+  var a=function(k){var n=parseByte(d[k]);return n===RTL_ADDR[k][0]?RTL_ADDR[k][1]:hx(n===null?0:n);};
+  // order: mask, incrementBits, decrementBits, enableBits, disableBits
+  return '      {'+mac+', '+a('on')+', '+a('inc')+', '+a('dec')+', DEFAULT_BRIGHTNESS, '+b+', '+b+', '+b+', '+b+', 0x0000000000000000ULL},';
+}
+function genLights(S){
+  var o=[];
+  if(!S.lights.length){
+    o.push('// No light buttons configured. The placeholder entry is never used.');
+    o.push('LightButton lightButtons[] = {');
+    o.push('  {');o.push('    -1,');o.push('    {');
+    o.push(genDest({rx:'none'}));o.push(genDest({rx:'none'}));
+    o.push('    },');o.push('    HIGH, HIGH, 0, false, false, false, false, false, 0, 0');o.push('  },');o.push('};');o.push('');
+    o.push('const int NUM_LIGHT_BUTTONS = 0;');
+    return o.join('\n');
+  }
+  o.push('LightButton lightButtons[] = {');
+  S.lights.forEach(function(l,i){
+    o.push('  {');o.push('    '+Number(l.pin)+',');o.push('    {');
+    l.dest.forEach(function(d,j){o.push(genDest(d,i,j));});
+    o.push('    },');o.push('    HIGH, HIGH, 0, false, false, false, false, false, 0, 0');o.push('  },');
+  });
+  o.push('};');o.push('');
+  o.push('const int NUM_LIGHT_BUTTONS = sizeof(lightButtons) / sizeof(lightButtons[0]);');
+  return o.join('\n');
+}
+// Every used receiver gets one start-up write, so the queue must hold them all.
+function genWriteQueue(S){
+  var n=0; S.lights.forEach(function(l){l.dest.forEach(function(d){if(d.rx!=='none')n++;});});
+  return 'constexpr size_t LIGHT_WRITE_QUEUE_SIZE = '+Math.max(8,n)+';';
+}
+function genBlinds(S){
+  var o=[];
+  var one=function(up,down,base,ua,da,name,travel,rx){
+    o.push('  {');
+    o.push('    {'+up+', true, HIGH, HIGH, 0, false, 0, false, false},');
+    o.push('    {'+down+', false, HIGH, HIGH, 0, false, 0, false, false},');
+    o.push('    STOPPED, '+base+', '+ua+', '+da+', "'+name+'", '+(rx||'BLIND_RECEIVER_MAC, "blind receiver"')+', '+travel);
+    o.push('  },');
+  };
+  if(!S.blinds.length){
+    o.push('// No blinds configured. The placeholder entry is never used.');
+    o.push('Blind myBlinds[] = {');one(-1,-1,'0x00','0x00','0x00','unused',60);o.push('};');o.push('');
+    o.push('const int NUM_BLINDS = 0;');
+    return o.join('\n');
+  }
+  o.push('Blind myBlinds[] = {');
+  S.blinds.forEach(function(b,i){
+    var a=function(k){var n=parseByte(b[k]);return hx(n===null?0:n);};
+    one(Number(b.up),Number(b.down),a('base'),a('base')+' + '+hx(BLIND_UP),a('base')+' + '+hx(BLIND_DOWN),cstr(b.name||('Blind '+(i+1))),parseTravel(b.travel)||60,
+      b.rx==='own'?blindMac(i)+', "'+cstr(b.name||('Blind '+(i+1)))+' receiver"':'');
+  });
+  o.push('};');o.push('');
+  o.push('const int NUM_BLINDS = sizeof(myBlinds) / sizeof(myBlinds[0]);');
+  return o.join('\n');
+}
+function genMac(name,s){
+  var m=parseMac(s)||[0,0,0,0,0,0];
+  return 'const uint8_t '+name+'[] = {'+m.map(hx).join(', ')+'};';
+}
+function genSummary(S){
+  var o=S.added?['// Room: '+cstr(S.room),'//']:[];
+  o.push('// Pin assignment (board input -> GPIO):');
+  var u=usage(S);
+  PINS.forEach(function(p){
+    var x=u[p.gpio];
+    o.push('//   '+(p.tp+'  ').slice(0,4)+'GPIO'+(p.gpio+' ').slice(0,2)+'  '+(x?x.map(function(q){return q.text;}).join(', '):'-'));
+  });
+  return o.join('\n');
+}
+function blindMac(i){return 'BLIND_'+(i+1)+'_RECEIVER_MAC';}
+function relayMac(i){return 'RELAY_'+(i+1)+'_RECEIVER_MAC';}
+function genRelays(S){
+  if(!S.relays.length) return '';
+  var o=['','',
+  '// ============================================================',
+  '// Relay buttons: every press sends 1, and the FPGA switches the relay over.',
+  '// It ignores 0. Never repeat this command: each 1 switches the relay again.',
+  '// ============================================================',
+  'struct RelayButton {',
+  '  const int pin;',
+  '',
+  '  int buttonState;',
+  '  int lastButtonState;',
+  '  unsigned long lastDebounceTime;',
+  '',
+  '  bool isPressed;',
+  '',
+  '  uint8_t addrBase;',
+  '  const char* name;',
+  '  const uint8_t* receiverMac;',
+  '  const char* receiverName;',
+  '};',
+  '',
+  'RelayButton relayButtons[] = {'];
+  S.relays.forEach(function(r,i){
+    var a=function(k){var n=parseByte(r[k]);return hx(n===null?0:n);};
+    o.push('  {'+Number(r.pin)+', HIGH, HIGH, 0, false, '+a('base')+', "'+cstr(r.name||('Relay '+(i+1)))+'", '+relayMac(i)+', "relay '+(i+1)+' receiver"},');
+  });
+  o.push('};','',
+  'const int NUM_RELAY_BUTTONS = sizeof(relayButtons) / sizeof(relayButtons[0]);',
+  '',
+  'int getRelayButtonState(RelayButton &button);',
+  'void handleRelayButton(RelayButton &button);',
+  'void sendRelayPacket(RelayButton &button);');
+  return o.join('\n');
+}
+function genRelayPins(S){
+  if(!S.relays.length) return '';
+  return ['','',
+  '  for (int i = 0; i < NUM_RELAY_BUTTONS; i++) {',
+  '    pinMode(relayButtons[i].pin, INPUT_PULLUP);',
+  '  }'].join('\n');
+}
+function genRelayPeers(S){
+  if(!S.relays.length) return '';
+  return ['','',
+  '  for (int i = 0; i < NUM_RELAY_BUTTONS; i++) {',
+  '    addEspNowPeer(relayButtons[i].receiverMac, relayButtons[i].receiverName);',
+  '  }'].join('\n');
+}
+function genRelayPrint(S){
+  if(!S.relays.length) return '';
+  return ['','',
+  '  for (int i = 0; i < NUM_RELAY_BUTTONS; i++) {',
+  '    Serial.printf("%s pin=%d addr=0x%02X sends to %s\\n", relayButtons[i].name, relayButtons[i].pin, relayButtons[i].addrBase, relayButtons[i].receiverName);',
+  '  }'].join('\n');
+}
+function genRelayLoop(S){
+  if(!S.relays.length) return '';
+  return ['','',
+  '  for (int i = 0; i < NUM_RELAY_BUTTONS; i++) {',
+  '    handleRelayButton(relayButtons[i]);',
+  '  }'].join('\n');
+}
+function genRelayFuncs(S){
+  if(!S.relays.length) return '';
+  return ['','',
+  '// ============================================================',
+  '// Relay toggle',
+  '// ============================================================',
+  'void handleRelayButton(RelayButton &button) {',
+  '  int currentState = getRelayButtonState(button);',
+  '',
+  '  if (currentState == LOW && !button.isPressed) {',
+  '    button.isPressed = true;',
+  '    sendRelayPacket(button);',
+  '  }',
+  '',
+  '  if (currentState == HIGH && button.isPressed) {',
+  '    button.isPressed = false;',
+  '  }',
+  '}',
+  '',
+  'void sendRelayPacket(RelayButton &button) {',
+  '  const uint8_t packet[] = {PACKET_HEADER, button.addrBase, 0x00, 0x01, PACKET_EOP};',
+  '',
+  '  esp_err_t result = esp_now_send(button.receiverMac, packet, sizeof(packet));',
+  '  Serial.printf("[RELAY %s pin %d -> %s] addr=0x%02X toggle send=%s\\n",',
+  '    button.name,',
+  '    button.pin,',
+  '    button.receiverName,',
+  '    button.addrBase,',
+  '    result == ESP_OK ? "OK" : "FAIL");',
+  '}',
+  '',
+  'int getRelayButtonState(RelayButton &button) {',
+  '  int reading = digitalRead(button.pin);',
+  '',
+  '  if (reading != button.lastButtonState) {',
+  '    button.lastDebounceTime = millis();',
+  '  }',
+  '',
+  '  if ((millis() - button.lastDebounceTime) > DEBOUNCE_MS) {',
+  '    if (reading != button.buttonState) {',
+  '      button.buttonState = reading;',
+  '    }',
+  '  }',
+  '',
+  '  button.lastButtonState = reading;',
+  '  return button.buttonState;',
+  '}'].join('\n');
+}
+function generate(S){
+  var host=/^[A-Za-z0-9_-]{1,32}$/.test(S.host)?S.host:'dora_soba';
+  return TEMPLATE
+    .replace('@@SUMMARY@@',function(){return genSummary(S);})
+    .replace('@@MACS@@',function(){var o=[];S.lights.forEach(function(l,i){l.dest.forEach(function(d,j){if(d.rx==='light')o.push(genMac(macName(i,j),d.mac));});});o.push(genMac('BLIND_RECEIVER_MAC',S.macBlind));S.blinds.forEach(function(b,i){if(b.rx==='own')o.push(genMac(blindMac(i),b.mac));});S.relays.forEach(function(r,i){o.push(genMac(relayMac(i),r.mac));});return o.join('\n');})
+    .replace('@@CHANNEL@@',function(){return 'const uint8_t ESPNOW_CHANNEL = '+Number(S.channel)+';';})
+    .replace('@@HOST@@',function(){return 'const char* OTA_HOSTNAME = "'+host+'";';})
+    .replace('@@LIGHTS@@',function(){return genLights(S);})
+    .replace('@@WRITE_QUEUE@@',function(){return genWriteQueue(S);})
+    .replace('@@BLINDS@@',function(){return genBlinds(S);})
+    .replace('@@RELAYS@@',function(){return genRelays(S);})
+    .replace('@@RELAY_PINS@@',function(){return genRelayPins(S);})
+    .replace('@@RELAY_PEERS@@',function(){return genRelayPeers(S);})
+    .replace('@@RELAY_PRINT@@',function(){return genRelayPrint(S);})
+    .replace('@@RELAY_LOOP@@',function(){return genRelayLoop(S);})
+    .replace('@@RELAY_FUNCS@@',function(){return genRelayFuncs(S);});
+}
+if(typeof module!=='undefined') module.exports={generate:generate,newRoom:newRoom,roomHost:roomHost,validateRooms:validateRooms,defaultState:defaultState,validate:validate};
+</script>
+
+<script>
+/* ---------- UI ---------- */
+(function(){
+// Each room is one full set of settings. rooms[0] is the original dora_soba board.
+var KEY='dora_soba_rooms_v1', OLD_KEY='dora_soba_cfg_v1', rooms=[], cur=0, S=null, sel=null, delArmed=null;
+function read(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function isRoom(t){return !!(t&&t.lights&&t.blinds);}
+(function(){
+  var t=read(KEY);
+  if(t&&Array.isArray(t.rooms)&&t.rooms.length&&t.rooms.every(isRoom)){ rooms=t.rooms; cur=rooms[t.cur]?t.cur:0; return; }
+  // Settings saved before the page had rooms become the first room.
+  t=read(OLD_KEY); rooms=[isRoom(t)?t:defaultState()];
+})();
+rooms.forEach(upgrade);
+S=rooms[cur];
+// Fills in what settings saved by older versions of the page do not have.
+function upgrade(S){
+  if(typeof S.room!=='string') S.room='dora_soba';
+  if(!S.relays) S.relays=[];
+  if(typeof S.ip!=='string') S.ip='';
+  // Older saved settings had one shared travel time: copy it to every blind.
+  S.blinds.forEach(function(b){if(typeof b.travel!=='string')b.travel=typeof S.travel==='string'?S.travel:'60';});
+  delete S.travel;
+  // Older saved settings had one receiver for all blinds.
+  S.blinds.forEach(function(b){if(b.rx!=='own')b.rx='shared';if(typeof b.mac!=='string')b.mac='';});
+  // The up and down addresses always follow from the base address now.
+  S.blinds.forEach(function(b){delete b.upAddr;delete b.downAddr;}); S.v=2;
+  S.lights.forEach(function(l){l.dest.forEach(function(d){if(typeof d.mac!=='string')d.mac=S.macLight||DEFMAC;});});
+}
+function okIp(x){var m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(String(x).trim());return !!m&&m.slice(1).every(function(n){return Number(n)<=255;});}
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+function get(p){var o=S;p.split('.').forEach(function(k){o=o[k];});return o;}
+function set(p,v){var ks=p.split('.'),o=S;for(var i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cur:cur,rooms:rooms}));}catch(e){}}
+
+function roomLabel(R,i){return R.room.trim()||'Room '+(i+1);}
+function renderRooms(){
+  $('rooms').innerHTML=rooms.map(function(R,i){return '<button type="button" id="room-'+i+'" data-room="'+i+'"'+(i===cur?' aria-current="true"':'')+'>'+esc(roomLabel(R,i))+'</button>';}).join('')+'<button type="button" id="add-room">+ Add room</button>';
+}
+function disarm(){clearTimeout(delArmed);delArmed=null;$('del-room').textContent='Remove room';}
+function openRoom(i){cur=i;S=rooms[i];sel=null;disarm();renderRooms();loadTop();renderForms();refresh();}
+function pinSelect(id,path,val){
+  var h='<select id="'+id+'" data-k="'+path+'" data-num="1">';
+  PINS.forEach(function(p){h+='<option value="'+p.gpio+'"'+(Number(val)===p.gpio?' selected':'')+'>'+p.tp+' · GPIO'+p.gpio+'</option>';});
+  return h+'</select>';
+}
+function bitGrid(path,hex){
+  var v=BigInt('0x'+(parseBits(hex)||ZERO)), h='<div class="bytes" data-grid="'+path+'">';
+  for(var by=7;by>=0;by--){
+    h+='<div class="byte"><small>data['+by+'] · bits '+(by*8+7)+'–'+(by*8)+'</small><div class="bits">';
+    for(var b=by*8+7;b>=by*8;b--){
+      var on=(v>>BigInt(b))&1n;
+      h+='<button type="button" class="bit'+(on?' on':'')+'" data-bit="'+b+'" data-path="'+path+'" aria-pressed="'+(on?'true':'false')+'" aria-label="bit '+b+'">'+b+'</button>';
+    }
+    h+='</div></div>';
+  }
+  return h+'</div>';
+}
+function renderForms(){
+  var h='';
+  S.lights.forEach(function(l,i){
+    h+='<div class="item" id="light-'+i+'"><div class="itemhead"><h3><span class="tag light">L'+(i+1)+'</span> Light '+(i+1)+'</h3><button type="button" class="link" data-del="lights.'+i+'">Remove</button></div>';
+    h+='<div class="row"><label class="f" for="l'+i+'-pin">Button input'+pinSelect('l'+i+'-pin','lights.'+i+'.pin',l.pin)+'</label></div>';
+    l.dest.forEach(function(d,j){
+      var p='lights.'+i+'.dest.'+j, id='l'+i+'d'+j;
+      h+='<div class="dest"><div class="row"><label class="f" for="'+id+'-rx">Receiver '+(j+1)+'<select id="'+id+'-rx" data-k="'+p+'.rx" data-re="1">'+
+        [['none','Not used'],['light','Light receiver'],['blind','Blind receiver']].map(function(o){return '<option value="'+o[0]+'"'+(d.rx===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>';
+      if(d.rx==='light') h+='<label class="f" for="'+id+'-mac">Receiver MAC<input type="text" class="mono w-mac" id="'+id+'-mac" data-k="'+p+'.mac" data-mac="1" value="'+esc(d.mac)+'" autocomplete="off" spellcheck="false"></label>';
+      if(d.rx!=='none'){
+        h+='<label class="f" for="'+id+'-on">on/off addr<input type="text" class="mono w-addr" id="'+id+'-on" data-k="'+p+'.on" data-byte="1" value="'+esc(d.on)+'"></label>'+
+           '<label class="f" for="'+id+'-inc">inc addr<input type="text" class="mono w-addr" id="'+id+'-inc" data-k="'+p+'.inc" data-byte="1" value="'+esc(d.inc)+'"></label>'+
+           '<label class="f" for="'+id+'-dec">dec addr<input type="text" class="mono w-addr" id="'+id+'-dec" data-k="'+p+'.dec" data-byte="1" value="'+esc(d.dec)+'"></label></div>'+
+           bitGrid(p+'.bits',d.bits)+
+           '<div class="row"><label class="f" for="'+id+'-hex">Value (hex, 64 bit)<input type="text" class="mono w-hex" id="'+id+'-hex" data-hex="'+p+'.bits" value="0x'+(parseBits(d.bits)||ZERO).toUpperCase()+'" spellcheck="false" autocomplete="off"></label>'+
+           '<button type="button" class="btn" data-fill="'+p+'.bits" data-v="'+FULL+'">All bits</button><button type="button" class="btn" data-fill="'+p+'.bits" data-v="'+ZERO+'">Clear</button></div>'+
+           '<div class="same">Written to <span class="mono">mask</span>, <span class="mono">inc_brightness</span>, <span class="mono">dec_brightness</span> and <span class="mono">on_brightness</span>. <span class="mono">off_brightness</span> stays 0.</div>';
+      } else h+='</div>';
+      h+='</div>';
+    });
+    h+='</div>';
+  });
+  if(!S.lights.length) h='<div class="same">No light buttons. Add one to assign a pin.</div>';
+  $('lights').innerHTML=h;
+
+  h='';
+  S.blinds.forEach(function(b,i){
+    var id='b'+i, p='blinds.'+i;
+    h+='<div class="item" id="blind-'+i+'"><div class="itemhead"><h3><span class="tag up">B'+(i+1)+'</span> '+esc(b.name||('Blind '+(i+1)))+'</h3><button type="button" class="link" data-del="blinds.'+i+'">Remove</button></div>'+
+       '<div class="row"><label class="f" for="'+id+'-name">Name<input type="text" class="w-name" id="'+id+'-name" data-k="'+p+'.name" value="'+esc(b.name)+'"></label>'+
+       '<label class="f" for="'+id+'-up">Up button input'+pinSelect(id+'-up',p+'.up',b.up)+'</label>'+
+       '<label class="f" for="'+id+'-down">Down button input'+pinSelect(id+'-down',p+'.down',b.down)+'</label></div>'+
+       '<div class="row"><label class="f" for="'+id+'-rx">Receiver<select id="'+id+'-rx" data-k="'+p+'.rx" data-re="1">'+
+       [['shared','Shared blind receiver'],['own','Own receiver']].map(function(o){return '<option value="'+o[0]+'"'+(b.rx===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
+       (b.rx==='own'?'<label class="f" for="'+id+'-mac">Receiver MAC<input type="text" class="mono w-mac" id="'+id+'-mac" data-k="'+p+'.mac" data-mac="1" placeholder="34:CD:B0:84:A6:D8" value="'+esc(b.mac)+'" autocomplete="off" spellcheck="false"></label>':'')+'</div>'+
+       (b.rx==='own'?'<div class="same">The receiver prints its MAC on the serial port at startup. Below, choose which blind output of that receiver\'s FPGA this blind is wired to.</div>':'')+
+       '<div class="row"><label class="f" for="'+id+'-base">Blind and base address'+blindSelect(id+'-base',p+'.base',b.base)+'</label>'+
+       '<label class="f" for="'+id+'-travel">Full travel time (seconds)<input type="text" class="mono w-addr" id="'+id+'-travel" data-k="'+p+'.travel" data-travel="1" inputmode="numeric" autocomplete="off" value="'+esc(b.travel)+'"></label></div><div class="same mono" data-sum="'+i+'"></div></div>';
+  });
+  if(!S.blinds.length) h='<div class="same">No blinds. Add one to assign up and down pins.</div>';
+  $('blinds').innerHTML=h;
+  renderRelays();
+  markBad();
+}
+// The blinds of the blinds FPGA by number. A saved address that is not a blind stays visible until another is chosen.
+function blindSelect(id,path,val){
+  var cur=parseByte(val), h='<select id="'+id+'" data-k="'+path+'">';
+  if(!isBlindBase(cur)) h+='<option value="'+esc(val)+'" selected>Not a blind · '+esc(val)+'</option>';
+  for(var n=0;n<BLIND_COUNT;n++) h+='<option value="'+hx(n*BLIND_REGS)+'"'+(n*BLIND_REGS===cur?' selected':'')+'>Blind '+(n+1)+' · '+hx(n*BLIND_REGS)+' · o_relay_up/down['+n+']</option>';
+  return h+'</select>';
+}
+// The relays of the blinds FPGA by number. A saved address that is not a relay stays visible until another is chosen.
+function relaySelect(id,path,val){
+  var cur=parseByte(val), h='<select id="'+id+'" data-k="'+path+'">';
+  if(cur===null||cur<RELAY_FIRST||cur>RELAY_LAST) h+='<option value="'+esc(val)+'" selected>Not a relay · '+esc(val)+'</option>';
+  for(var n=RELAY_FIRST;n<=RELAY_LAST;n++) h+='<option value="'+hx(n)+'"'+(n===cur?' selected':'')+'>Relay '+(n-RELAY_FIRST+1)+' · '+hx(n)+' · o_on_off['+(n-RELAY_FIRST)+']</option>';
+  return h+'</select>';
+}
+function renderRelays(){
+  var h='';
+  S.relays.forEach(function(r,i){
+    var id='r'+i, p='relays.'+i;
+    h+='<div class="item" id="relay-'+i+'"><div class="itemhead"><h3><span class="tag relay">R'+(i+1)+'</span> '+esc(r.name||('Relay '+(i+1)))+'</h3><button type="button" class="link" data-del="relays.'+i+'">Remove</button></div>'+
+       '<div class="row"><label class="f" for="'+id+'-name">Name<input type="text" class="w-name" id="'+id+'-name" data-k="'+p+'.name" value="'+esc(r.name)+'"></label>'+
+       '<label class="f" for="'+id+'-pin">Button input'+pinSelect(id+'-pin',p+'.pin',r.pin)+'</label>'+
+       '<label class="f" for="'+id+'-mac">Receiver MAC<input type="text" class="mono w-mac" id="'+id+'-mac" data-k="'+p+'.mac" data-mac="1" value="'+esc(r.mac)+'" autocomplete="off" spellcheck="false"></label></div>'+
+       '<div class="row"><label class="f" for="'+id+'-base">Relay and base address'+relaySelect(id+'-base',p+'.base',r.base)+'</label></div>'+
+       '<div class="same">Each press sends 1, and the FPGA switches the relay over. o_on_off is the name of the relay\'s output in the blinds FPGA.</div></div>';
+  });
+  if(!S.relays.length) h='<div class="same">No relay buttons. Add one to toggle a relay with a single button.</div>';
+  $('relays').innerHTML=h;
+}
+function relaySums(){
+  document.querySelectorAll('[data-sumr]').forEach(function(el){
+    var r=S.relays[Number(el.dataset.sumr)]; if(!r) return;
+    var x=parseByte(r.base), y=parseByte(r.off);
+    el.textContent='addr = '+((x===null||y===null)?'?':(x+y>255?'above 0xFF':hx(x+y)));
+  });
+}
+function markBad(){
+  $('ip').classList.toggle('bad',S.ip.trim()!==''&&!okIp(S.ip));
+  relaySums();
+  document.querySelectorAll('[data-sum]').forEach(function(el){var b=S.blinds[Number(el.dataset.sum)];if(!b)return;var x=parseByte(b.base);var f=function(y){return x===null?'?':(x+y>255?'above 0xFF':hx(x+y));};el.textContent='addrUp = '+f(BLIND_UP)+'   addrDown = '+f(BLIND_DOWN);});
+  document.querySelectorAll('[data-byte]').forEach(function(el){el.classList.toggle('bad',parseByte(el.value)===null);});
+  document.querySelectorAll('[data-mac]').forEach(function(el){el.classList.toggle('bad',!parseMac(el.value));});
+  document.querySelectorAll('[data-travel]').forEach(function(el){el.classList.toggle('bad',parseTravel(el.value)===null);});
+  $('mac-blind').classList.toggle('bad',!parseMac(S.macBlind)&&needsBlindMac(S));
+  $('host').classList.toggle('bad',!/^[A-Za-z0-9_-]{1,32}$/.test(S.host));
+}
+function syncGrid(path,skipHex){
+  var hex=parseBits(get(path))||ZERO, v=BigInt('0x'+hex);
+  document.querySelectorAll('.bit[data-path="'+path+'"]').forEach(function(el){
+    var on=((v>>BigInt(el.dataset.bit))&1n)===1n; el.classList.toggle('on',on); el.setAttribute('aria-pressed',on?'true':'false');
+  });
+  if(!skipHex){ var hi=document.querySelector('[data-hex="'+path+'"]'); if(hi){hi.value='0x'+hex.toUpperCase();hi.classList.remove('bad');} }
+}
+
+/* board drawing: coordinates are millimetres taken from the KiCad file */
+function renderBoard(){
+  var u=usage(S), s='';
+  var col={light:'var(--light)',up:'var(--up)',down:'var(--down)',relay:'var(--relay)'};
+  var fillFor=function(g){var x=u[g]; if(!x) return 'var(--copper)'; if(x.length>1) return 'var(--err)'; return col[x[0].role];};
+  s+='<svg class="board" viewBox="31 54 60 40" role="img" aria-label="esp_base board with pin assignment">';
+  s+='<rect x="45.32" y="60.19" width="31.62" height="32.7" rx="0.8" fill="var(--board)" stroke="var(--board-edge)" stroke-width="0.25"/>';
+  // module
+  s+='<rect x="57.61" y="55.12" width="18" height="20" rx="0.3" fill="var(--module)" stroke="var(--module-ink)" stroke-width="0.12"/>';
+  s+='<rect x="57.61" y="55.12" width="18" height="5.9" fill="var(--module-ink)" opacity="0.85"/>';
+  s+='<polyline points="59,60 59,56.4 61.5,56.4 61.5,59.2 64,59.2 64,56.4 66.5,56.4 66.5,59.2 69,59.2 69,56.4 71.5,56.4 71.5,59.2 74,59.2 74,56.4" fill="none" stroke="var(--copper)" stroke-width="0.35"/>';
+  s+='<text x="66.6" y="73.9" font-size="1.05" text-anchor="middle" fill="var(--module-ink)">ESP32-C3-WROOM-02</text>';
+  var mp=[['3V3',-6,'L'],['EN',-4.5,'L'],[4,-3,'L'],[5,-1.5,'L'],[6,0,'L'],[7,1.5,'L'],[8,3,'L'],['IO9',4.5,'L'],['GND',6,'L'],
+          [10,6,'R'],['RX',4.5,'R'],['TX',3,'R'],[18,1.5,'R'],[19,0,'R'],[3,-1.5,'R'],[2,-3,'R'],[1,-4.5,'R'],[0,-6,'R']];
+  mp.forEach(function(m){
+    var y=68.22+m[1], L=m[2]==='L', x=L?57.11:74.61, isIO=typeof m[0]==='number';
+    var hot=isIO&&sel===m[0];
+    s+='<rect x="'+x+'" y="'+(y-0.45)+'" width="1.5" height="0.9" fill="'+(isIO?fillFor(m[0]):'var(--copper)')+'"'+(hot?' stroke="var(--silk)" stroke-width="0.25"':'')+(isIO?'':' opacity="0.55"')+'/>';
+    s+='<text x="'+(L?59.0:74.2)+'" y="'+(y+0.42)+'" font-size="1.15" text-anchor="'+(L?'start':'end')+'" fill="var(--module-ink)"'+(isIO&&u[m[0]]?' font-weight="600"':'')+'>'+(isIO?'IO'+m[0]:m[0])+'</text>';
+  });
+  // fixed pads
+  [[47.18,63.66],[47.18,66.11],[47.18,68.57],[47.18,71.0]].forEach(function(p){s+='<rect x="'+(p[0]-1)+'" y="'+(p[1]-1)+'" width="2" height="2" fill="var(--copper)" opacity="0.55"/>';});
+  s+='<text x="44.6" y="67.8" font-size="1.4" text-anchor="end" fill="var(--muted)">GND</text>';
+  s+='<rect x="45.72" y="74.01" width="2" height="2" fill="var(--copper)" opacity="0.55"/><text x="44.6" y="75.45" font-size="1.4" text-anchor="end" fill="var(--muted)">5V</text>';
+  s+='<rect x="49.9" y="68.4" width="2.7" height="3" fill="var(--module-ink)" opacity="0.8"/><text x="51.25" y="67.7" font-size="0.85" text-anchor="middle" fill="var(--silk)">3V3 reg</text>';
+  [[58.95,77.48,'BOOT'],[63.3,77.53,'EN'],].forEach(function(j){
+    s+='<circle cx="'+j[0]+'" cy="'+j[1]+'" r="0.75" fill="var(--copper)" opacity="0.7"/><circle cx="'+j[0]+'" cy="'+(j[1]+2.54)+'" r="0.75" fill="var(--copper)" opacity="0.7"/>';
+    s+='<text x="'+j[0]+'" y="'+(j[1]+4.6)+'" font-size="0.9" text-anchor="middle" fill="var(--silk)">'+j[2]+'</text>';
+  });
+  s+='<circle cx="59.62" cy="90.41" r="0.75" fill="var(--copper)" opacity="0.7"/><circle cx="62.16" cy="90.41" r="0.75" fill="var(--copper)" opacity="0.7"/><text x="60.9" y="88.9" font-size="0.9" text-anchor="middle" fill="var(--silk)">TX RX</text>';
+  // inputs
+  PINS.forEach(function(p){
+    var x=u[p.gpio], L=p.side==='L', hot=sel===p.gpio;
+    s+='<g class="tp" data-gpio="'+p.gpio+'" tabindex="0" role="button" aria-label="'+p.tp+' GPIO'+p.gpio+(x?' '+x.map(function(q){return q.text;}).join(', '):' free')+'">';
+    s+='<rect x="'+(p.x-1)+'" y="'+(p.y-1)+'" width="2" height="2" rx="0.25" fill="'+fillFor(p.gpio)+'" stroke="'+(hot?'var(--silk)':'none')+'" stroke-width="0.3"/>';
+    s+='<text x="'+(L?p.x+1.5:p.x-1.5)+'" y="'+(p.y+0.4)+'" font-size="1.15" text-anchor="'+(L?'start':'end')+'" fill="var(--silk)">'+p.tp+'</text>';
+    var tx=L?44.6:77.7, anchor=L?'end':'start';
+    var gp='<tspan fill="var(--ink)"'+(hot?' font-weight="600"':'')+'>GPIO'+p.gpio+'</tspan>';
+    var rl=x?'<tspan font-weight="600" fill="'+(x.length>1?'var(--err)':col[x[0].role])+'">'+x.map(function(q){return q.tag;}).join('+')+'</tspan>':'<tspan fill="var(--muted)">free</tspan>';
+    s+='<text x="'+tx+'" y="'+(p.y+0.52)+'" font-size="1.5" text-anchor="'+anchor+'">'+(L?rl+' '+gp:gp+' '+rl)+'</text>';
+    s+='<rect x="'+(L?31:p.x-1.2)+'" y="'+(p.y-1.2)+'" width="'+(L?17.4:17)+'" height="2.4" fill="transparent"/>';
+    s+='</g>';
+  });
+  s+='</svg>';
+  $('board').innerHTML=s;
+
+  var info='Select an input pad to see what it is wired to. Each input has a 10 k pull-up to 3V3, so a button connects the pad to GND.';
+  if(sel!==null){
+    var p=pinInfo(sel), x=u[sel];
+    info='<b>'+p.tp+' → GPIO'+p.gpio+'</b> · '+(x?x.map(function(q){return esc(q.text);}).join(' and '):'free')+(x&&x.length>1?' (used twice)':'')+(p.note?'<br>'+p.note:'');
+  }
+  $('info').innerHTML=info;
+}
+function refresh(){
+  renderBoard(); markBad();
+  var pr=validate(S).concat(validateRooms(S,rooms)), errs=pr.filter(function(x){return x.e;}).length;
+  $('problems').innerHTML=pr.map(function(x){return '<div'+(x.e?' class="e"':'')+'>'+esc(x.t)+'</div>';}).join('');
+  $('code').textContent=generate(S);
+  $('fname').textContent=(/^[A-Za-z0-9_-]{1,32}$/.test(S.host)?S.host:'dora_soba')+'.ino';
+  $('copy').disabled=$('download').disabled=errs>0;
+  var nm=(/^[A-Za-z0-9_-]{1,32}$/.test(S.host)?S.host:'dora_soba'), ip=okIp(S.ip)?S.ip.trim():'ESP_IP_ADDRESS';
+  $('usbname').textContent=nm;
+  $('cmdpath').textContent=nm+'/'+nm+'.ino';
+  $('cmd').textContent='arduino-cli compile --fqbn esp32:esp32:esp32c3 '+nm+'\narduino-cli upload --fqbn esp32:esp32:esp32c3 --protocol network --port '+ip+' --upload-field password=YOUR_OTA_PASSWORD '+nm;
+  save();
+}
+function nextBase(){
+  // The first free blind on the shared receiver, counting other rooms that use the same one.
+  var used=[], key=blindMacKey(S,{});
+  rooms.forEach(function(R){R.blinds.forEach(function(b){
+    if(R===S?(b.rx==='own'&&blindMacKey(S,b)!==key):(!key||blindMacKey(R,b)!==key)) return;
+    var x=parseByte(b.base); if(x!==null) used.push(x);
+  });});
+  for(var n=0;n<BLIND_COUNT;n++) if(!used.some(function(x){return Math.abs(x-n*BLIND_REGS)<BLIND_REGS;})) return n*BLIND_REGS;
+  return (BLIND_COUNT-1)*BLIND_REGS;
+}
+function freePin(){
+  var u=usage(S); for(var i=0;i<PINS.length;i++) if(!u[PINS[i].gpio]) return PINS[i].gpio; return PINS[0].gpio;
+}
+
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset.hex){
+    var b=parseBits(t.value); t.classList.toggle('bad',!b);
+    if(b){ set(t.dataset.hex,b); syncGrid(t.dataset.hex,true); refresh(); }
+    return;
+  }
+  if(!t.dataset.k) return;
+  set(t.dataset.k, t.dataset.num?Number(t.value):t.value);
+  if(t.id==='host') S.hostAuto=false;
+  if(t.id==='room'){ renderRooms(); if(S.hostAuto){ S.host=roomHost(S.room); $('host').value=S.host; } }
+  if(t.dataset.re){ renderForms(); var again=$(t.id); if(again) again.focus(); }
+  refresh();
+});
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-room],#add-room,#del-room,[data-bit],[data-fill],[data-del],.tp,#add-light,#add-blind,#add-relay,#reset,#copy,#download,#copy-cmd'); if(!t) return;
+  if(t.dataset.room){ openRoom(Number(t.dataset.room)); $('room-'+cur).focus();
+  } else if(t.id==='add-room'){
+    var n=rooms.length+1, has=function(x){return rooms.some(function(R){return R.room===x;});}; while(has('Room '+n)) n++;
+    rooms.push(newRoom('Room '+n,S.channel)); openRoom(rooms.length-1); $('room').focus(); $('room').select();
+  } else if(t.id==='del-room'){
+    // The first press only arms the button, because a removed room can't be brought back.
+    if(delArmed===null){ t.textContent='Press again to remove'; delArmed=setTimeout(disarm,4000); return; }
+    rooms.splice(cur,1); openRoom(cur-1); $('room-'+cur).focus();
+  } else if(t.dataset.bit){
+    var v=BigInt('0x'+(parseBits(get(t.dataset.path))||ZERO))^(1n<<BigInt(t.dataset.bit));
+    set(t.dataset.path,('0000000000000000'+v.toString(16)).slice(-16)); syncGrid(t.dataset.path); refresh();
+  } else if(t.dataset.fill){ set(t.dataset.fill,t.dataset.v); syncGrid(t.dataset.fill); refresh();
+  } else if(t.dataset.del){ var ks=t.dataset.del.split('.'); S[ks[0]].splice(Number(ks[1]),1); renderForms(); refresh();
+  } else if(t.id==='add-light'){
+    // In an added room the receiver is the one used last there, and no outputs are on yet.
+    var mac=DEFMAC; if(S.added){ mac=''; S.lights.forEach(function(l){l.dest.forEach(function(d){if(d.rx==='light'&&d.mac)mac=d.mac;});}); }
+    S.lights.push({pin:freePin(),dest:[{rx:'light',mac:mac,on:'0x02',inc:'0x12',dec:'0x22',bits:S.added?ZERO:FULL},{rx:'none',mac:mac,on:'0x02',inc:'0x12',dec:'0x22',bits:ZERO}]}); renderForms(); refresh();
+  } else if(t.id==='add-blind'){
+    var base=nextBase(), up=freePin(); S.blinds.push({name:'Blind '+(S.blinds.length+1),up:up,down:up,base:hx(base),travel:'60',rx:'shared',mac:''});
+    var b=S.blinds[S.blinds.length-1]; b.down=freePinExcept(up); renderForms(); refresh();
+  } else if(t.id==='add-relay'){
+    S.relays.push({name:'Relay '+(S.relays.length+1),pin:freePin(),mac:S.macBlind,base:hx(nextRelayAddr(S,rooms))}); renderForms(); refresh();
+  } else if(t.id==='reset'){ rooms[cur]=defaultState(); openRoom(cur);
+  } else if(t.id==='download'){
+    var url=URL.createObjectURL(new Blob([$('code').textContent],{type:'text/plain'})), a=document.createElement('a');
+    a.href=url; a.download=$('fname').textContent; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  } else if(t.id==='copy'||t.id==='copy-cmd'){
+    var src=$(t.id==='copy'?'code':'cmd'), lbl=t.id==='copy'?'Copy sketch':'Copy commands';
+    var txt=src.textContent, done=function(m){t.textContent=m; setTimeout(function(){t.textContent=lbl;},1800);};
+    var fallback=function(){var r=document.createRange(); r.selectNodeContents(src); var s=getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected. Press Ctrl+C');};
+    try{ navigator.clipboard.writeText(txt).then(function(){done('Copied');},fallback); }catch(err){ fallback(); }
+  } else if(t.classList.contains('tp')){ pick(Number(t.dataset.gpio)); }
+});
+document.addEventListener('keydown',function(e){
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tp')){ e.preventDefault(); pick(Number(e.target.dataset.gpio)); }
+});
+function freePinExcept(g){
+  var u=usage(S); for(var i=0;i<PINS.length;i++) if(!u[PINS[i].gpio]&&PINS[i].gpio!==g) return PINS[i].gpio; return g;
+}
+function pick(g){
+  sel=(sel===g)?null:g; renderBoard();
+  document.querySelectorAll('.item.flash').forEach(function(el){el.classList.remove('flash');});
+  if(sel===null) return;
+  var x=usage(S)[g]; if(!x) return;
+  x.forEach(function(q){var el=$(q.ref); if(el) el.classList.add('flash');});
+  var first=$(x[0].ref); if(first&&first.scrollIntoView) first.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function loadTop(){
+  $('mac-blind').value=S.macBlind; $('ip').value=S.ip; $('host').value=S.host; $('room').value=S.room;
+  // The original board is always kept, and only it can go back to dora_soba.ino.
+  $('del-room').hidden=$('room-note').hidden=!S.added; $('reset').hidden=!!S.added;
+  var h=''; for(var c=1;c<=13;c++) h+='<option value="'+c+'"'+(String(S.channel)===String(c)?' selected':'')+'>'+c+'</option>'; $('chan').innerHTML=h;
+}
+openRoom(cur);
+})();
+</script>
+</body>
+</html>
