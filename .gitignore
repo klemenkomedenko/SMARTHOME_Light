@@ -1,0 +1,2 @@
+# Local WiFi and OTA credentials. Copy dora_soba/secrets.example.h to create it.
+secrets.h

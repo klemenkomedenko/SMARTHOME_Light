@@ -7,6 +7,18 @@ separate receiver, which forwards the raw bytes to the FPGA at **115200 baud,
 ESP32 TX GPIO8 -> FPGA RX and ESP32 RX GPIO10 <- FPGA TX, preserving the supplied
 wiring. Verify board pin suitability, common ground and logic levels before use.
 
+## Local credentials
+
+WiFi and OTA credentials live in `secrets.h`, which git ignores. Before the first
+build, copy [secrets.example.h](secrets.example.h) to `secrets.h` in this folder
+and fill in your own values. Both sketches, `build_firmware.ps1` and `run_ard.bat`
+read that one file. To build the standalone `blinds_receiver_UDP` folder, put a
+copy of your `secrets.h` there too. Never commit real values.
+
+When you change `OTA_PASSWORD`, a running device still expects the old one until
+it has been flashed with the new firmware. Flash that first update over USB, or
+send it over the network using the old password.
+
 ## Light command format
 
 [light_protocol.h](light_protocol.h) encodes frames explicitly in little-endian
