@@ -148,7 +148,8 @@ FPGA produces an arbitrarily late valid response; the raw protocol has no IDs.
   channel off and on therefore returns it to initial duty, not its last dim level.
 - Each increment/decrement packet requests exactly **one step** per selected
   channel. The step is 41 counts, set by `g_DIM_STEP` in `rtl/top.vhd`, and the RTL
-  stops at 0 and 4095. Bitmaps do not encode a step magnitude.
+  stops at 41 (1%) and 4095. It spreads each step over 90 ms in single counts, so
+  the light changes smoothly between packets. Bitmaps do not encode a step magnitude.
 - The sender sends one packet every 100 ms during a hold (`DIM_STEP_MS`), so the
   full range takes 100 packets, or **10 seconds**. To change that time, change
   `g_DIM_STEP` and rebuild the bitstream. An FPGA with an older bitstream still

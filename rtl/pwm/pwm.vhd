@@ -5,7 +5,9 @@ use ieee.numeric_std.all;
 
 entity pwm is
     generic (
-        g_DIM_STEP : positive := 1 --! Duty counts added or removed per request, 1 to 4095
+        g_DIM_STEP     : positive := 1; --! Duty counts added or removed per request, 1 to 4095
+        g_RAMP_PERIODS : positive := 1; --! PWM periods per single count while the output follows a request
+        g_MIN_DUTY     : natural := 0   --! Lowest duty that decrement requests can reach
     );
     port (
         i_clk   : in std_logic; --! Clock signal
@@ -27,8 +29,11 @@ architecture rtl of pwm is
     subtype t_pwm_value is unsigned(i_init_dim'range);
     constant c_PWM_MAX : t_pwm_value := (others => '1');
     constant c_DIM_STEP : t_pwm_value := to_unsigned(g_DIM_STEP, t_pwm_value'length); --! Duty change per request
-    signal r_pwm_cnt_limit : t_pwm_value; -- Requested duty, saturating
-    signal r_pwm_active_limit : t_pwm_value; -- Applied at period boundaries
+    constant c_MIN_DUTY : t_pwm_value := to_unsigned(g_MIN_DUTY, t_pwm_value'length); --! Lowest duty reached by dimming
+    signal r_pwm_cnt_limit : t_pwm_value; --! Requested duty, saturating
+    signal r_pwm_active_limit : t_pwm_value; --! Duty on the output, moves to r_pwm_cnt_limit one count at a time
+    signal s_distance : t_pwm_value; --! Counts left between the output and the requested duty
+    signal r_ramp_cnt : natural range 0 to g_RAMP_PERIODS - 1; --! PWM periods to wait before the next count
     signal r_pwm_cnt : t_pwm_value; -- Per-channel phase
     signal r_pwm : std_logic; --! Register for PWM output signal
 
@@ -36,8 +41,10 @@ begin
 
     assert (g_DIM_STEP <= 4095)
         report "g_DIM_STEP must fit the 12-bit duty" severity failure;
+    assert (g_MIN_DUTY <= 4095)
+        report "g_MIN_DUTY must fit the 12-bit duty" severity failure;
 
-    --! Loads the initial duty while disabled, then steps it and stops at 0 and 4095.
+    --! Loads the initial duty while disabled, then steps it and stops at g_MIN_DUTY and 4095.
     p_pwm_cnt_limit : process(i_clk, i_rst)
     begin
         if (i_rst = '1') then
@@ -54,8 +61,10 @@ begin
                         r_pwm_cnt_limit <= r_pwm_cnt_limit + c_DIM_STEP;
                     end if;
                 elsif (i_dec_pwm = '1' and i_inc_pwm = '0') then
-                    if (r_pwm_cnt_limit < c_DIM_STEP) then
-                        r_pwm_cnt_limit <= (others => '0');
+                    if (r_pwm_cnt_limit <= c_MIN_DUTY) then
+                        r_pwm_cnt_limit <= r_pwm_cnt_limit; -- An initial duty below the minimum stays
+                    elsif (r_pwm_cnt_limit - c_MIN_DUTY < c_DIM_STEP) then
+                        r_pwm_cnt_limit <= c_MIN_DUTY;
                     else
                         r_pwm_cnt_limit <= r_pwm_cnt_limit - c_DIM_STEP;
                     end if;
@@ -85,16 +94,34 @@ begin
         end if;
     end process;
 
+    s_distance <= r_pwm_cnt_limit - r_pwm_active_limit when (r_pwm_cnt_limit > r_pwm_active_limit) else
+                  r_pwm_active_limit - r_pwm_cnt_limit;
+
+    --! Moves the output duty to the requested duty in single counts, at period
+    --! boundaries. More than one request behind, it moves every period to catch up.
     p_active_limit : process(i_clk, i_rst)
     begin
         if i_rst = '1' then
             r_pwm_active_limit <= (others => '0');
+            r_ramp_cnt <= 0;
         elsif rising_edge(i_clk) then
             if i_en_pwm = '0' then
                 r_pwm_active_limit <= unsigned(i_init_dim);
+                r_ramp_cnt <= 0;
             elsif i_beat = '1' and r_pwm_cnt = c_PWM_MAX then
                 -- A request on this same edge is applied on the next wrap.
-                r_pwm_active_limit <= r_pwm_cnt_limit;
+                if (s_distance = 0) then
+                    r_ramp_cnt <= 0;
+                elsif (r_ramp_cnt /= 0 and s_distance <= c_DIM_STEP) then
+                    r_ramp_cnt <= r_ramp_cnt - 1;
+                else
+                    r_ramp_cnt <= g_RAMP_PERIODS - 1;
+                    if (r_pwm_cnt_limit > r_pwm_active_limit) then
+                        r_pwm_active_limit <= r_pwm_active_limit + 1;
+                    else
+                        r_pwm_active_limit <= r_pwm_active_limit - 1;
+                    end if;
+                end if;
             end if;
         end if;
     end process;
