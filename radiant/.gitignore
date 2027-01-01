@@ -11,6 +11,11 @@
 !*.ipx
 !*.xml
 
+# Hand-maintained inputs listed in radiant.rdf
+!input.pdc
+!radiant1.sty
+!radiant_1.rvl
+
 # Explicitly ignore these
 radiant/promote.xml
 radiant/impl_1/

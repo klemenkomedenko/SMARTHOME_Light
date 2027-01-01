@@ -1,0 +1,147 @@
+<Project ModBy="Inserter" Name="C:/my_stuff/fpga/SMARTHOME_Light/radiant/radiant_1.rvl" Date="2026-11-14" SigType="0">
+    <IP Version="1_6_042617"/>
+    <Design DesignName="radiant" DeviceName="LFMXO5-25" Stage="presyn" Synthesis="synplify" DesignEntry="Schematic/Mixed HDL" JTAG="hard" DeviceFamily="LFMXO5"/>
+    <Core InsertDataset="0" Insert="1" ID="0" Name="top_LA0" Reveal_sig="719122661">
+        <Setting>
+            <Clock SampleEnable="0" EnableClk_Pri="0" EnableClk="" SampleClk="s_clk_pll"/>
+            <TraceBuffer BitTimeStamp="0" IncTrigSig="0" hasTimeStamp="0" Implementation="0" BufferDepth="1024"/>
+            <Capture MinSamplesPerTrig="8" Mode="1"/>
+            <Event MaxEventCnt="8" CntEnable="0"/>
+            <TrigOut TrigOutNetType="1" TrigOutNet="reveal_debug_top_LA0_net" MinPulseWidth="0" EnableTrigOut="0" Polarity="0"/>
+            <DistRAM Disable="0"/>
+        </Setting>
+        <Dataset Name="Base">
+            <Trace>
+                <Bus Name="\gen_pwm(15)\/pwm_inst/i_init_dim">
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_init_dim:0"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_init_dim:1"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_init_dim:2"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_init_dim:3"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_init_dim:4"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_init_dim:5"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_init_dim:6"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_init_dim:7"/>
+                </Bus>
+                <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_inc_pwm"/>
+                <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_en_pwm"/>
+                <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/i_dec_pwm"/>
+                <Sig Type="SIG" Name="s_clk_pll_lock"/>
+                <Bus Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt">
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt:0"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt:1"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt:2"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt:3"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt:4"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt:5"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt:6"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt:7"/>
+                </Bus>
+                <Bus Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt_limit">
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt_limit:0"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt_limit:1"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt_limit:2"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt_limit:3"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt_limit:4"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt_limit:5"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt_limit:6"/>
+                    <Sig Type="SIG" Name="\gen_pwm(15)\/pwm_inst/r_pwm_cnt_limit:7"/>
+                </Bus>
+                <Bus Name="s_addr">
+                    <Sig Type="SIG" Name="s_addr:0"/>
+                    <Sig Type="SIG" Name="s_addr:1"/>
+                    <Sig Type="SIG" Name="s_addr:2"/>
+                    <Sig Type="SIG" Name="s_addr:3"/>
+                    <Sig Type="SIG" Name="s_addr:4"/>
+                    <Sig Type="SIG" Name="s_addr:5"/>
+                    <Sig Type="SIG" Name="s_addr:6"/>
+                    <Sig Type="SIG" Name="s_addr:7"/>
+                </Bus>
+                <Bus Name="s_wdata">
+                    <Sig Type="SIG" Name="s_wdata:0"/>
+                    <Sig Type="SIG" Name="s_wdata:1"/>
+                    <Sig Type="SIG" Name="s_wdata:2"/>
+                    <Sig Type="SIG" Name="s_wdata:3"/>
+                    <Sig Type="SIG" Name="s_wdata:4"/>
+                    <Sig Type="SIG" Name="s_wdata:5"/>
+                    <Sig Type="SIG" Name="s_wdata:6"/>
+                    <Sig Type="SIG" Name="s_wdata:7"/>
+                </Bus>
+                <Sig Type="SIG" Name="s_we"/>
+                <Sig Type="SIG" Name="o_tx"/>
+                <Bus Name="o_pwm">
+                    <Sig Type="SIG" Name="o_pwm:0"/>
+                    <Sig Type="SIG" Name="o_pwm:1"/>
+                    <Sig Type="SIG" Name="o_pwm:2"/>
+                    <Sig Type="SIG" Name="o_pwm:3"/>
+                    <Sig Type="SIG" Name="o_pwm:4"/>
+                    <Sig Type="SIG" Name="o_pwm:5"/>
+                    <Sig Type="SIG" Name="o_pwm:6"/>
+                    <Sig Type="SIG" Name="o_pwm:7"/>
+                    <Sig Type="SIG" Name="o_pwm:8"/>
+                    <Sig Type="SIG" Name="o_pwm:9"/>
+                    <Sig Type="SIG" Name="o_pwm:10"/>
+                    <Sig Type="SIG" Name="o_pwm:11"/>
+                    <Sig Type="SIG" Name="o_pwm:12"/>
+                    <Sig Type="SIG" Name="o_pwm:13"/>
+                    <Sig Type="SIG" Name="o_pwm:14"/>
+                    <Sig Type="SIG" Name="o_pwm:15"/>
+                    <Sig Type="SIG" Name="o_pwm:16"/>
+                    <Sig Type="SIG" Name="o_pwm:17"/>
+                    <Sig Type="SIG" Name="o_pwm:18"/>
+                    <Sig Type="SIG" Name="o_pwm:19"/>
+                    <Sig Type="SIG" Name="o_pwm:20"/>
+                    <Sig Type="SIG" Name="o_pwm:21"/>
+                    <Sig Type="SIG" Name="o_pwm:22"/>
+                    <Sig Type="SIG" Name="o_pwm:23"/>
+                    <Sig Type="SIG" Name="o_pwm:24"/>
+                    <Sig Type="SIG" Name="o_pwm:25"/>
+                    <Sig Type="SIG" Name="o_pwm:26"/>
+                    <Sig Type="SIG" Name="o_pwm:27"/>
+                    <Sig Type="SIG" Name="o_pwm:28"/>
+                    <Sig Type="SIG" Name="o_pwm:29"/>
+                    <Sig Type="SIG" Name="o_pwm:30"/>
+                    <Sig Type="SIG" Name="o_pwm:31"/>
+                    <Sig Type="SIG" Name="o_pwm:32"/>
+                    <Sig Type="SIG" Name="o_pwm:33"/>
+                    <Sig Type="SIG" Name="o_pwm:34"/>
+                    <Sig Type="SIG" Name="o_pwm:35"/>
+                    <Sig Type="SIG" Name="o_pwm:36"/>
+                    <Sig Type="SIG" Name="o_pwm:37"/>
+                    <Sig Type="SIG" Name="o_pwm:38"/>
+                    <Sig Type="SIG" Name="o_pwm:39"/>
+                    <Sig Type="SIG" Name="o_pwm:40"/>
+                    <Sig Type="SIG" Name="o_pwm:41"/>
+                    <Sig Type="SIG" Name="o_pwm:42"/>
+                    <Sig Type="SIG" Name="o_pwm:43"/>
+                    <Sig Type="SIG" Name="o_pwm:44"/>
+                    <Sig Type="SIG" Name="o_pwm:45"/>
+                    <Sig Type="SIG" Name="o_pwm:46"/>
+                    <Sig Type="SIG" Name="o_pwm:47"/>
+                    <Sig Type="SIG" Name="o_pwm:48"/>
+                    <Sig Type="SIG" Name="o_pwm:49"/>
+                    <Sig Type="SIG" Name="o_pwm:50"/>
+                    <Sig Type="SIG" Name="o_pwm:51"/>
+                    <Sig Type="SIG" Name="o_pwm:52"/>
+                    <Sig Type="SIG" Name="o_pwm:53"/>
+                    <Sig Type="SIG" Name="o_pwm:54"/>
+                    <Sig Type="SIG" Name="o_pwm:55"/>
+                    <Sig Type="SIG" Name="o_pwm:56"/>
+                    <Sig Type="SIG" Name="o_pwm:57"/>
+                    <Sig Type="SIG" Name="o_pwm:58"/>
+                    <Sig Type="SIG" Name="o_pwm:59"/>
+                    <Sig Type="SIG" Name="o_pwm:60"/>
+                    <Sig Type="SIG" Name="o_pwm:61"/>
+                    <Sig Type="SIG" Name="o_pwm:62"/>
+                    <Sig Type="SIG" Name="o_pwm:63"/>
+                </Bus>
+                <Sig Type="SIG" Name="i_rx"/>
+            </Trace>
+            <Trigger>
+                <TU Type="0" Serialbits="0" Sig="i_rx," ID="1"/>
+                <TU Type="0" Serialbits="0" Sig="s_we," ID="2"/>
+                <TE MaxSequence="2" ID="1" Resource="0" MaxEvnCnt="1"/>
+                <TE MaxSequence="2" ID="2" Resource="0" MaxEvnCnt="1"/>
+            </Trigger>
+        </Dataset>
+    </Core>
+</Project>

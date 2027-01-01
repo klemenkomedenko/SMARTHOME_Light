@@ -154,9 +154,8 @@ commands would apply extra steps. The receiver and FPGA must be ready for the
 startup initial-duty commands; if they miss them, restart the sender after they
 are ready. All peers must remain on the same radio channel.
 
-The 12-bit RTL still defaults to a 50 kHz counter-step rate, giving approximately
-12.2 Hz PWM. The sender cannot change this compile-time FPGA setting; review the
-frequency before use to avoid visible flicker.
+The 12-bit RTL defaults to a 5.625 MHz counter-step rate (22.5 MHz / 4), giving
+approximately 1.37 kHz PWM. The sender cannot change this compile-time FPGA setting.
 
 ## Validation
 
