@@ -1116,6 +1116,6 @@ int getBlindButtonState(BlindButton &button) {
 // ESP-NOW send callback
 // ============================================================
 void onSendCallback(const wifi_tx_info_t *info, esp_now_send_status_t status) {
-  Serial.printf("[ESP-NOW] Delivery: %s\n",
-    status == ESP_NOW_SEND_SUCCESS ? "Success" : "Failed");
+  // Only failures: a line for every delivered packet would fill the monitor.
+  if (status != ESP_NOW_SEND_SUCCESS) Serial.println("[ESP-NOW] Delivery: Failed");
 }
