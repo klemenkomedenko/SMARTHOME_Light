@@ -53,8 +53,8 @@ D15,J1 pin 4,,,o_pwm[2],
 A15,J1 pin 5,,,,
 C15,J1 pin 6,,,o_pwm[3],
 A14,J1 pin 7,,,,
-H16,"ESP32 pin 11 (GPIO20/RXD), J27 pin 3",,i_rx,i_rx,
-E16,"ESP32 pin 12 (GPIO21/TXD), J27 pin 2",,o_tx,o_tx,
+H16,"ESP32 pin 11 (GPIO20/RXD), J27 pin 3",,,i_rx,
+E16,"ESP32 pin 12 (GPIO21/TXD), J27 pin 2",,,o_tx,
 B7,"U1 socket only, no track",,,o_pwm[15],
 B8,"U1 socket only, no track",,,o_pwm[13],
 B9,"U1 socket only, no track",,,o_pwm[11],
@@ -63,8 +63,8 @@ B11,"U1 socket only, no track",,,o_pwm[7],
 B13,"U1 socket only, no track",,,o_pwm[5],
 B15,"U1 socket only, no track",,,o_pwm[4],
 D16,"U1 socket only, no track",,,,
-G16,"U1 socket only, no track",,,o_pwm[0],i_rx
-J16,"U1 socket only, no track",,,,o_tx
+G16,"U1 socket only, no track",,i_rx,o_pwm[0],i_rx
+J16,"U1 socket only, no track",,o_tx,,o_tx
 J15,"U1 socket only, no track",,,,
 H15,"U1 socket only, no track",,,,
 T11,"U1 socket only, no track",,,,

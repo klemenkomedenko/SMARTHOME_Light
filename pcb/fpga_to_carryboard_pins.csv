@@ -3,7 +3,7 @@ B15,J1,1,through resistor and transistor,o_pwm[4],,o_pwm[4]
 C15,J1,2,through resistor and transistor,o_pwm[3],,o_pwm[3]
 D15,J1,3,through resistor and transistor,o_pwm[2],,o_pwm[2]
 E15,J1,4,through resistor and transistor,o_pwm[1],,o_pwm[1]
-G16,J1,5,through resistor and transistor,o_pwm[0],,o_pwm[0]
+G16,J1,5,through resistor and transistor,o_pwm[0],i_rx,o_pwm[0]
 K1,J12,1,through resistor and transistor,o_pwm[44],,o_pwm[34]
 K2,J12,2,through resistor and transistor,o_pwm[43],,o_pwm[44]
 J1,J12,3,through resistor and transistor,o_pwm[42],,o_pwm[33]
@@ -89,7 +89,7 @@ C16,J8,3,direct,,,
 A15,J8,4,direct,,,
 A14,J8,5,direct,,,
 J15,J8,6,direct,,,
-J16,J8,7,direct (track touches J1 pin 5 in the file),,,
-H16,J4,2,"direct, also ESP32 pin 12 (GPIO21/TXD)",i_rx,i_rx,i_rx
-E16,J4,3,"direct, also ESP32 pin 11 (GPIO20/RXD)",o_tx,o_tx,o_tx
+J16,J8,7,direct (track touches J1 pin 5 in the file),,o_tx,
+H16,J4,2,"direct, also ESP32 pin 12 (GPIO21/TXD)",i_rx,,i_rx
+E16,J4,3,"direct, also ESP32 pin 11 (GPIO20/RXD)",o_tx,,o_tx
 H15,K1 and Q1,,"power switch, through R156 and Q3",,,
