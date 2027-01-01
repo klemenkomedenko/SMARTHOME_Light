@@ -43,11 +43,11 @@ ghdl -r --std=08 --workdir=/tmp/ghdl top_pwm_rate_tb
 .\dora_soba\build_firmware.ps1 -Target receiver
 ```
 
-This needs `arduino-cli.exe` and `secrets.h` in `dora_soba/` (neither is in git) and the `esp32:esp32` core. The protocol tests are `static_assert`s in `*_protocol_checks.cpp`, so a successful build is the test. To check only the protocol headers, without the ESP32 toolchain:
+This needs `arduino-cli.exe` in `dora_soba/`, `secrets.h` in `dora_soba/` (sender) or `reciver/blinds_receiver_UDP/` (receiver), none of them in git, and the `esp32:esp32` core. The protocol tests are `static_assert`s in `*_protocol_checks.cpp`, so a successful build is the test. To check only the protocol headers, without the ESP32 toolchain:
 
 ```
 g++ -std=gnu++17 -fsyntax-only dora_soba/light_protocol_checks.cpp
-g++ -std=gnu++17 -fsyntax-only dora_soba/bridge_protocol_checks.cpp
+g++ -std=gnu++17 -fsyntax-only reciver/blinds_receiver_UDP/bridge_protocol_checks.cpp
 ```
 
 Don't compile `dora_soba/` as one sketch: it holds several independent programs.
@@ -93,5 +93,5 @@ In the FPGA (`rtl/top.vhd`): `uart` -> `arbiter` (command FSM) -> `reg` (registe
 - FSMs separate the state register, next-state logic and outputs, as in `arbiter.vhd`.
 - A new RTL file must be added to both `sim/regression.do` and `radiant/radiant.rdf`.
 - Keep the `syn_preserve` attributes on the UART input synchronizer.
-- `dora_soba/blinds_receiver_UDP/` is a manual copy of the receiver and protocol files for Arduino IDE. The build script uses the originals in `dora_soba/`; edit those, then update the copy.
-- Credentials live in `dora_soba/secrets.h`, which must stay untracked. To create it, copy `dora_soba/secrets.example.h` and fill it in; the standalone `blinds_receiver_UDP/` folder needs its own copy. `run_ard.bat` reads `OTA_PASSWORD` from it. Never print or commit its values.
+- The receiver lives in `reciver/blinds_receiver_UDP/` (spelled that way), which also opens in Arduino IDE. Its `light_protocol.h` and `light_protocol_checks.cpp` are manual copies of those in `dora_soba/`; edit the originals, then update the copies.
+- Credentials live in `dora_soba/secrets.h`, which must stay untracked. To create it, copy `dora_soba/secrets.example.h` and fill it in; `reciver/blinds_receiver_UDP/` needs its own copy. `run_ard.bat` reads `OTA_PASSWORD` from it. Never print or commit its values.
