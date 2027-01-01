@@ -53,6 +53,8 @@ const unsigned long REPLY_TIMEOUT_MS = 150; // Includes partial/stalled response
 const unsigned long QUEUE_MAX_AGE_MS = 75; // Fits sender's 250 ms response deadline
 const unsigned long RECOVERY_IDLE_MS = 150; // Exceeds RTL parser timeout
 const unsigned long TRANSACTION_GUARD_MS = 2;
+const bool LOG_READBACKS = true;  // One line for every state read from the FPGA
+const int LOG_READBACK_BYTES = 16; // Longer reads are cut in the log only
 const bool LOG_RAW_FRAMES = false; // Avoid blocking UART service on slow debug output
 
 // ============================================================
@@ -121,7 +123,8 @@ void processIncoming();
 void handleUdp();
 void pollFpga();
 void finishReply();
-void sendReply();
+bool sendReply();
+void printReadback(bool sent);
 void abortCommand(const char *reason);
 bool enqueueCommand(const BridgeCommand &c);
 void startGuard(unsigned long durationMs);
@@ -474,28 +477,48 @@ void finishReply() {
     return;
   }
   printHex("FPGA reply: ", rxBuf, rxLen);
-  sendReply();
+  const bool sent = sendReply(); // First, so the print never delays the reply
+  printReadback(sent);
   waitingForReply = false;
   active.src = FROM_NONE;
   startGuard(TRANSACTION_GUARD_MS);
 }
 
-void sendReply() {
+// For example: "Readback addr=0x0A len=8 data=00 10 70 20 00 00 00 00 -> ESP-NOW 34:CD:B0:00:00:01"
+void printReadback(bool sent) {
+  if (!LOG_READBACKS) return;
+  const int count = rxLen - 2; // Without the 87 header and the 6D trailer
+  char line[160];
+  int used = snprintf(line, sizeof(line), "Readback addr=0x%02X len=%d data=", active.data[1], count);
+  for (int i = 0; i < count && i < LOG_READBACK_BYTES; i++) {
+    used += snprintf(line + used, sizeof(line) - used, "%02X ", rxBuf[i + 1]);
+  }
+  if (count > LOG_READBACK_BYTES) used += snprintf(line + used, sizeof(line) - used, "... ");
+  if (active.src == FROM_UDP) {
+    used += snprintf(line + used, sizeof(line) - used, "-> UDP %u.%u.%u.%u:%u",
+      active.ip[0], active.ip[1], active.ip[2], active.ip[3], active.port);
+  } else {
+    used += snprintf(line + used, sizeof(line) - used, "-> ESP-NOW %02X:%02X:%02X:%02X:%02X:%02X",
+      active.mac[0], active.mac[1], active.mac[2], active.mac[3], active.mac[4], active.mac[5]);
+  }
+  Serial.printf("%s%s\n", line, sent ? "" : " (NOT SENT)");
+}
+
+// Returns whether the reply was handed to the network; that does not confirm delivery.
+bool sendReply() {
   if (active.src == FROM_UDP) {
     const IPAddress destination(active.ip[0], active.ip[1], active.ip[2], active.ip[3]);
     if (!udpStarted || !udp.beginPacket(destination, active.port)) {
       Serial.println("UDP: cannot start reply datagram");
-      return;
+      return false;
     }
     const size_t written = udp.write(rxBuf, rxLen);
     const int sent = udp.endPacket();
     if (written != static_cast<size_t>(rxLen) || sent != 1) {
       Serial.println("UDP: reply send failed");
-      return;
+      return false;
     }
-    Serial.print("Reply sent via UDP to ");
-    Serial.print(destination);
-    Serial.printf(":%u\n", active.port);
+    return true;
   } else if (active.src == FROM_ESPNOW) {
     if (!esp_now_is_peer_exist(active.mac)) {
       esp_now_peer_info_t peer = {};
@@ -505,13 +528,15 @@ void sendReply() {
       peer.encrypt = false;
       if (esp_now_add_peer(&peer) != ESP_OK) {
         Serial.println("ESP-NOW: failed to add reply peer");
-        return;
+        return false;
       }
     }
     esp_err_t r = esp_now_send(active.mac, rxBuf, rxLen);
     lastRadioUseMs = millis();
-    Serial.printf("ESP-NOW reply queued (result %d; not a delivery confirmation)\n", r);
+    if (r != ESP_OK) Serial.printf("ESP-NOW: reply send failed (%d)\n", r);
+    return r == ESP_OK;
   }
+  return false;
 }
 
 // ============================================================
@@ -536,6 +561,7 @@ void onReceive(const esp_now_recv_info_t *info, const uint8_t *incomingData, int
 // Setup
 // ============================================================
 void setup() {
+  Serial.setTxBufferSize(1024); // Prints wait here instead of holding up the bridge
   Serial.begin(115200);
   delay(300);
   Serial.println("FIRMWARE: RTL command bridge (source-routed replies), built " __DATE__ " " __TIME__);
