@@ -1,0 +1,95 @@
+FPGA ball,Carry board destination,First pin,Connection,Lights design port,Blinds design port,Port before the 2027-01-01 reorder
+B15,J1,1,through resistor and transistor,o_pwm[4],,o_pwm[4]
+C15,J1,2,through resistor and transistor,o_pwm[3],,o_pwm[3]
+D15,J1,3,through resistor and transistor,o_pwm[2],,o_pwm[2]
+E15,J1,4,through resistor and transistor,o_pwm[1],,o_pwm[1]
+G16,J1,5,through resistor and transistor,o_pwm[0],i_rx,o_pwm[0]
+K1,J12,1,through resistor and transistor,o_pwm[44],,o_pwm[34]
+K2,J12,2,through resistor and transistor,o_pwm[43],,o_pwm[44]
+J1,J12,3,through resistor and transistor,o_pwm[42],,o_pwm[33]
+J2,J12,4,through resistor and transistor,o_pwm[41],,o_pwm[43]
+H1,J12,5,through resistor and transistor,o_pwm[40],,o_pwm[32]
+H2,J12,6,through resistor and transistor,o_pwm[39],,o_pwm[42]
+G1,J12,7,through resistor and transistor,o_pwm[38],,o_pwm[31]
+G2,J12,8,through resistor and transistor,o_pwm[37],,o_pwm[41]
+E1,J12,9,through resistor and transistor,o_pwm[36],,o_pwm[30]
+F1,J12,10,through resistor and transistor,o_pwm[35],,o_pwm[40]
+C3,J14,1,through resistor and transistor,o_pwm[34],,o_pwm[29]
+D3,J14,2,through resistor and transistor,o_pwm[33],,o_pwm[39]
+E2,J14,3,through resistor and transistor,o_pwm[32],,o_pwm[28]
+D1,J14,4,through resistor and transistor,o_pwm[31],,o_pwm[38]
+D2,J14,5,through resistor and transistor,o_pwm[30],,o_pwm[27]
+C1,J14,6,through resistor and transistor,o_pwm[29],,o_pwm[37]
+C2,J14,7,through resistor and transistor,o_pwm[28],,o_pwm[26]
+B1,J14,8,through resistor and transistor,o_pwm[27],,o_pwm[36]
+B2,J14,9,through resistor and transistor,o_pwm[26],,o_pwm[25]
+A2,J14,10,through resistor and transistor,o_pwm[25],,o_pwm[35]
+R2,J15,1,through resistor and transistor,o_pwm[54],,o_pwm[49]
+R1,J15,2,through resistor and transistor,o_pwm[53],o_on_off[8],o_pwm[54]
+P2,J15,3,through resistor and transistor,o_pwm[52],,o_pwm[48]
+P1,J15,4,through resistor and transistor,o_pwm[51],o_on_off[7],o_pwm[53]
+N2,J15,5,through resistor and transistor,o_pwm[50],,o_pwm[47]
+N1,J15,6,through resistor and transistor,o_pwm[49],o_on_off[6],o_pwm[52]
+M2,J15,7,through resistor and transistor,o_pwm[48],,o_pwm[46]
+M1,J15,8,through resistor and transistor,o_pwm[47],o_on_off[5],o_pwm[51]
+L2,J15,9,through resistor and transistor,o_pwm[46],,o_pwm[45]
+L1,J15,10,through resistor and transistor,o_pwm[45],o_on_off[4],o_pwm[50]
+P15,J16,1,through resistor and transistor,o_pwm[63],,o_pwm[60]
+N15,J16,2,through resistor and transistor,o_pwm[62],,o_pwm[61]
+M15,J16,3,through resistor and transistor,o_pwm[61],,o_pwm[62]
+L15,J16,4,through resistor and transistor,o_pwm[60],,o_pwm[63]
+K15,J16,5,through resistor and transistor,,,
+P16,J16,6,through resistor and transistor,o_pwm[59],,o_pwm[55]
+N16,J16,7,through resistor and transistor,o_pwm[58],,o_pwm[56]
+M16,J16,8,through resistor and transistor,o_pwm[57],,o_pwm[57]
+L16,J16,9,through resistor and transistor,o_pwm[56],,o_pwm[58]
+K16,J16,10,through resistor and transistor,o_pwm[55],,o_pwm[59]
+A3,J2,1,through resistor and transistor,o_pwm[24],o_on_off[3],o_pwm[14]
+B3,J2,2,through resistor and transistor,o_pwm[23],o_relay_up[1],o_pwm[24]
+A4,J2,3,through resistor and transistor,o_pwm[22],o_on_off[2],o_pwm[13]
+B4,J2,4,through resistor and transistor,o_pwm[21],o_relay_down[1],o_pwm[23]
+A5,J2,5,through resistor and transistor,o_pwm[20],o_on_off[1],o_pwm[12]
+B5,J2,6,through resistor and transistor,o_pwm[19],o_relay_up[0],o_pwm[22]
+A6,J2,7,through resistor and transistor,o_pwm[18],o_on_off[0],o_pwm[11]
+B6,J2,8,through resistor and transistor,o_pwm[17],o_relay_down[0],o_pwm[21]
+A7,J2,9,through resistor and transistor,o_pwm[16],o_relay_up[4],o_pwm[10]
+B7,J2,10,through resistor and transistor,o_pwm[15],,o_pwm[20]
+A8,J6,1,through resistor and transistor,o_pwm[14],o_relay_down[4],o_pwm[9]
+B8,J6,2,through resistor and transistor,o_pwm[13],,o_pwm[19]
+A9,J6,3,through resistor and transistor,o_pwm[12],o_relay_up[3],o_pwm[8]
+B9,J6,4,through resistor and transistor,o_pwm[11],,o_pwm[18]
+A10,J6,5,through resistor and transistor,o_pwm[10],o_relay_down[3],o_pwm[7]
+B10,J6,6,through resistor and transistor,o_pwm[9],,o_pwm[17]
+B12,J6,7,through resistor and transistor,o_pwm[8],o_relay_up[2],o_pwm[6]
+B11,J6,8,through resistor and transistor,o_pwm[7],,o_pwm[16]
+B14,J6,9,through resistor and transistor,o_pwm[6],o_relay_down[2],o_pwm[5]
+B13,J6,10,through resistor and transistor,o_pwm[5],,o_pwm[15]
+R3,J17,1,"direct, pins 1+2 joined",,o_on_off[9],
+T2,J17,3,"direct, pins 3+4 joined",,,
+R4,J17,5,"direct, pins 5+6 joined",,o_relay_down[5],
+T3,J17,7,"direct, pins 7+8 joined",,,
+T4,J17,9,"direct, pins 9+10 joined",,o_relay_up[5],
+R6,J17,11,"direct, pins 11+12 joined",,,
+R7,J17,13,"direct, pins 13+14 joined",,,
+T7,J17,15,"direct, pins 15+16 joined",,,
+T8,J17,17,"direct, pins 17+18 joined",,,
+R10,J17,19,"direct, pins 19+20 joined",,,
+T12,J18,1,"direct, pins 1+2 joined",,,
+T11,J18,3,"direct, pins 3+4 joined",,,
+R12,J18,5,"direct, pins 5+6 joined",,,
+R11,J18,7,"direct, pins 7+8 joined",,o_relay_up[8],
+T10,J18,9,"direct, pins 9+10 joined",,,
+T9,J18,11,"direct, pins 11+12 joined",,o_relay_down[8],
+R9,J18,13,"direct, pins 13+14 joined",,o_relay_up[7],
+R8,J18,15,"direct, pins 15+16 joined",,o_relay_down[7],
+T6,J18,17,"direct, pins 17+18 joined",,o_relay_up[6],
+T5,J18,19,"direct, pins 19+20 joined",,o_relay_down[6],
+D16,J8,2,direct,,,
+C16,J8,3,direct,,,
+A15,J8,4,direct,,,
+A14,J8,5,direct,,,
+J15,J8,6,direct,,,
+J16,J8,7,direct (track touches J1 pin 5 in the file),,o_tx,
+H16,J4,2,"direct, also ESP32 pin 12 (GPIO21/TXD)",i_rx,,i_rx
+E16,J4,3,"direct, also ESP32 pin 11 (GPIO20/RXD)",o_tx,,o_tx
+H15,K1 and Q1,,"power switch, through R156 and Q3",,,

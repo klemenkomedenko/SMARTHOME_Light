@@ -1,2 +1,8 @@
-# Local WiFi and OTA credentials. Copy dora_soba/secrets.example.h to create it.
+# Local WiFi and OTA credentials. Copy firmware/secrets.example.h to create it.
 secrets.h
+
+# Arduino tool and build output
+arduino-cli.exe
+firmware/**/build/
+
+__pycache__/

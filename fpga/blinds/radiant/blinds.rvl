@@ -1,0 +1,83 @@
+<Project Name="C:/my_stuff/fpga/SMARTHOME_Blindes/radiant_1/blinds.rvl" SigType="0" ModBy="Inserter" Date="2026-09-13">
+    <IP Version="1_6_042617"/>
+    <Design JTAG="hard" DesignEntry="Schematic/Mixed HDL" DesignName="blinds" DeviceFamily="LFMXO5" Synthesis="lse" DeviceName="LFMXO5-25" Stage=""/>
+    <Core Reveal_sig="710593771" Name="top_LA0" ID="0" Insert="1" InsertDataset="0">
+        <Setting>
+            <Clock EnableClk="" EnableClk_Pri="0" SampleEnable="0" SampleClk="s_clk_pll"/>
+            <TraceBuffer BitTimeStamp="0" IncTrigSig="0" BufferDepth="16384" hasTimeStamp="0" Implementation="0"/>
+            <Capture MinSamplesPerTrig="128" Mode="0"/>
+            <Event MaxEventCnt="8" CntEnable="0"/>
+            <TrigOut TrigOutNet="reveal_debug_top_LA0_net" MinPulseWidth="0" Polarity="0" TrigOutNetType="1" EnableTrigOut="0"/>
+            <DistRAM Disable="0"/>
+        </Setting>
+        <Dataset Name="Base">
+            <Trace>
+                <Sig Type="SIG" Name="uart_inst/o_tx_busy"/>
+                <Sig Type="SIG" Name="uart_inst/i_tx_start"/>
+                <Bus Name="uart_inst/i_tx_data">
+                    <Sig Type="SIG" Name="uart_inst/i_tx_data:0"/>
+                    <Sig Type="SIG" Name="uart_inst/i_tx_data:1"/>
+                    <Sig Type="SIG" Name="uart_inst/i_tx_data:2"/>
+                    <Sig Type="SIG" Name="uart_inst/i_tx_data:3"/>
+                    <Sig Type="SIG" Name="uart_inst/i_tx_data:4"/>
+                    <Sig Type="SIG" Name="uart_inst/i_tx_data:5"/>
+                    <Sig Type="SIG" Name="uart_inst/i_tx_data:6"/>
+                    <Sig Type="SIG" Name="uart_inst/i_tx_data:7"/>
+                </Bus>
+                <Bus Name="uart_inst/o_rx_data">
+                    <Sig Type="SIG" Name="uart_inst/o_rx_data:0"/>
+                    <Sig Type="SIG" Name="uart_inst/o_rx_data:1"/>
+                    <Sig Type="SIG" Name="uart_inst/o_rx_data:2"/>
+                    <Sig Type="SIG" Name="uart_inst/o_rx_data:3"/>
+                    <Sig Type="SIG" Name="uart_inst/o_rx_data:4"/>
+                    <Sig Type="SIG" Name="uart_inst/o_rx_data:5"/>
+                    <Sig Type="SIG" Name="uart_inst/o_rx_data:6"/>
+                    <Sig Type="SIG" Name="uart_inst/o_rx_data:7"/>
+                </Bus>
+                <Sig Type="SIG" Name="uart_inst/o_tx"/>
+                <Sig Type="SIG" Name="uart_inst/o_rx_vld"/>
+                <Sig Type="SIG" Name="uart_inst/i_rx"/>
+                <Bus Name="o_on_off">
+                    <Sig Type="SIG" Name="o_on_off:0"/>
+                    <Sig Type="SIG" Name="o_on_off:1"/>
+                    <Sig Type="SIG" Name="o_on_off:2"/>
+                    <Sig Type="SIG" Name="o_on_off:3"/>
+                </Bus>
+                <Bus Name="o_relay_up">
+                    <Sig Type="SIG" Name="o_relay_up:0"/>
+                    <Sig Type="SIG" Name="o_relay_up:1"/>
+                    <Sig Type="SIG" Name="o_relay_up:2"/>
+                    <Sig Type="SIG" Name="o_relay_up:3"/>
+                    <Sig Type="SIG" Name="o_relay_up:4"/>
+                    <Sig Type="SIG" Name="o_relay_up:5"/>
+                    <Sig Type="SIG" Name="o_relay_up:6"/>
+                    <Sig Type="SIG" Name="o_relay_up:7"/>
+                    <Sig Type="SIG" Name="o_relay_up:8"/>
+                    <Sig Type="SIG" Name="o_relay_up:9"/>
+                    <Sig Type="SIG" Name="o_relay_up:10"/>
+                </Bus>
+                <Bus Name="o_relay_down">
+                    <Sig Type="SIG" Name="o_relay_down:0"/>
+                    <Sig Type="SIG" Name="o_relay_down:1"/>
+                    <Sig Type="SIG" Name="o_relay_down:2"/>
+                    <Sig Type="SIG" Name="o_relay_down:3"/>
+                    <Sig Type="SIG" Name="o_relay_down:4"/>
+                    <Sig Type="SIG" Name="o_relay_down:5"/>
+                    <Sig Type="SIG" Name="o_relay_down:6"/>
+                    <Sig Type="SIG" Name="o_relay_down:7"/>
+                    <Sig Type="SIG" Name="o_relay_down:8"/>
+                    <Sig Type="SIG" Name="o_relay_down:9"/>
+                    <Sig Type="SIG" Name="o_relay_down:10"/>
+                </Bus>
+            </Trace>
+            <Trigger>
+                <TU Type="0" Sig="" ID="1" Serialbits="0"/>
+                <TU Type="0" Sig="" ID="2" Serialbits="0"/>
+                <TU Type="0" Sig="uart_inst/i_rx," ID="3" Serialbits="0"/>
+                <TE Resource="0" ID="1" MaxSequence="2" MaxEvnCnt="1"/>
+                <TE Resource="0" ID="2" MaxSequence="2" MaxEvnCnt="1"/>
+                <TE Resource="0" ID="3" MaxSequence="2" MaxEvnCnt="1"/>
+            </Trigger>
+        </Dataset>
+    </Core>
+</Project>
