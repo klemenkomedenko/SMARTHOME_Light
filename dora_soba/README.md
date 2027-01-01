@@ -161,6 +161,9 @@ FPGA produces an arbitrarily late valid response; the raw protocol has no IDs.
 - Stop commands have no reply, so each stop is sent once and then repeated
   `BLIND_STOP_REPEATS` (3) times, `BLIND_STOP_REPEAT_MS` (100 ms) apart. A new
   movement cancels the remaining repeats and first stops the opposite direction.
+- A movement command is repeated the same way: `BLIND_MOVE_REPEATS` (3) times,
+  `BLIND_MOVE_REPEAT_MS` (100 ms) apart. Repeats don't change a blind that is
+  already moving, and a stop cancels them.
 - Each blind in `myBlinds` has its own `travelSeconds` (default 60, 1 to 131): the
   longest time one movement may take. When it has passed, the sender sends stop and
   treats the blind as stopped, so the next press moves it at once. Set it above the

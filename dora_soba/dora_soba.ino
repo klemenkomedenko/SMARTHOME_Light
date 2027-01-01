@@ -53,6 +53,10 @@ const uint8_t BLIND_TRAVEL_MAX_S = 131;
 // Stop has no reply and is safe to repeat, so a lost packet is covered.
 const uint8_t BLIND_STOP_REPEATS = 3; // Extra sends after the first
 const unsigned long BLIND_STOP_REPEAT_MS = 100;
+// A move is repeated too: the FPGA ignores it while the blind already moves that way.
+// The repeats last longer than one WiFi scan of the receiver (120 ms).
+const uint8_t BLIND_MOVE_REPEATS = 3; // Extra sends after the first
+const unsigned long BLIND_MOVE_REPEAT_MS = 100;
 // How often each blind's setup is sent again. The FPGA ignores buttons without it.
 const unsigned long BLIND_SETUP_RESEND_MS = 5000;
 // The FPGA changes duty by g_DIM_STEP (41) per command, so the full range takes
@@ -235,6 +239,8 @@ struct Blind {
   unsigned long moveStartedAt = 0;
   unsigned long lastStopSentAt = 0;
   uint8_t stopRepeatsLeft = 0;
+  unsigned long lastMoveSentAt = 0;
+  uint8_t moveRepeatsLeft = 0;
 };
 
 Blind myBlinds[] = {
@@ -433,7 +439,7 @@ bool anyButtonDown() {
 // Postpones WiFi scans while a button, command or reply needs the radio.
 bool radioBusy() {
   for (int i = 0; i < NUM_BLINDS; i++) {
-    if (myBlinds[i].stopRepeatsLeft > 0) return true;
+    if (myBlinds[i].stopRepeatsLeft > 0 || myBlinds[i].moveRepeatsLeft > 0) return true;
   }
   return anyButtonDown() || pendingLightRead >= 0 || urgentLightRead >= 0 || lightWriteCount > 0;
 }
@@ -943,6 +949,8 @@ void handleBlindButton(Blind &blind, BlindButton &button) {
 
     blind.motion = button.goingUp ? GOING_UP : GOING_DOWN;
     blind.moveStartedAt = now;
+    blind.lastMoveSentAt = now;
+    blind.moveRepeatsLeft = BLIND_MOVE_REPEATS;
     sendBlindCommandPacket(blind, addr, 0x01);
     Serial.printf("[Blind pin %d] Press - MOVE addr=0x%02X\n", button.pin, addr);
   }
@@ -1061,6 +1069,7 @@ void sendBlindStopPackets(Blind &blind) {
 void stopBlind(Blind &blind) {
   sendBlindStopPackets(blind);
   blind.stopRepeatsLeft = BLIND_STOP_REPEATS;
+  blind.moveRepeatsLeft = 0; // A late repeat would start the blind again
   blind.motion = STOPPED;
 }
 
@@ -1071,6 +1080,12 @@ void serviceBlind(Blind &blind) {
   if (blind.stopRepeatsLeft > 0 && now - blind.lastStopSentAt >= BLIND_STOP_REPEAT_MS) {
     --blind.stopRepeatsLeft;
     sendBlindStopPackets(blind);
+  }
+
+  if (blind.moveRepeatsLeft > 0 && now - blind.lastMoveSentAt >= BLIND_MOVE_REPEAT_MS) {
+    --blind.moveRepeatsLeft;
+    blind.lastMoveSentAt = now;
+    sendBlindCommandPacket(blind, blind.motion == GOING_UP ? blind.addrUp : blind.addrDown, 0x01);
   }
 
   if (blind.motion != STOPPED && now - blind.moveStartedAt >= blindTravelSeconds(blind) * 1000UL) {

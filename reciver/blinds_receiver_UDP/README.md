@@ -17,6 +17,9 @@ Install the Espressif ESP32 Arduino board package; WiFi, ESP-NOW, OTA and FreeRT
 dependencies come with it. No sender sketch belongs in this folder.
 
 UART: 115200 baud, 8N1; ESP32 TX GPIO8 -> FPGA RX, ESP32 RX GPIO10 <- FPGA TX.
+The OTA hostname is `blinds-receiver-` plus the last three bytes of the MAC address,
+for example `blinds-receiver-84A6D8`. The receiver prints it at startup.
+
 UDP listens on port 5000. Complete FPGA read replies return to the requesting
 UDP IP/port or ESP-NOW MAC. FPGA writes have no acknowledgment.
 

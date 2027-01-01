@@ -36,7 +36,10 @@ const unsigned long WIFI_SCAN_INTERVAL_MS = 5000;     // Every later scan
 const unsigned long WIFI_MAX_DEFER_MS = 60000;        // Scan at the latest after this long
 const unsigned long WIFI_STATUS_INTERVAL_MS = 30000;
 const uint8_t WIFI_CHANNEL_COUNT = 13;
-const char OTA_HOSTNAME[] = "blinds-receiver";
+// The last three bytes of the MAC address are added, so every receiver has its own
+// name, for example blinds-receiver-84A6D8.
+const char OTA_HOSTNAME_PREFIX[] = "blinds-receiver";
+char otaHostname[sizeof(OTA_HOSTNAME_PREFIX) + 7] = "";
 
 // UDP port the PC script sends to (must match --port / DEST_PORT in lights.py)
 const uint16_t UDP_PORT = 5000;
@@ -286,7 +289,7 @@ void printEspNowStatus() {
 }
 
 void setupOTA() {
-  ArduinoOTA.setHostname(OTA_HOSTNAME);
+  ArduinoOTA.setHostname(otaHostname);
   ArduinoOTA.setPassword(OTA_PASSWORD);
 
   ArduinoOTA.onStart([]() {
@@ -552,6 +555,10 @@ void setup() {
 
   Serial.print("Receiver MAC address: ");
   Serial.println(WiFi.macAddress());
+  uint8_t mac[6] = {0};
+  WiFi.macAddress(mac);
+  snprintf(otaHostname, sizeof(otaHostname), "%s-%02X%02X%02X", OTA_HOSTNAME_PREFIX, mac[3], mac[4], mac[5]);
+  Serial.printf("OTA hostname: %s\n", otaHostname);
 
   // ESP-NOW
   if (esp_now_init() != ESP_OK) {
