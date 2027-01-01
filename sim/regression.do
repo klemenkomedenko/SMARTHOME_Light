@@ -20,7 +20,7 @@ if {![file exists modelsim.ini]} {vmap -c}
 set env(MODELSIM) [file join $build modelsim.ini]
 if {![file exists work]} {vlib work}
 vmap work work
-foreach source {rtl/uart/uart.vhd rtl/pwm/pwm.vhd rtl/pwm/beat.vhd rtl/registers/reg.vhd rtl/arbiter/arbiter.vhd rtl/top.vhd sim/rtl_regression_tb.vhd} {
+foreach source {rtl/uart/uart.vhd rtl/pwm/pwm.vhd rtl/pwm/beat.vhd rtl/registers/reg.vhd rtl/arbiter/arbiter.vhd sim/clk_stubs.vhd rtl/top.vhd sim/rtl_regression_tb.vhd sim/top_pwm_rate_tb.vhd} {
     vcom -2008 -work work [file join $root $source]
 }
 # Test integer and fractional baud divisors, including the board configuration.
@@ -34,4 +34,12 @@ foreach config {{100000000 1000000} {22500000 115200} {30000000 1000000}} {
     }
     quit -sim
 }
+# PWM rate on the pins of top, with its default generics and stub clock IP.
+vsim -t 1fs -onfinish stop -voptargs=+acc work.top_pwm_rate_tb
+set BreakOnAssertion 2
+run -all
+if {![examine /top_pwm_rate_tb/done]} {
+    quit -code 1 -force
+}
+quit -sim
 quit -code 0 -force

@@ -5,7 +5,7 @@ entity top is
     generic (
         g_CLK_FREQ    : positive := 22_500_000; -- Must match the generated PLL IP
         g_BAUD_RATE   : positive := 115200; -- UART baud rate, 8N1
-        g_BEAT_FREQ   : positive := 50_000 -- 4096-step PWM: 12.20703125 Hz
+        g_BEAT_FREQ   : positive := 5_625_000 -- 22.5 MHz / 4; 4096-step PWM: 1373.291 Hz
     );
     port (
         i_rx : in std_logic;

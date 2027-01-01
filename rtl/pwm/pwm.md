@@ -33,4 +33,5 @@
 - p_pwm: ( i_clk, i_rst )
 
 Duty 0 is off, 4095 is continuously on, and 1 through 4094 produce duty/4096
-high time. At a 50 kHz beat rate the PWM frequency is 12.20703125 Hz.
+high time. The PWM frequency is the beat rate divided by 4096: at the
+default 5.625 MHz beat rate (22.5 MHz / 4) it is 1373.291 Hz.
