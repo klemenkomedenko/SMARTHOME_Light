@@ -16,6 +16,14 @@ or Radiant. All five suites below pass.
   and relays. This replaces the "no packet timeout" remark at the end of this file.
 - Project and simulation scripts use `blinds_rtl` and `blinds_sim`.
 
+## Wall buttons, 2027-01-01
+
+Checked with GHDL only; all six suites pass and the RTL also compiles as VHDL-93.
+Not built in Radiant and not tried on a board.
+
+[wall_buttons_tb.vhd](wall_buttons_tb.vhd) checks every button on its own relay, and the OR with
+UART control. Up and down of one blind can be on together; there is no interlock.
+
 ## Fixes
 
 - [Top-level read decode](../blinds_rtl/top.vhd): replaced the fixed 11-blind/4-relay

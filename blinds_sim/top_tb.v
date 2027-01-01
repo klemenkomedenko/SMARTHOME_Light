@@ -46,7 +46,9 @@ module top_tb;
         .o_tx(o_tx),
         .o_relay_up(),
         .o_relay_down(),
-        .o_on_off()
+        .o_on_off(),
+        .i_btn_up_n({11{1'b1}}),
+        .i_btn_down_n({11{1'b1}})
     );
 
     uart # (

@@ -21,8 +21,10 @@ entity top is
         o_relay_up : out std_logic_vector(g_N_BLINDS-1 downto 0); --! Output signal vector to control the up state of the blinds, each bit corresponds to a blind
         o_relay_down : out std_logic_vector(g_N_BLINDS-1 downto 0); --! Output signal vector to control the down state of the blinds, each bit corresponds to a blind
 
-        o_on_off : out std_logic_vector(g_N_ON_OFF-1 downto 0) --! Output signal vector to control the on/off state of the relay lights, each bit corresponds to a relay light
-        
+        o_on_off : out std_logic_vector(g_N_ON_OFF-1 downto 0); --! Output signal vector to control the on/off state of the relay lights, each bit corresponds to a relay light
+
+        i_btn_up_n : in std_logic_vector(g_N_BLINDS-1 downto 0); --! Wall buttons for opening, '0' = pressed (pull-up, button to GND)
+        i_btn_down_n : in std_logic_vector(g_N_BLINDS-1 downto 0) --! Wall buttons for closing, '0' = pressed (pull-up, button to GND)
     );
 end entity top;
 
@@ -51,6 +53,9 @@ architecture rtl of top is
     signal s_inc_pwm : std_logic_vector(63 downto 0);
     signal s_dec_pwm : std_logic_vector(63 downto 0);
     signal s_beat : std_logic;
+
+    signal s_blind_up : std_logic_vector(g_N_BLINDS-1 downto 0); --! Up signal from the blinds modules (UART control)
+    signal s_blind_down : std_logic_vector(g_N_BLINDS-1 downto 0); --! Down signal from the blinds modules (UART control)
 
 
     --- test
@@ -160,11 +165,16 @@ begin
             i_wdata => s_wdata,
             o_rdata => s_rdata_array(i),
             -- o_relay_up => open,
-            o_relay_up => o_relay_up(i),
-            o_relay_down => o_relay_down(i)
+            o_relay_up => s_blind_up(i),
+            o_relay_down => s_blind_down(i)
             -- o_relay_down => open
         );
     end generate;
+
+    -- Wall buttons go straight to the relays; inverted because of the pull-up resistors.
+    -- Nothing here stops up and down of one blind from being on together.
+    o_relay_up <= s_blind_up or not i_btn_up_n;
+    o_relay_down <= s_blind_down or not i_btn_down_n;
 
     gen_on_off : for i in 0 to g_N_ON_OFF-1 generate
 

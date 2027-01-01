@@ -40,7 +40,7 @@ architecture test of top_regression_case is
     signal received : natural := 0;
 begin
     dut : entity work.top generic map (100000000, 641025, 1000, n_blinds, n_relays, 4, 2, 1)
-        port map (rx, tx, relay_up, relay_down, lights);
+        port map (rx, tx, relay_up, relay_down, lights, (others => '1'), (others => '1'));
     process
         variable value : std_logic_vector(7 downto 0);
     begin
