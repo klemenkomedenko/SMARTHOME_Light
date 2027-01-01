@@ -4,6 +4,12 @@
 
 ## Diagram
 ![Diagram](pwm.svg "Diagram")
+## Generics
+
+| Generic name | Type     | Value | Description |
+| ------------ | -------- | ----- | ----------- |
+| g_DIM_STEP   | positive | 1     | Duty counts added or removed per request, 1 to 4095 |
+
 ## Ports
 
 | Port name  | Direction | Type                         | Description                          |
@@ -35,3 +41,6 @@
 Duty 0 is off, 4095 is continuously on, and 1 through 4094 produce duty/4096
 high time. The PWM frequency is the beat rate divided by 4096: at the
 default 5.625 MHz beat rate (22.5 MHz / 4) it is 1373.291 Hz.
+
+`top` sets g_DIM_STEP to 41. The sender sends 10 dim commands per second, so the
+full range takes 100 commands, or 10 seconds.

@@ -5,7 +5,8 @@ entity top is
     generic (
         g_CLK_FREQ    : positive := 22_500_000; -- Must match the generated PLL IP
         g_BAUD_RATE   : positive := 115200; -- UART baud rate, 8N1
-        g_BEAT_FREQ   : positive := 5_625_000 -- 22.5 MHz / 4; 4096-step PWM: 1373.291 Hz
+        g_BEAT_FREQ   : positive := 5_625_000; -- 22.5 MHz / 4; 4096-step PWM: 1373.291 Hz
+        g_DIM_STEP    : positive := 41 -- Duty counts per dim command; at 10 commands/s the full range takes 10 s
     );
     port (
         i_rx : in std_logic;
@@ -132,6 +133,9 @@ begin
 
     gen_pwm : for i in 0 to 63 generate
         pwm_inst : entity work.pwm
+        generic map (
+            g_DIM_STEP => g_DIM_STEP
+        )
         port map (
             i_clk => s_clk_pll,
             i_rst => r_rst(r_rst'high),
