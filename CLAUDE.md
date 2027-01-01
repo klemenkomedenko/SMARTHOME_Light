@@ -29,12 +29,14 @@ vsim -c -t 1fs -gg_CLK_FREQ=22500000 -gg_BAUD_RATE=115200 work.rtl_regression_tb
 
 ```
 mkdir -p /tmp/ghdl
-ghdl -a --std=08 --workdir=/tmp/ghdl rtl/uart/uart.vhd rtl/pwm/pwm.vhd rtl/pwm/beat.vhd rtl/registers/reg.vhd rtl/arbiter/arbiter.vhd sim/clk_stubs.vhd rtl/top.vhd sim/rtl_regression_tb.vhd sim/top_pwm_rate_tb.vhd
+ghdl -a --std=08 --workdir=/tmp/ghdl rtl/uart/uart.vhd rtl/pwm/pwm.vhd rtl/pwm/beat.vhd rtl/registers/reg.vhd rtl/arbiter/arbiter.vhd sim/clk_stubs.vhd rtl/top.vhd sim/rtl_regression_tb.vhd sim/top_pwm_rate_tb.vhd sim/pwm_ramp_tb.vhd
 ghdl -r --std=08 --workdir=/tmp/ghdl rtl_regression_tb -gg_CLK_FREQ=22500000 -gg_BAUD_RATE=115200
 ghdl -r --std=08 --workdir=/tmp/ghdl top_pwm_rate_tb
+ghdl -r --std=08 --workdir=/tmp/ghdl pwm_ramp_tb
+ghdl -r --std=08 --workdir=/tmp/ghdl pwm_ramp_tb -gg_FULL_RANGE=true
 ```
 
-`top_pwm_rate_tb` checks the PWM rate and the dimming step on the pins of `top`, with ideal clock stand-ins from `sim/clk_stubs.vhd`; update it when `g_BEAT_FREQ` or `g_DIM_STEP` changes.
+`pwm_ramp_tb` checks the smooth dimming and the full range. `top_pwm_rate_tb` checks the PWM rate and one dim command on the pins of `top`, with ideal clock stand-ins from `sim/clk_stubs.vhd`; update it when `g_BEAT_FREQ`, `g_DIM_STEP` or `g_RAMP_PERIODS` changes.
 
 **Firmware** (compile only, Windows PowerShell):
 
@@ -54,7 +56,7 @@ Don't compile `dora_soba/` as one sketch: it holds several independent programs.
 
 **FPGA bitstream**: open `radiant/radiant.rdf` in Lattice Radiant and run the `impl_1` flow (Synplify, top `top`). On a fresh clone, first regenerate the `clk_osc` and `clk_pll` IP from their tracked `.ipx`/`.cfg` files; the generated Verilog is not committed. `radiant/.gitignore` ignores everything by default, so a new hand-maintained input needs its own `!` line there.
 
-**Verification status** (2027-01-01): the GHDL regression passed in all three configurations, `top_pwm_rate_tb` passed and the `g++` checks passed. The Questa commands, the PowerShell firmware build and the Radiant flow were not run when this file was checked; only their scripts and paths were compared with the repository.
+**Verification status** (2027-01-01): the GHDL regression passed in all three configurations, `top_pwm_rate_tb` and `pwm_ramp_tb` passed and the `g++` checks passed. The Questa commands, the PowerShell firmware build and the Radiant flow were not run when this file was checked; only their scripts and paths were compared with the repository.
 
 ## Architecture
 
@@ -78,7 +80,7 @@ In the FPGA (`rtl/top.vhd`): `uart` -> `arbiter` (command FSM) -> `reg` (registe
 
 - **A protocol or register change spans** `arbiter.vhd`/`reg.vhd`, the model in `sim/rtl_regression_tb.vhd`, `light_protocol.h`, `bridge_protocol.h` and their checks, the Python scripts, `dora_soba/README.md` and the register map above.
 - **On/off state comes from FPGA readback**, never optimistically from a button press. Duty cannot be read back, and dim commands must not be retried because each one applies another step.
-- **Full-range dimming takes 10 s**: 100 dim commands, one per `DIM_STEP_MS` (100 ms) in the sender, each `g_DIM_STEP` (41) counts in `rtl/top.vhd`. Change them together.
+- **Full-range dimming takes 10 s**: 100 dim commands, one per `DIM_STEP_MS` (100 ms) in the sender, each `g_DIM_STEP` (41) counts in `rtl/top.vhd`. The PWM spreads each step over `g_RAMP_PERIODS` (3) x 41 PWM periods, 90 ms, so the light moves smoothly; keep that just under `DIM_STEP_MS`. Change them together. Dimming down stops at one step, not at 0.
 - **Firmware never blocks on WiFi.** Both sketches hold the same `serviceWiFi()` code; only `radioBusy()` and the OTA names differ, so change both.
 - **Initial duty is global** and loads only while a channel is disabled, so set it before enabling channels.
 - **The clock is fixed at 22.5 MHz by the PLL IP.** To change it, regenerate the IP and update `g_CLK_FREQ` and its assertion in `top.vhd` together.
