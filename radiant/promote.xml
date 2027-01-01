@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<userSetting name="C:/project/mystuff/SMARTHOME_LightAI/radiant/promote.xml" version="Diamond (64-bit) 2026.2.0.45.0" date="Fri Jan 01 09:43:11 2027" vendor="Lattice Semiconductor Corporation" >
+  <msg mid="2046010" type="Info" internal="true" />
+  <msg mid="35921251" type="Warning" internal="true" />
+  <msg mid="2046201" type="Info" internal="true" />
+  <msg mid="35921067" type="Info" internal="true" />
+  <msg mid="35909000" type="Info" internal="true" />
+  <msg mid="35901063" type="Warning" internal="true" />
+  <msg mid="2013187" type="Warning" internal="true" />
+  <msg mid="35921400" type="Info" internal="true" />
+  <msg mid="2043063" type="Warning" internal="true" />
+  <msg mid="2013202" type="Warning" internal="true" />
+  <msg mid="2043018" type="Info" internal="true" />
+  <msg mid="35921613" type="Warning" internal="true" />
+  <msg mid="35901328" type="Info" internal="true" />
+  <msg mid="2045000" type="Info" internal="true" />
+  <msg mid="2046014" type="Info" internal="true" />
+  <msg mid="2046013" type="Info" internal="true" />
+  <msg mid="2046012" type="Info" internal="true" />
+  <msg mid="2045003" type="Info" internal="true" />
+  <msg mid="2043328" type="Info" internal="true" />
+  <msg mid="2046399" type="Info" internal="true" />
+  <msg mid="2046400" type="Info" internal="true" />
+  <msg mid="2046259" type="Info" internal="true" />
+  <msg mid="2044320" type="Info" internal="true" />
+  <msg mid="2046250" type="Warning" internal="true" />
+  <msg mid="2046240" type="Error" internal="true" />
+  <msg mid="2046284" type="Error" internal="true" />
+</userSetting>

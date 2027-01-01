@@ -20,13 +20,11 @@ module top_tb;
 
     // Instantiate the DUT (replace 'top' with your actual module name)
     top # (
-        .g_CLK_FREQ(30_000_000),
-        .g_BAUD_RATE(1_000_000),
+        .g_CLK_FREQ(22_500_000),
+        .g_BAUD_RATE(115200),
         .g_BEAT_FREQ(100000)
     )
     top_inst (
-        .i_clk(i_clk),
-        .i_rst(i_rst),
         .i_rx(i_rx),
         .o_tx(o_tx),
         .o_pwm(o_pwm)
@@ -34,7 +32,7 @@ module top_tb;
 
     uart # (
     .g_CLK_FREQ(30_000_000),
-    .g_BAUD_RATE(1_000_000)
+    .g_BAUD_RATE(115200)
     )
     uart_inst (
         .i_clk(i_clk),
@@ -59,53 +57,53 @@ module top_tb;
         repeat (40) @(posedge i_clk);
         i_rst = 0;
         repeat (40) @(posedge i_clk);
-        en_init(8'h45); // 'K'
-        read_init();
-        en_pwm(64'h00000000050000f1);
+        en_init(12'h845); // 12-bit initial duty, low byte first
+        // read_init();
+        en_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
         repeat (200) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        inc_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        inc_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
         repeat (200) @(posedge i_clk);
-        // $stop;        inc_pwm(64'h00000000050000f1);
-        dec_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        dec_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        dec_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        dec_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        dec_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        dec_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        dec_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        dec_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        dec_pwm(64'h00000000050000f1);
-        repeat (1000000) @(posedge i_clk);
-        dec_pwm(64'h00000000050000f1);
+        // $stop;        inc_pwm(64'h0000000005000ff1);
+        dec_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        dec_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        dec_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        dec_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        dec_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        dec_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        dec_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        dec_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        dec_pwm(64'h00000000040000f1, 64'h0000000005000ff1);
+        repeat (1000) @(posedge i_clk);
+        dec_pwm(64'h00000000040000f1, 64'h0000000005000ff1); 
     end
 
     task automatic send_uart;
@@ -131,11 +129,20 @@ module top_tb;
     endtask
 
     task automatic en_pwm;
+        input [63:0] mask;
         input [63:0] en;
         begin
             send_uart(8'h4B);
             send_uart(8'h02);
-            send_uart(8'h07);
+            send_uart(8'h0F);
+            send_uart(mask[7:0]);
+            send_uart(mask[15:8]);
+            send_uart(mask[23:16]);
+            send_uart(mask[31:24]);
+            send_uart(mask[39:32]);
+            send_uart(mask[47:40]);
+            send_uart(mask[55:48]);
+            send_uart(mask[63:56]);
             send_uart(en[7:0]);
             send_uart(en[15:8]);
             send_uart(en[23:16]);
@@ -149,11 +156,20 @@ module top_tb;
     endtask
 
     task automatic inc_pwm;
+        input [63:0] mask;
         input [63:0] inc;
         begin
             send_uart(8'h4B);
-            send_uart(8'h0A);
-            send_uart(8'h07);
+            send_uart(8'h12);
+            send_uart(8'h0F);
+            send_uart(mask[7:0]);
+            send_uart(mask[15:8]);
+            send_uart(mask[23:16]);
+            send_uart(mask[31:24]);
+            send_uart(mask[39:32]);
+            send_uart(mask[47:40]);
+            send_uart(mask[55:48]);
+            send_uart(mask[63:56]);
             send_uart(inc[7:0]);
             send_uart(inc[15:8]);
             send_uart(inc[23:16]);
@@ -167,11 +183,20 @@ module top_tb;
     endtask
 
     task automatic dec_pwm;
+        input [63:0] mask;
         input [63:0] dec;
         begin
             send_uart(8'h4B);
-            send_uart(8'h12);
-            send_uart(8'h07);
+            send_uart(8'h22);
+            send_uart(8'h0F);
+            send_uart(mask[7:0]);
+            send_uart(mask[15:8]);
+            send_uart(mask[23:16]);
+            send_uart(mask[31:24]);
+            send_uart(mask[39:32]);
+            send_uart(mask[47:40]);
+            send_uart(mask[55:48]);
+            send_uart(mask[63:56]);
             send_uart(dec[7:0]);
             send_uart(dec[15:8]);
             send_uart(dec[23:16]);
@@ -185,12 +210,13 @@ module top_tb;
     endtask
 
     task automatic en_init;
-        input [7:0] init_val;
+        input [11:0] init_val;
         begin
             send_uart(8'h4B);
             send_uart(8'h00);
-            send_uart(8'h00);
-            send_uart(init_val);
+            send_uart(8'h01); // Two register bytes
+            send_uart(init_val[7:0]);
+            send_uart({4'b0000, init_val[11:8]});
             send_uart(8'h0D);
         end
     endtask
@@ -199,8 +225,8 @@ module top_tb;
         begin
             send_uart(8'hB4);
             send_uart(8'h00);
-            send_uart(8'h00);
-            fatch_init(0); // Expecting 8 bytes of data
+            send_uart(8'h01);
+            fatch_init(1); // Read both initial-duty bytes
         end
     endtask
 

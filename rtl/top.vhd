@@ -1,13 +1,11 @@
 library ieee;
 use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
-use ieee.math_real.all;
 
 entity top is    
     generic (
-        g_CLK_FREQ    : integer := 22_500_000; --! Define clock frequency 22.5 MHz 
-        g_BAUD_RATE   : integer := 1_000_000;  --! BAUDRATE of UART protocole 1 Mbps
-        g_BEAT_FREQ   : integer := 1_000  --! Beat frequency for PWM timing control 1 kHz
+        g_CLK_FREQ    : positive := 22_500_000; -- Must match the generated PLL IP
+        g_BAUD_RATE   : positive := 115200; -- UART baud rate, 8N1
+        g_BEAT_FREQ   : positive := 50_000 -- 4096-step PWM: 12.20703125 Hz
     );
     port (
         i_rx : in std_logic;
@@ -42,7 +40,6 @@ architecture rtl of top is
     signal s_beat : std_logic;
 
 
-
     
     component clk_osc is
         port(
@@ -60,6 +57,9 @@ architecture rtl of top is
     end component;
 
 begin
+
+    assert g_CLK_FREQ = 22_500_000
+        report "Update PLL IP and this assertion when changing the hardware clock" severity failure;
 
     u_clk_osc : clk_osc port map(
         hf_out_en_i=> '1',
@@ -99,6 +99,9 @@ begin
     );
 
     arbiter_inst : entity work.arbiter
+    generic map (
+        g_RX_TIMEOUT_CYCLES => g_CLK_FREQ / 10 -- 100 ms inter-byte timeout
+    )
     port map (
         i_clk => s_clk_pll,
         i_rst => r_rst(r_rst'high),
@@ -133,7 +136,7 @@ begin
             i_clk => s_clk_pll,
             i_rst => r_rst(r_rst'high),
             i_beat => s_beat,
-            i_init_dim => s_init_dim(7 downto 0),
+            i_init_dim => s_init_dim(11 downto 0), -- Address 00: low byte; 01: high nibble
             i_en_pwm => s_en_pwm(i),
             i_inc_pwm => s_inc_pwm(i),
             i_dec_pwm => s_dec_pwm(i),
@@ -151,7 +154,4 @@ begin
         i_rst => r_rst(r_rst'high),
         o_beat => s_beat
     );
-
-
-
 end architecture rtl;

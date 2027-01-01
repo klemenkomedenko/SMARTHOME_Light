@@ -1,7 +1,6 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
-use ieee.math_real.all;
 
 
 entity pwm is
@@ -10,7 +9,7 @@ entity pwm is
         i_rst : in std_logic; --! Reset signal, active high
 
         i_beat : in std_logic; --! Input beat signal for timing control
-        i_init_dim : in std_logic_vector(7 downto 0); --! Input initial dimming value
+        i_init_dim : in std_logic_vector(11 downto 0); --! 12-bit initial dimming value
         i_en_pwm : in std_logic; --! Input PWM enable signal
         i_inc_pwm : in std_logic; --! Input PWM increment signal
         i_dec_pwm : in std_logic; --! Input PWM decrement signal
@@ -22,41 +21,33 @@ end entity pwm;
 
 architecture rtl of pwm is
 
-    signal r_en_pwm : std_logic; --! Register for PWM enable signal
-    signal r_pwm_cnt_limit : unsigned(7 downto 0); --! Signal for current dimming value
-    signal r_pwm_cnt : unsigned(7 downto 0); --! Signal for current dimming value
+    subtype t_pwm_value is unsigned(i_init_dim'range);
+    constant c_PWM_MAX : t_pwm_value := (others => '1');
+    signal r_pwm_cnt_limit : t_pwm_value; -- Requested duty, saturating
+    signal r_pwm_active_limit : t_pwm_value; -- Applied at period boundaries
+    signal r_pwm_cnt : t_pwm_value; -- Per-channel phase
     signal r_pwm : std_logic; --! Register for PWM output signal
 
 begin
-
-    o_en_pwm : process(i_clk, i_rst)
-    begin
-        if (i_rst = '1') then
-            r_en_pwm <= '0';
-        elsif rising_edge(i_clk) then
-            r_en_pwm <= i_en_pwm; -- Output the PWM enable signal
-        end if;
-    end process;
 
     p_pwm_cnt_limit : process(i_clk, i_rst)
     begin
         if (i_rst = '1') then
             r_pwm_cnt_limit <= (others => '0');
         elsif rising_edge(i_clk) then
-            if (i_en_pwm = '1') then
-                if (r_en_pwm = '0') then -- set initial dimming value on enable
-                    r_pwm_cnt_limit <= to_unsigned(to_integer(unsigned(i_init_dim)), r_pwm_cnt_limit'length);
-                else
-                    if (i_inc_pwm = '1' and r_pwm_cnt_limit < to_unsigned(255, r_pwm_cnt_limit'length)) then
+            if (i_en_pwm = '0') then -- Load initial duty while disabled
+                r_pwm_cnt_limit <= unsigned(i_init_dim);
+            else
+                -- Simultaneous increment/decrement requests cancel each other.
+                if (i_inc_pwm = '1' and i_dec_pwm = '0') then
+                    if r_pwm_cnt_limit < c_PWM_MAX then
                         r_pwm_cnt_limit <= r_pwm_cnt_limit + 1;
-                    elsif (i_dec_pwm = '1' and r_pwm_cnt_limit > to_unsigned(0, r_pwm_cnt_limit'length)) then
+                    end if;
+                elsif (i_dec_pwm = '1' and i_inc_pwm = '0') then
+                    if r_pwm_cnt_limit > 0 then
                         r_pwm_cnt_limit <= r_pwm_cnt_limit - 1;
-                    else
-                        r_pwm_cnt_limit <= r_pwm_cnt_limit;
                     end if;
                 end if;
-            else -- PWM disabled
-                r_pwm_cnt_limit <= (others => '0');
             end if;
         end if;
     end process;
@@ -68,7 +59,7 @@ begin
         elsif rising_edge(i_clk) then
             if (i_en_pwm = '1') then
                 if (i_beat = '1') then
-                    if (r_pwm_cnt = to_unsigned(255, r_pwm_cnt'length)) then
+                    if r_pwm_cnt = c_PWM_MAX then
                         r_pwm_cnt <= (others => '0');
                     else
                         r_pwm_cnt <= r_pwm_cnt + 1;
@@ -82,18 +73,31 @@ begin
         end if;
     end process;
 
+    p_active_limit : process(i_clk, i_rst)
+    begin
+        if i_rst = '1' then
+            r_pwm_active_limit <= (others => '0');
+        elsif rising_edge(i_clk) then
+            if i_en_pwm = '0' then
+                r_pwm_active_limit <= unsigned(i_init_dim);
+            elsif i_beat = '1' and r_pwm_cnt = c_PWM_MAX then
+                -- A request on this same edge is applied on the next wrap.
+                r_pwm_active_limit <= r_pwm_cnt_limit;
+            end if;
+        end if;
+    end process;
+
     p_pwm : process(i_clk, i_rst)
     begin
         if (i_rst = '1') then
             r_pwm <= '0';
         elsif rising_edge(i_clk) then
             if (i_en_pwm = '1') then
-                if (r_pwm_cnt = to_unsigned(0, r_pwm_cnt'length)) then
+                -- 0 = always off, 4095 = always on; 1..4094 = duty/4096.
+                if r_pwm_active_limit = c_PWM_MAX or r_pwm_cnt < r_pwm_active_limit then
                     r_pwm <= '1';
-                elsif (r_pwm_cnt = r_pwm_cnt_limit) then
-                    r_pwm <= '0';
                 else
-                    r_pwm <= r_pwm;
+                    r_pwm <= '0';
                 end if;
             else -- If PWM is disabled, ensure output is low
                 r_pwm <= '0';

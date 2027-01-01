@@ -1,0 +1,958 @@
+// ============================================================
+// COMBINED SENDER ESP32
+// Light buttons -> ESP-NOW -> light receiver ESP32
+// Blind buttons -> ESP-NOW -> blind receiver ESP32
+//
+// Both receivers must use the same ESP-NOW channel as this sender.
+//
+// Pin assignment (board input -> GPIO):
+//   I1  GPIO5   -
+//   I2  GPIO6   -
+//   I3  GPIO4   Blind 1 up
+//   I4  GPIO7   Blind 1 down
+//   I5  GPIO8   Light 2 button
+//   I6  GPIO0   Light 1 button
+//   I7  GPIO1   -
+//   I8  GPIO2   -
+//   I9  GPIO3   -
+//   I10 GPIO19  -
+//   I11 GPIO18  -
+//   I12 GPIO10  -
+// ============================================================
+
+#include <WiFi.h>
+#include <ArduinoOTA.h>
+#include <esp_now.h>
+#include <esp_wifi.h>
+#include <stdint.h>
+#include <string.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/queue.h>
+
+#include "secrets.h"
+#include "light_protocol.h"
+
+// ============================================================
+// Receiver ESP32 MAC addresses
+// ============================================================
+const uint8_t LIGHT_1_RECEIVER_MAC[] = {0x34, 0xCD, 0xB0, 0x91, 0x32, 0xAC};
+const uint8_t LIGHT_2_RECEIVER_MAC[] = {0x34, 0xCD, 0xB0, 0x91, 0x32, 0xAC};
+const uint8_t BLIND_RECEIVER_MAC[] = {0x34, 0xCD, 0xB0, 0x84, 0xA6, 0xD8};
+
+// ============================================================
+// Tuning
+// ============================================================
+const unsigned long DEBOUNCE_MS = 25;
+const unsigned long BLIND_RELEASE_DEBOUNCE_MS = 5;
+const unsigned long LIGHT_TAP_MAX_MS = 500;
+const unsigned long BLIND_TAP_MAX_MS = 400;
+// One command changes duty by one count; a full sweep takes 409.5 seconds.
+// Preserve the existing pacing instead of flooding the radio with a burst.
+const unsigned long DIM_STEP_MS = 100;
+const unsigned long LIGHT_POLL_MS = 500;
+const unsigned long LIGHT_REPLY_TIMEOUT_MS = 250;
+const unsigned long LIGHT_STATE_MAX_AGE_MS = 2000;
+const unsigned long LIGHT_WRITE_GUARD_MS = 10;
+const unsigned long LIGHT_RECOVERY_MS = 150; // Longer than RTL's 100 ms parser timeout
+const uint16_t DEFAULT_BRIGHTNESS = 2048; // Half of the 4096-step PWM period
+static_assert(DEFAULT_BRIGHTNESS <= LightRtl::MAX_DUTY, "Initial duty exceeds 12 bits");
+const uint8_t ESPNOW_CHANNEL = 1;
+const char* OTA_HOSTNAME = "dora_soba";
+const unsigned long WIFI_CONNECT_TIMEOUT_MS = 15000;
+const unsigned long WIFI_CHECK_INTERVAL_MS = 30000;
+
+uint8_t activeEspNowChannel = ESPNOW_CHANNEL;
+bool espNowReady = false;
+bool otaReady = false;
+bool wifiWasConnected = false;
+unsigned long lastWiFiCheckMs = 0;
+
+// ============================================================
+// Packet format
+// ============================================================
+const uint8_t PACKET_HEADER = 0x4B;
+const uint8_t PACKET_EOP = 0x0D;
+const size_t MAX_PACKET_BYTES = 250;
+
+using LightPacket = LightRtl::Packet;
+
+// ============================================================
+// Light buttons: tap toggles on/off, hold dims up/down
+// ============================================================
+const int LIGHT_DESTINATION_SLOTS = 2;
+
+struct LightDestination {
+  const uint8_t* receiverMac;
+  const char* receiverName;
+  const uint8_t on_off_addr;
+  const uint8_t inc_addr;
+  const uint8_t dec_addr;
+
+  // Configuration only, not cached live duty. Destinations sharing a receiver
+  // must use the same global initial duty.
+  const uint16_t initialDuty;
+  uint64_t mask;
+  uint64_t incrementBits;
+  uint64_t decrementBits;
+  uint64_t enableBits;
+  uint64_t disableBits;
+};
+
+struct LightButton {
+  const int pin;
+  LightDestination destinations[LIGHT_DESTINATION_SLOTS];
+
+  int buttonState;
+  int lastButtonState;
+  unsigned long lastDebounceTime;
+
+  bool isPressed;
+  bool wasOnAtPress;
+  bool isDimming;
+  bool dimmingUp;
+  bool lightOn;
+
+  unsigned long pressStartTime;
+  unsigned long dimTimer;
+  bool stateKnown = false;
+  bool ignorePress = false;
+};
+
+LightButton lightButtons[] = {
+  {
+    0,
+    {
+      {LIGHT_1_RECEIVER_MAC, "light 1 receiver", LightRtl::ENABLE_MASK, LightRtl::INCREMENT_MASK, LightRtl::DECREMENT_MASK, DEFAULT_BRIGHTNESS, 0x0000000020701000ULL, 0x0000000020701000ULL, 0x0000000020701000ULL, 0x0000000020701000ULL, 0x0000000000000000ULL},
+      {nullptr, nullptr, 0x00, 0x00, 0x00, 0, 0, 0, 0, 0, 0},
+    },
+    HIGH, HIGH, 0, false, false, false, false, false, 0, 0
+  },
+  {
+    8,
+    {
+      {LIGHT_2_RECEIVER_MAC, "light 2 receiver", LightRtl::ENABLE_MASK, LightRtl::INCREMENT_MASK, LightRtl::DECREMENT_MASK, DEFAULT_BRIGHTNESS, 0x0000002208000000ULL, 0x0000002208000000ULL, 0x0000002208000000ULL, 0x0000002208000000ULL, 0x0000000000000000ULL},
+      {nullptr, nullptr, 0x00, 0x00, 0x00, 0, 0, 0, 0, 0, 0},
+    },
+    HIGH, HIGH, 0, false, false, false, false, false, 0, 0
+  },
+};
+
+const int NUM_LIGHT_BUTTONS = sizeof(lightButtons) / sizeof(lightButtons[0]);
+
+// Only loop() changes these states. The WiFi callback copies replies into a
+// FreeRTOS queue, never directly modifies buttons or transmits from the callback.
+struct LightPeerState {
+  const uint8_t *mac;
+  uint64_t enabled;
+  bool known;
+  unsigned long confirmedAt;
+  unsigned long requestedAt;
+};
+LightPeerState lightPeers[NUM_LIGHT_BUTTONS * LIGHT_DESTINATION_SLOTS] = {};
+int lightPeerCount = 0;
+int pendingLightRead = -1;
+int urgentLightRead = -1;
+int nextLightPoll = 0;
+unsigned long lightReadStartedAt = 0;
+unsigned long lightTransportReadyAt = 0;
+
+struct LightReplyEvent {
+  uint8_t mac[6];
+  uint8_t bytes[LightRtl::ENABLE_REPLY_SIZE];
+};
+QueueHandle_t lightReplyQueue = nullptr;
+
+struct LightWriteRequest {
+  LightButton *button;
+  LightDestination *destination;
+  LightPacket packet;
+  unsigned long queuedAt;
+};
+constexpr size_t LIGHT_WRITE_QUEUE_SIZE = 8;
+LightWriteRequest lightWrites[LIGHT_WRITE_QUEUE_SIZE] = {};
+size_t lightWriteHead = 0;
+size_t lightWriteCount = 0;
+
+// ============================================================
+// Blind buttons
+// ============================================================
+struct BlindButton {
+  const int pin;
+  const bool goingUp;
+
+  int buttonState;
+  int lastButtonState;
+  unsigned long lastDebounceTime;
+
+  bool isPressed;
+  unsigned long pressStartTime;
+  bool holdActive;
+  bool wasStopPress;
+};
+
+enum BlindMotion { STOPPED, GOING_UP, GOING_DOWN };
+
+struct Blind {
+  BlindButton btnUp;
+  BlindButton btnDown;
+  BlindMotion motion;
+  uint8_t addrBase;
+  uint8_t addrUp;
+  uint8_t addrDown;
+  const char* name;
+  const uint8_t* receiverMac;
+  const char* receiverName;
+};
+
+Blind myBlinds[] = {
+  {
+    {4, true, HIGH, HIGH, 0, false, 0, false, false},
+    {7, false, HIGH, HIGH, 0, false, 0, false, false},
+    STOPPED, 0x00, 0x00 + 0x03, 0x00 + 0x04, "Blind 1", BLIND_RECEIVER_MAC, "blind receiver"
+  },
+};
+
+const int NUM_BLINDS = sizeof(myBlinds) / sizeof(myBlinds[0]);
+
+// ============================================================
+// Forward declarations
+// ============================================================
+void addEspNowPeer(const uint8_t receiverMac[], const char* receiverName);
+void refreshEspNowPeers();
+bool setEspNowFallbackChannel();
+void syncEspNowChannelWithWiFi();
+void connectWiFiForOta();
+void startWiFiConnection();
+void checkWiFiForOta();
+void setupOta();
+void warnIfPinConflict(int firstPin, const char* firstName, int secondPin, const char* secondName);
+
+int getLightButtonState(LightButton &button);
+void handleLightButton(LightButton &button);
+void sendLightDim(LightButton &button);
+void sendLightOn(LightButton &button);
+void sendLightOff(LightButton &button);
+void sendLightBrightness(LightButton &button);
+void sendLightPacket(LightButton &button, LightDestination &destination, const LightPacket &packet);
+void printLightResult(LightButton &button, LightDestination &destination, const LightPacket &packet, esp_err_t result);
+int findLightPeer(const uint8_t *mac);
+void setupLightReadback();
+void updateConfirmedLightStates();
+void serviceLightTransport();
+void startLightRead(int peerIndex);
+void onLightReceive(const esp_now_recv_info_t *info, const uint8_t *data, int length);
+
+int getBlindButtonState(BlindButton &button);
+void handleBlindButton(Blind &blind, BlindButton &button);
+void sendBlindCommandPacket(Blind &blind, uint8_t addr, uint8_t data);
+void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[]);
+void sendBlindInitPacket(Blind &blind);
+void sendBlindBothStop(Blind &blind, BlindButton &triggeringButton);
+
+void onSendCallback(const wifi_tx_info_t *info, esp_now_send_status_t status);
+
+// ============================================================
+// Setup
+// ============================================================
+void setup() {
+  Serial.begin(115200);
+  delay(2000);
+
+  for (int i = 0; i < NUM_LIGHT_BUTTONS; i++) {
+    pinMode(lightButtons[i].pin, INPUT_PULLUP);
+  }
+
+  for (int i = 0; i < NUM_BLINDS; i++) {
+    pinMode(myBlinds[i].btnUp.pin, INPUT_PULLUP);
+    pinMode(myBlinds[i].btnDown.pin, INPUT_PULLUP);
+  }
+
+  for (int lightIndex = 0; lightIndex < NUM_LIGHT_BUTTONS; lightIndex++) {
+    for (int blindIndex = 0; blindIndex < NUM_BLINDS; blindIndex++) {
+      warnIfPinConflict(lightButtons[lightIndex].pin, "light", myBlinds[blindIndex].btnUp.pin, "blind up");
+      warnIfPinConflict(lightButtons[lightIndex].pin, "light", myBlinds[blindIndex].btnDown.pin, "blind down");
+    }
+  }
+
+  connectWiFiForOta();
+
+  if (WiFi.status() == WL_CONNECTED) {
+    activeEspNowChannel = WiFi.channel();
+  } else {
+    if (!setEspNowFallbackChannel()) {
+      while (true) delay(1000);
+    }
+  }
+
+  Serial.print("Sender MAC address: ");
+  Serial.println(WiFi.macAddress());
+  Serial.printf("ESP-NOW channel: %u\n", activeEspNowChannel);
+  if (activeEspNowChannel != ESPNOW_CHANNEL) {
+    Serial.printf("WARNING: WiFi is on channel %u, not configured channel %u. ESP-NOW receivers must use the same channel.\n",
+      activeEspNowChannel,
+      ESPNOW_CHANNEL);
+  }
+
+  if (esp_now_init() != ESP_OK) {
+    Serial.println("ESP-NOW init failed!");
+    while (true) delay(1000);
+  }
+
+  esp_now_register_send_cb(onSendCallback);
+  espNowReady = true;
+  setupLightReadback();
+
+  for (int i = 0; i < NUM_LIGHT_BUTTONS; i++) {
+    for (int destinationIndex = 0; destinationIndex < LIGHT_DESTINATION_SLOTS; destinationIndex++) {
+      addEspNowPeer(lightButtons[i].destinations[destinationIndex].receiverMac, lightButtons[i].destinations[destinationIndex].receiverName);
+    }
+  }
+
+  for (int i = 0; i < NUM_BLINDS; i++) {
+    addEspNowPeer(myBlinds[i].receiverMac, myBlinds[i].receiverName);
+  }
+
+  Serial.println("--- Combined Sender Ready ---");
+
+  for (int i = 0; i < NUM_LIGHT_BUTTONS; i++) {
+    Serial.printf("Light button pin=%d sends to", lightButtons[i].pin);
+    bool printedDestination = false;
+    for (int destinationIndex = 0; destinationIndex < LIGHT_DESTINATION_SLOTS; destinationIndex++) {
+      LightDestination &destination = lightButtons[i].destinations[destinationIndex];
+      if (destination.receiverMac != nullptr) {
+        Serial.printf(printedDestination ? " and %s" : " %s", destination.receiverName);
+        printedDestination = true;
+      }
+    }
+    Serial.println();
+    sendLightBrightness(lightButtons[i]);
+  }
+
+  for (int i = 0; i < NUM_BLINDS; i++) {
+    Serial.printf("%s up pin=%d down pin=%d sends to %s\n", myBlinds[i].name, myBlinds[i].btnUp.pin, myBlinds[i].btnDown.pin, myBlinds[i].receiverName);
+    sendBlindInitPacket(myBlinds[i]);
+  }
+}
+
+// ============================================================
+// Main loop
+// ============================================================
+void loop() {
+  checkWiFiForOta();
+
+  if (otaReady && WiFi.status() == WL_CONNECTED) {
+    ArduinoOTA.handle();
+  }
+
+  serviceLightTransport();
+
+  for (int i = 0; i < NUM_LIGHT_BUTTONS; i++) {
+    handleLightButton(lightButtons[i]);
+  }
+
+  for (int i = 0; i < NUM_BLINDS; i++) {
+    handleBlindButton(myBlinds[i], myBlinds[i].btnUp);
+    handleBlindButton(myBlinds[i], myBlinds[i].btnDown);
+  }
+}
+
+void addEspNowPeer(const uint8_t receiverMac[], const char* receiverName) {
+  if (receiverMac == nullptr) {
+    return;
+  }
+
+  if (esp_now_is_peer_exist(receiverMac)) {
+    return;
+  }
+
+  esp_now_peer_info_t peerInfo = {};
+  memcpy(peerInfo.peer_addr, receiverMac, 6);
+  peerInfo.channel = activeEspNowChannel;
+  peerInfo.encrypt = false;
+
+  if (esp_now_add_peer(&peerInfo) != ESP_OK) {
+    Serial.printf("Failed to add ESP-NOW peer for %s!\n", receiverName);
+    while (true) delay(1000);
+  }
+}
+
+void refreshEspNowPeers() {
+  if (!espNowReady) {
+    return;
+  }
+
+  for (int i = 0; i < NUM_LIGHT_BUTTONS; i++) {
+    for (int destinationIndex = 0; destinationIndex < LIGHT_DESTINATION_SLOTS; destinationIndex++) {
+      LightDestination &destination = lightButtons[i].destinations[destinationIndex];
+      if (destination.receiverMac != nullptr && esp_now_is_peer_exist(destination.receiverMac)) {
+        esp_now_del_peer(destination.receiverMac);
+      }
+      addEspNowPeer(destination.receiverMac, destination.receiverName);
+    }
+  }
+
+  for (int i = 0; i < NUM_BLINDS; i++) {
+    if (esp_now_is_peer_exist(myBlinds[i].receiverMac)) {
+      esp_now_del_peer(myBlinds[i].receiverMac);
+    }
+    addEspNowPeer(myBlinds[i].receiverMac, myBlinds[i].receiverName);
+  }
+}
+
+bool setEspNowFallbackChannel() {
+  WiFi.disconnect(false);
+  esp_err_t channelResult = esp_wifi_set_channel(ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE);
+  if (channelResult != ESP_OK) {
+    Serial.println("Failed to set ESP-NOW fallback channel!");
+    return false;
+  }
+
+  if (activeEspNowChannel != ESPNOW_CHANNEL) {
+    activeEspNowChannel = ESPNOW_CHANNEL;
+    refreshEspNowPeers();
+  }
+
+  return true;
+}
+
+void syncEspNowChannelWithWiFi() {
+  if (!espNowReady || WiFi.status() != WL_CONNECTED) {
+    return;
+  }
+
+  uint8_t wifiChannel = WiFi.channel();
+  if (wifiChannel == 0 || wifiChannel == activeEspNowChannel) {
+    return;
+  }
+
+  Serial.printf("WiFi channel changed from %u to %u. Updating ESP-NOW peers.\n", activeEspNowChannel, wifiChannel);
+  activeEspNowChannel = wifiChannel;
+  refreshEspNowPeers();
+
+  if (activeEspNowChannel != ESPNOW_CHANNEL) {
+    Serial.printf("WARNING: WiFi is on channel %u, not configured channel %u. ESP-NOW receivers must use the same channel.\n",
+      activeEspNowChannel,
+      ESPNOW_CHANNEL);
+  }
+}
+
+void connectWiFiForOta() {
+  startWiFiConnection();
+
+  Serial.printf("Connecting to WiFi SSID: %s", WIFI_SSID);
+  // Try briefly during startup so ESP-NOW can still start if WiFi is down.
+  // checkWiFiForOta() continues retrying forever from loop().
+  unsigned long startedAt = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - startedAt < WIFI_CONNECT_TIMEOUT_MS) {
+    delay(250);
+    Serial.print(".");
+  }
+  Serial.println();
+
+  if (WiFi.status() != WL_CONNECTED) {
+    wifiWasConnected = false;
+    lastWiFiCheckMs = millis();
+    Serial.printf("WiFi not connected with status %d. OTA disabled, ESP-NOW will continue without WiFi.\n", WiFi.status());
+    return;
+  }
+
+  wifiWasConnected = true;
+  lastWiFiCheckMs = millis();
+  Serial.print("WiFi connected, IP address: ");
+  Serial.println(WiFi.localIP());
+  setupOta();
+}
+
+void startWiFiConnection() {
+  WiFi.mode(WIFI_STA);
+  WiFi.persistent(false);
+  WiFi.setSleep(false);
+  WiFi.setAutoReconnect(true);
+  WiFi.disconnect(false);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+}
+
+void checkWiFiForOta() {
+  unsigned long now = millis();
+  if (now - lastWiFiCheckMs < WIFI_CHECK_INTERVAL_MS) {
+    return;
+  }
+  lastWiFiCheckMs = now;
+
+  if (WiFi.status() == WL_CONNECTED) {
+    syncEspNowChannelWithWiFi();
+    if (!wifiWasConnected) {
+      wifiWasConnected = true;
+      Serial.print("WiFi connected again, IP address: ");
+      Serial.println(WiFi.localIP());
+      if (!otaReady) {
+        setupOta();
+      }
+    } else {
+      Serial.printf("WiFi OK, RSSI: %d dBm\n", WiFi.RSSI());
+    }
+    return;
+  }
+
+  wl_status_t wifiStatus = WiFi.status();
+  if (wifiWasConnected) {
+    Serial.printf("WiFi connection lost with status %d. Reconnecting for OTA...\n", wifiStatus);
+  } else {
+    Serial.printf("WiFi still not connected, status %d. Retrying for OTA...\n", wifiStatus);
+  }
+
+  wifiWasConnected = false;
+  setEspNowFallbackChannel();
+  Serial.println("WiFi retry started; retries continue forever while disconnected.");
+  startWiFiConnection();
+}
+
+void setupOta() {
+  ArduinoOTA.setHostname(OTA_HOSTNAME);
+  ArduinoOTA.setPassword(OTA_PASSWORD);
+
+  ArduinoOTA.onStart([]() {
+    Serial.println("OTA update started");
+  });
+
+  ArduinoOTA.onEnd([]() {
+    Serial.println("OTA update finished");
+  });
+
+  ArduinoOTA.onProgress([](unsigned int progress, unsigned int total) {
+    if (total > 0) {
+      Serial.printf("OTA progress: %u%%\r", (progress * 100) / total);
+    }
+  });
+
+  ArduinoOTA.onError([](ota_error_t error) {
+    Serial.printf("OTA error[%u]\n", error);
+  });
+
+  ArduinoOTA.begin();
+  otaReady = true;
+  Serial.println("OTA ready");
+}
+
+void warnIfPinConflict(int firstPin, const char* firstName, int secondPin, const char* secondName) {
+  if (firstPin == secondPin) {
+    Serial.printf("WARNING: GPIO %d is used by both %s and %s controls.\n", firstPin, firstName, secondName);
+  }
+}
+
+// ============================================================
+// Light state machine
+// ============================================================
+int findLightPeer(const uint8_t *mac) {
+  if (mac == nullptr) return -1;
+  for (int i = 0; i < lightPeerCount; ++i) {
+    if (memcmp(lightPeers[i].mac, mac, 6) == 0) return i;
+  }
+  return -1;
+}
+
+void setupLightReadback() {
+  for (int i = 0; i < NUM_LIGHT_BUTTONS; ++i) {
+    for (int d = 0; d < LIGHT_DESTINATION_SLOTS; ++d) {
+      const uint8_t *mac = lightButtons[i].destinations[d].receiverMac;
+      if (mac != nullptr && findLightPeer(mac) < 0) {
+        lightPeers[lightPeerCount++] = {mac, 0, false, 0, millis() - LIGHT_POLL_MS};
+      }
+    }
+  }
+  lightReplyQueue = xQueueCreate(8, sizeof(LightReplyEvent));
+  if (lightReplyQueue == nullptr || esp_now_register_recv_cb(onLightReceive) != ESP_OK) {
+    Serial.println("Cannot initialize light readback; stopping setup");
+    while (true) delay(1000);
+  }
+}
+
+void onLightReceive(const esp_now_recv_info_t *info, const uint8_t *data, int length) {
+  if (info == nullptr || data == nullptr || lightReplyQueue == nullptr ||
+      length != static_cast<int>(LightRtl::ENABLE_REPLY_SIZE)) return;
+  LightReplyEvent event = {};
+  memcpy(event.mac, info->src_addr, sizeof(event.mac));
+  memcpy(event.bytes, data, sizeof(event.bytes));
+  // Full queue drops the reply; timeout leaves state unknown, never falsely OFF.
+  xQueueSend(lightReplyQueue, &event, 0);
+}
+
+void updateConfirmedLightStates() {
+  const unsigned long now = millis();
+  for (int i = 0; i < NUM_LIGHT_BUTTONS; ++i) {
+    LightButton &button = lightButtons[i];
+    bool known = true;
+    bool anyOn = false;
+    bool hasDestination = false;
+    for (int d = 0; d < LIGHT_DESTINATION_SLOTS; ++d) {
+      const LightDestination &destination = button.destinations[d];
+      if (destination.receiverMac == nullptr) continue;
+      hasDestination = true;
+      const int p = findLightPeer(destination.receiverMac);
+      if (p < 0 || !lightPeers[p].known || now - lightPeers[p].confirmedAt >= LIGHT_STATE_MAX_AGE_MS) {
+        known = false;
+      } else {
+        anyOn = anyOn || LightRtl::groupIsOn(lightPeers[p].enabled, destination.mask);
+      }
+    }
+    known = known && hasDestination;
+    if (known && (!button.stateKnown || button.lightOn != anyOn)) {
+      Serial.printf("[Light pin %d] FPGA confirmed %s\n", button.pin, anyOn ? "ON" : "OFF");
+    } else if (!known && button.stateKnown) {
+      Serial.printf("[Light pin %d] state UNKNOWN; waiting for FPGA readback\n", button.pin);
+    }
+    if (known) button.lightOn = anyOn; // The only assignment to live on/off state
+    button.stateKnown = known;
+  }
+}
+
+void startLightRead(int peerIndex) {
+  const LightPacket request = LightRtl::readEnables();
+  lightPeers[peerIndex].requestedAt = millis();
+  // No other light write/read is sent until the response or timeout.
+  pendingLightRead = peerIndex;
+  lightReadStartedAt = millis();
+  if (esp_now_send(lightPeers[peerIndex].mac, request.bytes, request.size) != ESP_OK) {
+    lightPeers[peerIndex].known = false;
+    pendingLightRead = -1;
+    lightTransportReadyAt = millis() + LIGHT_RECOVERY_MS;
+    Serial.println("[LIGHT] Read request could not be queued");
+  }
+}
+
+void serviceLightTransport() {
+  const unsigned long now = millis();
+  LightReplyEvent event;
+  while (xQueueReceive(lightReplyQueue, &event, 0) == pdTRUE) {
+    // Reject unrelated, unsolicited, expired and malformed replies.
+    if (pendingLightRead < 0 || now - lightReadStartedAt >= LIGHT_REPLY_TIMEOUT_MS ||
+        memcmp(event.mac, lightPeers[pendingLightRead].mac, 6) != 0) continue;
+    const LightRtl::EnableReply reply = LightRtl::decodeEnables(event.bytes, sizeof(event.bytes));
+    if (!reply.valid) continue;
+    LightPeerState &peer = lightPeers[pendingLightRead];
+    peer.enabled = reply.enabled;
+    peer.known = true;
+    peer.confirmedAt = now;
+    pendingLightRead = -1;
+    lightTransportReadyAt = now + LIGHT_WRITE_GUARD_MS;
+  }
+  if (pendingLightRead >= 0 && now - lightReadStartedAt >= LIGHT_REPLY_TIMEOUT_MS) {
+    Serial.println("[LIGHT] Readback timeout; receiver must return 87 + 8 enable bytes + 6D");
+    lightPeers[pendingLightRead].known = false;
+    pendingLightRead = -1;
+    lightTransportReadyAt = now + LIGHT_RECOVERY_MS;
+  }
+  updateConfirmedLightStates();
+  if (pendingLightRead >= 0 || static_cast<long>(now - lightTransportReadyAt) < 0) return;
+
+  // Confirm enable writes before sending more light traffic.
+  if (urgentLightRead >= 0) {
+    const int peer = urgentLightRead;
+    urgentLightRead = -1;
+    startLightRead(peer);
+    return;
+  }
+  if (lightWriteCount != 0) {
+    const LightWriteRequest request = lightWrites[lightWriteHead];
+    lightWriteHead = (lightWriteHead + 1) % LIGHT_WRITE_QUEUE_SIZE;
+    --lightWriteCount;
+    // Do not replay a long backlog of dim pulses after an outage.
+    if (now - request.queuedAt > LIGHT_REPLY_TIMEOUT_MS * 2) {
+      Serial.println("[LIGHT] Expired queued write discarded");
+      return;
+    }
+    const esp_err_t result = esp_now_send(request.destination->receiverMac,
+      request.packet.bytes, request.packet.size);
+    printLightResult(*request.button, *request.destination, request.packet, result);
+    lightTransportReadyAt = now + LIGHT_WRITE_GUARD_MS;
+    if (request.packet.bytes[1] == LightRtl::ENABLE_MASK) {
+      const int peer = findLightPeer(request.destination->receiverMac);
+      if (peer >= 0) {
+        lightPeers[peer].known = false;
+        urgentLightRead = peer; // Even failed writes are reconciled, not assumed applied
+        updateConfirmedLightStates();
+      }
+    }
+    return;
+  }
+  for (int offset = 0; offset < lightPeerCount; ++offset) {
+    const int peer = (nextLightPoll + offset) % lightPeerCount;
+    if (now - lightPeers[peer].requestedAt >= LIGHT_POLL_MS) {
+      nextLightPoll = (peer + 1) % lightPeerCount;
+      startLightRead(peer);
+      return;
+    }
+  }
+}
+
+void handleLightButton(LightButton &button) {
+  int currentState = getLightButtonState(button);
+  unsigned long now = millis();
+
+  if (currentState == LOW && !button.isPressed) {
+    button.isPressed = true;
+    button.wasOnAtPress = button.lightOn;
+    button.isDimming = false;
+    button.pressStartTime = now;
+    button.dimTimer = now;
+    button.ignorePress = !button.stateKnown;
+    if (button.ignorePress) {
+      Serial.printf("[Light pin %d] Waiting for confirmed state; press again after readback\n", button.pin);
+      return;
+    }
+
+    if (!button.lightOn) {
+      // FPGA loads initial duty while disabled; enabling writes a bitmap,
+      // not a duty value. There is no live per-channel duty readback/cache.
+      sendLightOn(button);
+    }
+  }
+
+  if (currentState == LOW && button.isPressed && !button.ignorePress && button.stateKnown) {
+    unsigned long heldMs = now - button.pressStartTime;
+
+    if (heldMs > LIGHT_TAP_MAX_MS) {
+      if (!button.isDimming) {
+        button.isDimming = true;
+        button.dimmingUp = !button.dimmingUp;
+        button.dimTimer = now;
+        Serial.printf("[Light pin %d] Dim %s\n", button.pin, button.dimmingUp ? "UP" : "DOWN");
+      }
+
+      if (now - button.dimTimer >= DIM_STEP_MS) {
+        button.dimTimer = now;
+        sendLightDim(button);
+      }
+    }
+  }
+
+  if (currentState == HIGH && button.isPressed) {
+    button.isPressed = false;
+
+    if (!button.ignorePress && button.stateKnown && !button.isDimming && button.wasOnAtPress) {
+      sendLightOff(button);
+    }
+
+    button.isDimming = false;
+    button.ignorePress = false;
+  }
+}
+
+void sendLightDim(LightButton &button) {
+  for (int destinationIndex = 0; destinationIndex < LIGHT_DESTINATION_SLOTS; destinationIndex++) {
+    LightDestination &destination = button.destinations[destinationIndex];
+    if (destination.receiverMac == nullptr) {
+      continue;
+    }
+
+    const LightPacket packet = LightRtl::maskedWrite(
+      button.dimmingUp ? destination.inc_addr : destination.dec_addr,
+      destination.mask,
+      button.dimmingUp ? destination.incrementBits : destination.decrementBits);
+    sendLightPacket(button, destination, packet);
+  }
+}
+
+void sendLightOn(LightButton &button) {
+  for (int destinationIndex = 0; destinationIndex < LIGHT_DESTINATION_SLOTS; destinationIndex++) {
+    LightDestination &destination = button.destinations[destinationIndex];
+    if (destination.receiverMac == nullptr) {
+      continue;
+    }
+
+    const LightPacket packet = LightRtl::maskedWrite(
+      destination.on_off_addr, destination.mask, destination.enableBits);
+    sendLightPacket(button, destination, packet);
+  }
+}
+
+void sendLightBrightness(LightButton &button) {
+  for (int destinationIndex = 0; destinationIndex < LIGHT_DESTINATION_SLOTS; destinationIndex++) {
+    LightDestination &destination = button.destinations[destinationIndex];
+    if (destination.receiverMac == nullptr) {
+      continue;
+    }
+
+    const LightPacket packet = LightRtl::initialDuty(destination.initialDuty);
+    sendLightPacket(button, destination, packet);
+  }
+}
+
+void sendLightOff(LightButton &button) {
+  for (int destinationIndex = 0; destinationIndex < LIGHT_DESTINATION_SLOTS; destinationIndex++) {
+    LightDestination &destination = button.destinations[destinationIndex];
+    if (destination.receiverMac == nullptr) {
+      continue;
+    }
+
+    const LightPacket packet = LightRtl::maskedWrite(
+      destination.on_off_addr, destination.mask, destination.disableBits);
+    sendLightPacket(button, destination, packet);
+  }
+}
+
+void sendLightPacket(LightButton &button, LightDestination &destination, const LightPacket &packet) {
+  if (lightWriteCount == LIGHT_WRITE_QUEUE_SIZE) {
+    Serial.println("[LIGHT] Write queue full; command dropped, state not changed");
+    return;
+  }
+  const size_t tail = (lightWriteHead + lightWriteCount) % LIGHT_WRITE_QUEUE_SIZE;
+  lightWrites[tail] = {&button, &destination, packet, millis()};
+  ++lightWriteCount;
+}
+
+void printLightResult(LightButton &button, LightDestination &destination, const LightPacket &packet, esp_err_t result) {
+  Serial.printf("[LIGHT pin %d -> %s] bytes=%u frame=", button.pin,
+    destination.receiverName, static_cast<unsigned>(packet.size));
+  for (size_t i = 0; i < packet.size; ++i) {
+    Serial.printf("%02X ", packet.bytes[i]);
+  }
+  // ESP_OK means queued for radio transmission, not applied by the FPGA.
+  Serial.printf("queued=%s\n", result == ESP_OK ? "OK" : "FAIL");
+}
+
+int getLightButtonState(LightButton &button) {
+  int reading = digitalRead(button.pin);
+
+  if (reading != button.lastButtonState) {
+    button.lastDebounceTime = millis();
+  }
+
+  if ((millis() - button.lastDebounceTime) > DEBOUNCE_MS) {
+    if (reading != button.buttonState) {
+      button.buttonState = reading;
+    }
+  }
+
+  button.lastButtonState = reading;
+  return button.buttonState;
+}
+
+// ============================================================
+// Blind state machine
+// ============================================================
+void handleBlindButton(Blind &blind, BlindButton &button) {
+  int currentState = getBlindButtonState(button);
+  unsigned long now = millis();
+  uint8_t addr = button.goingUp ? blind.addrUp : blind.addrDown;
+
+  if (currentState == LOW && !button.isPressed) {
+    button.isPressed = true;
+    button.pressStartTime = now;
+    button.holdActive = false;
+    button.wasStopPress = false;
+
+    if (blind.motion != STOPPED) {
+      Serial.printf("[Blind pin %d] %s pressed while moving - full stop\n",
+        button.pin, button.goingUp ? "UP" : "DOWN");
+      sendBlindBothStop(blind, button);
+      blind.motion = STOPPED;
+      button.wasStopPress = true;
+      return;
+    }
+
+    blind.motion = button.goingUp ? GOING_UP : GOING_DOWN;
+    sendBlindCommandPacket(blind, addr, 0x01);
+    Serial.printf("[Blind pin %d] Press - MOVE addr=0x%02X\n", button.pin, addr);
+  }
+
+  if (currentState == LOW && button.isPressed && !button.wasStopPress) {
+    unsigned long heldMs = now - button.pressStartTime;
+    if (heldMs > BLIND_TAP_MAX_MS && !button.holdActive) {
+      button.holdActive = true;
+      Serial.printf("[Blind pin %d] Hold active addr=0x%02X\n", button.pin, addr);
+    }
+  }
+
+  if (currentState == HIGH && button.isPressed) {
+    button.isPressed = false;
+
+    if (button.wasStopPress) {
+      button.wasStopPress = false;
+      Serial.printf("[Blind pin %d] Stop press released - ignored\n", button.pin);
+      return;
+    }
+
+    if (button.holdActive) {
+      sendBlindCommandPacket(blind, addr, 0x00);
+      blind.motion = STOPPED;
+      button.holdActive = false;
+      Serial.printf("[Blind pin %d] Hold released - STOP addr=0x%02X\n", button.pin, addr);
+    } else {
+      Serial.printf("[Blind pin %d] Tap released - movement continues\n", button.pin);
+    }
+  }
+}
+
+void sendBlindCommandPacket(Blind &blind, uint8_t addr, uint8_t data) {
+  const uint8_t payload[] = {data};
+  sendBlindRawPacket(blind, addr, 0x00, payload);
+}
+
+void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[]) {
+  const size_t dataBytes = (size_t)length + 1;
+  const size_t packetBytes = 3 + dataBytes + 1;
+
+  if (packetBytes > MAX_PACKET_BYTES) {
+    Serial.println("[BLINDS] Packet too large");
+    return;
+  }
+
+  uint8_t packet[MAX_PACKET_BYTES];
+  packet[0] = PACKET_HEADER;
+  packet[1] = addr;
+  packet[2] = length;
+  memcpy(&packet[3], data, dataBytes);
+  packet[3 + dataBytes] = PACKET_EOP;
+
+  Serial.printf("[BLINDS %s -> %s] 0x%02X 0x%02X 0x%02X", blind.name, blind.receiverName, PACKET_HEADER, addr, length);
+  for (size_t i = 0; i < dataBytes; i++) {
+    Serial.printf(" 0x%02X", data[i]);
+  }
+  Serial.printf(" 0x%02X\n", PACKET_EOP);
+
+  esp_err_t result = esp_now_send(blind.receiverMac, packet, packetBytes);
+  Serial.printf("[BLINDS] Sent to %s - %s\n", blind.receiverName, result == ESP_OK ? "OK" : "FAIL");
+}
+
+void sendBlindInitPacket(Blind &blind) {
+  uint8_t payload[] = {0xFF, 0xFF, 0x00};
+  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload);
+  payload[0] = 0x75;
+  payload[1] = 0xFF;
+  payload[2] = 0x01;
+  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload);
+}
+
+void sendBlindBothStop(Blind &blind, BlindButton &triggeringButton) {
+  sendBlindCommandPacket(blind, blind.addrUp, 0x00);
+  sendBlindCommandPacket(blind, blind.addrDown, 0x00);
+  BlindButton &otherButton = triggeringButton.goingUp ? blind.btnDown : blind.btnUp;
+  otherButton.wasStopPress = true;
+}
+
+int getBlindButtonState(BlindButton &button) {
+  int reading = digitalRead(button.pin);
+
+  if (reading != button.lastButtonState) {
+    button.lastDebounceTime = millis();
+  }
+
+  unsigned long debounceMs = (reading == HIGH && button.buttonState == LOW) ? BLIND_RELEASE_DEBOUNCE_MS : DEBOUNCE_MS;
+  if ((millis() - button.lastDebounceTime) > debounceMs) {
+    if (reading != button.buttonState) {
+      button.buttonState = reading;
+    }
+  }
+
+  button.lastButtonState = reading;
+  return button.buttonState;
+}
+
+// ============================================================
+// ESP-NOW send callback
+// ============================================================
+void onSendCallback(const wifi_tx_info_t *info, esp_now_send_status_t status) {
+  Serial.printf("[ESP-NOW] Delivery: %s\n",
+    status == ESP_NOW_SEND_SUCCESS ? "Success" : "Failed");
+}

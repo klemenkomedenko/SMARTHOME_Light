@@ -3,11 +3,11 @@
     <ipxact:vendor>latticesemi.com</ipxact:vendor>
     <ipxact:library>module</ipxact:library>
     <ipxact:name>clk_pll</ipxact:name>
-    <ipxact:version>1.9.1</ipxact:version>
+    <ipxact:version>1.9.2</ipxact:version>
     <ipxact:componentInstances>
         <ipxact:componentInstance>
             <ipxact:instanceName>lscc_pll_inst</ipxact:instanceName>
-            <ipxact:componentRef library="module" name="pll" vendor="latticesemi.com" version="1.9.1">
+            <ipxact:componentRef library="module" name="pll" vendor="latticesemi.com" version="1.9.2">
                 <ipxact:configurableElementValues>
                     <ipxact:configurableElementValue referenceId="set_attributes">set_attr: done</ipxact:configurableElementValue>
                     <ipxact:configurableElementValue referenceId="gui_clkout">{'CLKOP': {'EN': 1, 'BYP': False, 'FREQ': 22.5, 'DIV': 8, 'PHASE': 0, 'TOL': 0.0, 'TRIM_EN': False, 'TRIM_MODE': 'Falling', 'TRIM_MULT': '000', 'CLKEN': 0}, 'CLKOS': {'EN': False, 'BYP': False, 'FREQ': 100.0, 'DIV': 8, 'PHASE': 0, 'TOL': 0.0, 'TRIM_EN': 0, 'TRIM_MODE': 'Falling', 'TRIM_MULT': '000', 'CLKEN': 0}, 'CLKOS2': {'EN': False, 'BYP': False, 'FREQ': 100.0, 'DIV': 8, 'PHASE': 0, 'TOL': 0.0, 'CLKEN': 0}, 'CLKOS3': {'EN': False, 'BYP': False, 'FREQ': 100.0, 'DIV': 8, 'PHASE': 0, 'TOL': 0.0, 'CLKEN': 0}, 'CLKOS4': {'EN': False, 'BYP': False, 'FREQ': 100.0, 'DIV': 8, 'PHASE': 0, 'TOL': 0.0, 'CLKEN': 0}, 'CLKOS5': {'EN': False, 'BYP': False, 'FREQ': 100.0, 'DIV': 8, 'PHASE': 0, 'TOL': 0.0, 'CLKEN': 0}}</ipxact:configurableElementValue>
@@ -118,7 +118,9 @@
                     <ipxact:configurableElementValue referenceId="REF_COUNTS">0000</ipxact:configurableElementValue>
                     <ipxact:configurableElementValue referenceId="EN_REFCLK_MON">0</ipxact:configurableElementValue>
                     <ipxact:configurableElementValue referenceId="FVCO">1597.5</ipxact:configurableElementValue>
+                    <ipxact:configurableElementValue referenceId="FVCO_STR">1597.5</ipxact:configurableElementValue>
                     <ipxact:configurableElementValue referenceId="CLKI_FREQ">22.5</ipxact:configurableElementValue>
+                    <ipxact:configurableElementValue referenceId="CLKI_FREQ_STR">22.5</ipxact:configurableElementValue>
                     <ipxact:configurableElementValue referenceId="CLKI_DIVIDER_ACTUAL_STR">1</ipxact:configurableElementValue>
                     <ipxact:configurableElementValue referenceId="FRAC_N_EN">0</ipxact:configurableElementValue>
                     <ipxact:configurableElementValue referenceId="FBK_MODE">INTCLKOP</ipxact:configurableElementValue>
@@ -204,6 +206,7 @@
                     <ipxact:configurableElementValue referenceId="KP_VCO">0b00011</ipxact:configurableElementValue>
                     <ipxact:configurableElementValue referenceId="V2I_KVCO_SEL">60</ipxact:configurableElementValue>
                     <ipxact:configurableElementValue referenceId="V2I_1V_EN">ENABLED</ipxact:configurableElementValue>
+                    <ipxact:configurableElementValue referenceId="IS_JP_DEVICE">False</ipxact:configurableElementValue>
                 </ipxact:configurableElementValues>
             </ipxact:componentRef>
         </ipxact:componentInstance>

@@ -1,12 +1,11 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
-use ieee.math_real.all;
 
 entity uart is
     generic (
-        g_CLK_FREQ    : integer := 30_000_000; --! Define clock frequency 30 MHz 
-        g_BAUD_RATE   : integer := 1_000_000  --! BAUDRATE of UART protocole 1 Mbps
+        g_CLK_FREQ    : positive := 30_000_000;
+        g_BAUD_RATE   : positive := 1_000_000
     );
     port (
         i_clk   : in std_logic; --! Clock input for synchronizing the UART operations, used to generate baud ticks and drive the FSMs for both receiving and transmitting data
@@ -25,21 +24,28 @@ end entity uart;
 
 architecture rtl of uart is
 
-    constant c_BAUD_TICK_CNT : unsigned(31 downto 0) := to_unsigned((g_CLK_FREQ / g_BAUD_RATE), 32); --! Number of clock cycles per baud tick, used for timing the reception of bits
-    constant c_BAUD_TICK_CNT_HALF : unsigned(31 downto 0) := to_unsigned(((g_CLK_FREQ / g_BAUD_RATE) / 2)+7, 32); --! Number of clock cycles for half a baud tick, used for sampling the middle of the bit period, adjusted by 7 cycles to account for processing delays
-    signal s_rx_baud_tick : std_logic := '0'; --! Baud tick signal for receiving data, generated when r_rx_baud_cnt reaches c_BAUD_TICK_CNT_HALF
-    signal r_rx_baud_cnt  : unsigned(31 downto 0); --! Counter for generating baud tick for receiving data
+    constant c_BIT_CYCLES : positive := g_CLK_FREQ / g_BAUD_RATE;
+    -- Detect and sample only the synchronized input. No latency magic numbers:
+    -- validate at half a bit, then sample every exactly c_BIT_CYCLES clocks.
+    constant c_BAUD_TICK_CNT : natural := c_BIT_CYCLES - 1;
+    constant c_BAUD_TICK_CNT_HALF : natural := c_BIT_CYCLES / 2 - 1;
+    signal s_rx_baud_tick : std_logic; --! Baud tick signal for receiving data, generated when r_rx_baud_cnt reaches c_BAUD_TICK_CNT_HALF
+    signal s_rx_baud_cnt, r_rx_baud_cnt : natural range 0 to c_BIT_CYCLES - 1;
 
-    signal r_rx_shift : std_logic_vector(7 downto 0) := (others => '0'); --! Shift register for receiving data bits
+    signal r_rx_meta, r_rx_sync : std_logic := '1';
+    -- Synplify preservation attributes: the first stage must only feed stage two.
+    attribute syn_preserve : boolean;
+    attribute syn_preserve of r_rx_meta, r_rx_sync : signal is true;
+    signal r_rx_data : std_logic_vector(7 downto 0); -- Holds last valid byte
     signal s_rx_data_cnt : unsigned(2 downto 0) := (others => '0'); --! Count received data bits
     signal r_rx_data_cnt : unsigned(2 downto 0) := (others => '0'); --! Registered Count received data bits
     signal s_rx_data_store : std_logic_vector(7 downto 0) := (others => '0'); --! Register to store received data bits before output
     signal r_rx_data_store : std_logic_vector(7 downto 0) := (others => '0'); --! Register to store received data bits before output
-    signal s_rx_vld : std_logic := '0'; --! Signal to indicate that received data is valid and can be output, set when a full byte has been received and validated
-    signal r_rx_vld : std_logic := '0'; --! Signal to indicate that received data is valid and can be output, set when a full byte has been received and validated
-    signal s_rx_start_bit : std_logic := '0'; --! Signal to indicate that a start bit has been detected, used to trigger the reception process
+    signal s_rx_vld : std_logic; --! Signal to indicate that received data is valid and can be output, set when a full byte has been received and validated
+    signal r_rx_vld : std_logic; --! Signal to indicate that received data is valid and can be output, set when a full byte has been received and validated
 
     type t_rx_fsm is (IDLE, --! RESET state, waiting for start bit
+                      WAIT_START, --! Wait Start bit detected, waiting for data bits
                       START, --! Start bit detected, waiting for data bits
                       DATA, --! Receiving data bits
                       STOP, --! Stop bit, validating received data
@@ -47,16 +53,16 @@ architecture rtl of uart is
                       ERROR); --! Error state, invalid start/stop bit, discard data
     signal s_rx_fsm, r_rx_fsm : t_rx_fsm := IDLE; --! FSM state for receiving data, r_rx_fsm is the internal state, s_rx_fsm is the synchronized state for output
 
-    signal r_tx_baud_tick : std_logic := '0'; --! Baud tick signal for transmit data, generated when r_rx_baud_cnt reaches c_BAUD_TICK_CNT_HALF
-    signal r_tx_baud_cnt  : unsigned(31 downto 0); --! Counter for generating baud tick for transmit data
+    signal r_tx_baud_tick : std_logic; --! Baud tick signal for transmit data, generated when r_rx_baud_cnt reaches c_BAUD_TICK_CNT_HALF
+    signal r_tx_baud_cnt : natural range 0 to c_BIT_CYCLES - 1;
     signal s_tx_data_cnt : unsigned(2 downto 0) := (others => '0'); --! Counter for received data bits, used to track how many bits have been received during the DATA state of the receive FSM
     signal r_tx_data_cnt : unsigned(2 downto 0) := (others => '0'); --! Counter for received data bits, used to track how many bits have been received during the DATA state of the receive FSM
     signal s_tx_data_store : std_logic_vector(7 downto 0) := (others => '0'); --! Register to store data bits to be transmitted, loaded with i_tx_data when transmission starts
     signal r_tx_data_store : std_logic_vector(7 downto 0) := (others => '0'); --! Register to store data bits to be transmitted, loaded with i_tx_data when transmission starts
     signal s_tx : std_logic := '1'; --! Output signal for transmitting data, driven low for start bit, then shifted out data bits, and driven high for stop bit    
     signal r_tx : std_logic := '1'; --! Output signal for transmitting data, driven low for start bit, then shifted out data bits, and driven high for stop bit    
-    signal s_tx_busy : std_logic := '0'; --! Signal to indicate that transmission is in progress, used to prevent new transmissions from starting until the current one is complete    
-    signal r_tx_busy : std_logic := '0'; --! Register Signal to indicate that transmission is in progress, used to prevent new transmissions from starting until the current one is complete    
+    signal s_tx_busy : std_logic; --! Signal to indicate that transmission is in progress, used to prevent new transmissions from starting until the current one is complete    
+    signal r_tx_busy : std_logic; --! Register Signal to indicate that transmission is in progress, used to prevent new transmissions from starting until the current one is complete    
 
     type t_tx_fsm is (TX_IDLE, --! Waiting for transmit start signal
                       TX_WAIT_START, --! Start signal received, waiting for baud tick to start transmission
@@ -68,33 +74,21 @@ architecture rtl of uart is
 
 begin
 
-    p_rx_shift : process(i_clk, i_rst)
+    assert c_BIT_CYCLES >= 4
+        report "UART requires at least four clock cycles per bit" severity failure;
+
+    p_rx_sync : process(i_clk, i_rst)
     begin
         if i_rst = '1' then
-            r_rx_shift <= (others => '0');
+            r_rx_meta <= '1';
+            r_rx_sync <= '1';
         elsif rising_edge(i_clk) then
-            r_rx_shift <= r_rx_shift(6 downto 0) & i_rx;
+            r_rx_meta <= i_rx;
+            r_rx_sync <= r_rx_meta;
         end if;
-    end process p_rx_shift;
+    end process p_rx_sync;
 
-    p_rx_baud_cnt : process(i_clk, i_rst)
-    begin
-        if i_rst = '1' then
-            r_rx_baud_cnt <= (others => '0');
-        elsif rising_edge(i_clk) then
-            if (r_rx_shift = x"00" and s_rx_start_bit = '1') then -- Start bit detected
-                r_rx_baud_cnt <= c_BAUD_TICK_CNT + 3;
-            else
-                if r_rx_baud_cnt = to_unsigned(0, r_rx_baud_cnt'length) then
-                    r_rx_baud_cnt <= c_BAUD_TICK_CNT - 1;
-                else
-                    r_rx_baud_cnt <= r_rx_baud_cnt - 1;
-                end if;
-            end if;
-        end if;
-    end process p_rx_baud_cnt;
-
-    s_rx_baud_tick <= '1' when r_rx_baud_cnt = to_unsigned(0, r_rx_baud_cnt'length) else '0'; 
+    s_rx_baud_tick <= '1' when r_rx_baud_cnt = 0 else '0';
 
     p_rx_fsm_sync : process(i_clk, i_rst)
     begin
@@ -105,16 +99,30 @@ begin
         end if;
     end process p_rx_fsm_sync;
 
-    p_rx_fsm : process(r_rx_fsm, s_rx_baud_tick, r_rx_shift, r_rx_data_cnt)
+    p_rx_fsm : process(r_rx_fsm, s_rx_baud_tick, r_rx_sync, r_rx_data_cnt)
     begin
         s_rx_fsm <= r_rx_fsm; -- Update synchronized FSM state
         case r_rx_fsm is
             when IDLE =>
-                s_rx_fsm <= START;
+                -- Following reset or a framing error, first observe idle high.
+                if r_rx_sync = '1' then
+                    s_rx_fsm <= WAIT_START;
+                end if;
+
+            when WAIT_START => 
+                if r_rx_sync = '0' then
+                    s_rx_fsm <= START;
+                else 
+                    s_rx_fsm <= WAIT_START; -- Wait for start bit to be detected
+                end if;
 
             when START =>
-                if r_rx_shift = x"00" then
-                    s_rx_fsm <= DATA;
+                if s_rx_baud_tick = '1' then
+                    if r_rx_sync = '0' then
+                        s_rx_fsm <= DATA;
+                    else
+                        s_rx_fsm <= IDLE; -- Reject short start glitches
+                    end if;
                 else 
                     s_rx_fsm <= START; -- If start bit is not valid, return to IDLE
                 end if;
@@ -128,7 +136,7 @@ begin
 
             when STOP =>
                 if s_rx_baud_tick = '1' then
-                    if (r_rx_shift = x"FF") then -- Stop bit should be high
+                    if r_rx_sync = '1' then -- Stop bit should be high
                         s_rx_fsm <= DONE; -- Output received data, move to START state for next byte
                     else
                         s_rx_fsm <= ERROR; -- Invalid stop bit, discard data
@@ -136,40 +144,52 @@ begin
                 end if;
 
             when ERROR =>
-                s_rx_fsm <= START; -- Reset FSM on error
+                s_rx_fsm <= IDLE; -- Wait for idle before detecting another start
 
             when DONE =>
-                s_rx_fsm <= START; -- Output received data, move to START state for next byte
+                s_rx_fsm <= WAIT_START; -- Output received data, move to START state for next byte
 
             when others =>
                 s_rx_fsm <= IDLE;
         end case;
     end process p_rx_fsm;
     
-    p_rx_fsm_mux : process(r_rx_shift, r_rx_fsm, s_rx_baud_tick, r_rx_data_cnt)
+    p_rx_fsm_mux : process(r_rx_sync, r_rx_fsm, s_rx_baud_tick, r_rx_data_cnt,
+                           r_rx_baud_cnt, r_rx_data_store)
     begin
         s_rx_data_cnt <= r_rx_data_cnt; -- Update synchronized data count
         s_rx_data_store <= r_rx_data_store; -- Update synchronized data store
         s_rx_vld <= '0'; -- Default to data not valid
-        s_rx_start_bit <= '0'; -- Default to start bit not detected
+        s_rx_baud_cnt <= c_BAUD_TICK_CNT_HALF;
 
         case r_rx_fsm is
             when IDLE =>
 
+            when WAIT_START => 
+
             when START =>
                 s_rx_data_cnt <= (others => '0'); -- Reset data bit count at the start of reception
-                s_rx_start_bit <= '1'; -- Indicate that a start bit has been detected
+                if r_rx_baud_cnt = 0 then
+                    s_rx_baud_cnt <= c_BAUD_TICK_CNT; -- Reset baud counter for next bit
+                else 
+                    s_rx_baud_cnt <= r_rx_baud_cnt - 1;
+                end if;
 
             when DATA =>
-                if s_rx_baud_tick = '1' then
+                if r_rx_baud_cnt = 0 then
                     s_rx_data_cnt <= r_rx_data_cnt + 1; -- Increment data bit count on each baud tick
-                    s_rx_data_store <= r_rx_shift(7) & r_rx_data_store(7 downto 1); -- Shift in received data bits into the data store
+                    s_rx_data_store <= r_rx_sync & r_rx_data_store(7 downto 1);
+                    s_rx_baud_cnt <= c_BAUD_TICK_CNT; -- Reset baud counter for next bit
                 else 
                     s_rx_data_cnt <= r_rx_data_cnt; -- Increment data bit count on each baud tick
                     s_rx_data_store <= r_rx_data_store; -- Shift in received data bits into the data store
+                    s_rx_baud_cnt <= r_rx_baud_cnt - 1;
                 end if;
 
             when STOP =>
+                if r_rx_baud_cnt > 0 then
+                    s_rx_baud_cnt <= r_rx_baud_cnt - 1;
+                end if;
 
             when ERROR =>
 
@@ -186,10 +206,16 @@ begin
             r_rx_data_cnt <= (others => '0');
             r_rx_data_store <= (others => '0');
             r_rx_vld <= '0';
+            r_rx_baud_cnt <= c_BAUD_TICK_CNT_HALF;
+            r_rx_data <= (others => '0');
         elsif rising_edge(i_clk) then
             r_rx_data_cnt <= s_rx_data_cnt; -- Output the received data byte
             r_rx_data_store <= s_rx_data_store; -- Output the data valid signal
             r_rx_vld <= s_rx_vld; -- Output the data valid signal
+            r_rx_baud_cnt <= s_rx_baud_cnt; -- Output the baud counter
+            if s_rx_vld = '1' then
+                r_rx_data <= r_rx_data_store;
+            end if;
         end if;
     end process p_rx_fsm_output;
 
@@ -200,15 +226,19 @@ begin
     p_tx_baud_cnt : process(i_clk, i_rst)
     begin
         if i_rst = '1' then
-            r_tx_baud_cnt <= (others => '0');
+            r_tx_baud_cnt <= 0;
             r_tx_baud_tick <= '0';
         elsif rising_edge(i_clk) then
-            if i_tx_start = '1' then
-                r_tx_baud_cnt <= (others => '0');
+            -- A request while busy must not restart the active frame's timing.
+            if i_tx_start = '1' and r_tx_fsm = TX_WAIT_START then
+                -- TX pin changes one clock after acceptance. The registered
+                -- tick -> FSM -> pin path adds two clocks at the end of the
+                -- start bit, so preload one to make its width exactly N clocks.
+                r_tx_baud_cnt <= 1;
                 r_tx_baud_tick <= '0';
             else
-                if r_tx_baud_cnt = c_BAUD_TICK_CNT - 1 then
-                    r_tx_baud_cnt <= (others => '0');
+                if r_tx_baud_cnt = c_BAUD_TICK_CNT then
+                    r_tx_baud_cnt <= 0;
                     r_tx_baud_tick <= '1'; -- Generate baud tick for transmit data
                 else
                     r_tx_baud_cnt <= r_tx_baud_cnt + 1;
@@ -283,7 +313,9 @@ begin
             when TX_IDLE =>
 
             when TX_WAIT_START =>
-                s_tx_data_store <= i_tx_data; -- Load data to be transmitted into the data store when transmission starts
+                if i_tx_start = '1' then
+                    s_tx_data_store <= i_tx_data;
+                end if;
 
             when TX_START_BIT =>
                 s_tx <= '0'; -- Transmit start bit (line low)
@@ -325,7 +357,7 @@ begin
     end process p_tx_fsm_output;
 
     o_tx <= r_tx; -- Drive the output transmit signal
-    o_rx_data <= r_rx_data_store; -- Drive the output received data signal
+    o_rx_data <= r_rx_data; -- Stable until the next complete, valid frame
     o_rx_vld <= r_rx_vld;
     o_tx_busy <= r_tx_busy; -- Drive the output transmit busy signal
 

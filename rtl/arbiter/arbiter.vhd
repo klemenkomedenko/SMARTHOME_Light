@@ -1,10 +1,12 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
-use ieee.math_real.all;
 
 
 entity arbiter is
+    generic (
+        g_RX_TIMEOUT_CYCLES : positive := 2_250_000 -- 100 ms at 22.5 MHz
+    );
     port (
         i_clk : in std_logic; --! Clock signal
         i_rst : in std_logic; --! Reset signal, active high
@@ -44,16 +46,14 @@ architecture rtl of arbiter is
                       ); --! Writing data to memory
     signal s_arb_fsm, r_arb_fsm : t_arb_fsm := IDLE;
 
-    signal s_wdata_cnt : unsigned(7 downto 0); --! Counter for number of bytes written
-    signal r_wdata_cnt : unsigned(7 downto 0); --! Register Counter for number of bytes written
-    signal r_wdata_len : unsigned(7 downto 0); --! Register for number of bytes to write
-    signal s_wdata_len : unsigned(7 downto 0); --! Counter for number of bytes to write
-    signal r_rdata_cnt : unsigned(7 downto 0); --! Register Counter for number of bytes read
-    signal s_rdata_cnt : unsigned(7 downto 0); --! Counter for number of bytes read
-    signal r_rdata_len : unsigned(7 downto 0); --! Register for number of bytes to read
-    signal s_rdata_len : unsigned(7 downto 0); --! Counter for number of bytes to read
-    signal r_uart_tx_busy : std_logic; --! Register for UART transmit busy signal
-    signal s_fe_uart_tx_busy : std_logic; --! Signal for edge detection of UART transmit busy signal
+    -- The wire length is N-1; internal lengths represent all 1..256 bytes.
+    signal s_wdata_cnt, r_wdata_cnt : unsigned(8 downto 0);
+    signal s_wdata_len, r_wdata_len : unsigned(8 downto 0);
+    signal s_rdata_cnt, r_rdata_cnt : unsigned(8 downto 0);
+    signal s_rdata_len, r_rdata_len : unsigned(8 downto 0);
+    signal r_rx_timeout : natural range 0 to g_RX_TIMEOUT_CYCLES - 1;
+    signal s_waiting_rx : std_logic;
+    signal s_rx_timeout : std_logic;
 
     signal s_addr : unsigned(7 downto 0); --! Signal for output address bus
     signal r_addr : unsigned(7 downto 0); --! Signal for output address bus
@@ -64,27 +64,40 @@ architecture rtl of arbiter is
 
 begin
 
-    p_uart_tx_busy : process(i_clk, i_rst)
+    s_waiting_rx <= '1' when r_arb_fsm = WADDR or r_arb_fsm = WLEN or
+                            r_arb_fsm = WDATA or r_arb_fsm = WEOP or
+                            r_arb_fsm = RADDR or r_arb_fsm = RLEN else '0';
+    s_rx_timeout <= '1' when s_waiting_rx = '1' and i_uart_rx_vld = '0' and
+                            r_rx_timeout = g_RX_TIMEOUT_CYCLES - 1 else '0';
+
+    p_rx_timeout : process(i_clk, i_rst)
     begin
         if i_rst = '1' then
-            r_uart_tx_busy <= '0';
+            r_rx_timeout <= 0;
         elsif rising_edge(i_clk) then
-            r_uart_tx_busy <= i_uart_tx_busy;
+            if s_waiting_rx = '0' or i_uart_rx_vld = '1' or s_rx_timeout = '1' then
+                r_rx_timeout <= 0;
+            else
+                r_rx_timeout <= r_rx_timeout + 1;
+            end if;
         end if;
     end process;
- 
-    s_fe_uart_tx_busy <= r_uart_tx_busy and not(i_uart_tx_busy);
 
     p_arb_fsm_sync : process(i_clk, i_rst)
     begin
         if i_rst = '1' then
             r_arb_fsm <= IDLE;
         elsif rising_edge(i_clk) then
-            r_arb_fsm <= s_arb_fsm;
+            if s_rx_timeout = '1' then
+                r_arb_fsm <= WAIT_CMD;
+            else
+                r_arb_fsm <= s_arb_fsm;
+            end if;
         end if;
     end process;
 
-    p_arb_fsm : process(r_arb_fsm, i_uart_rx_vld, i_uart_rx_data, i_rdata, i_uart_tx_busy, r_wdata_cnt, r_wdata_len, r_rdata_cnt, r_rdata_len, i_uart_tx_busy)
+    p_arb_fsm : process(r_arb_fsm, i_uart_rx_vld, i_uart_rx_data, i_uart_tx_busy,
+                        r_wdata_cnt, r_wdata_len, r_rdata_cnt, r_rdata_len)
     begin
         s_arb_fsm <= r_arb_fsm;
         case r_arb_fsm is
@@ -115,14 +128,15 @@ begin
                 end if;
 
             when WDATA =>
-                if (i_uart_rx_vld = '1' and r_wdata_cnt = r_wdata_len) then
+                if (i_uart_rx_vld = '1' and r_wdata_cnt + 1 = r_wdata_len) then
                     s_arb_fsm <= WEOP;
                 else
                     s_arb_fsm <= WDATA;
                 end if;
 
             when WEOP =>
-                if (i_uart_rx_vld = '1') then
+                -- Invalid terminators are discarded; timeout permits recovery.
+                if (i_uart_rx_vld = '1' and i_uart_rx_data = x"0D") then
                     s_arb_fsm <= WAIT_CMD;
                 else
                     s_arb_fsm <= WEOP;
@@ -143,7 +157,9 @@ begin
                 end if;
 
             when RRPLY =>
-                s_arb_fsm <= WAIT_BUSY_ACT;
+                if i_uart_tx_busy = '0' then
+                    s_arb_fsm <= WAIT_BUSY_ACT;
+                end if;
 
             when WAIT_BUSY_ACT =>
                 if i_uart_tx_busy = '1' then
@@ -164,11 +180,13 @@ begin
                 end if;
 
             when RDATA =>
-                s_arb_fsm <= WAIT_BUSY_ACT;
+                if i_uart_tx_busy = '0' then
+                    s_arb_fsm <= WAIT_BUSY_ACT;
+                end if;
 
 
             when REOP =>
-                if i_uart_tx_busy = '1' then
+                if i_uart_tx_busy = '0' then
                     s_arb_fsm <= REOP_WAIT_BUSY_ACT;
                 else
                     s_arb_fsm <= REOP;
@@ -194,7 +212,7 @@ begin
     end process;
 
     p_arb_fsm_mux : process(r_arb_fsm, i_uart_rx_vld, i_uart_rx_data, i_rdata, i_uart_tx_busy, r_wdata_cnt, r_wdata_len,
-                            r_rdata_cnt, r_rdata_len, r_addr, i_rdata)
+                            r_rdata_cnt, r_rdata_len, r_addr)
     begin
         s_wdata_len <= r_wdata_len;
         s_wdata_cnt <= r_wdata_cnt;
@@ -211,11 +229,15 @@ begin
             when WAIT_CMD =>
 
             when WADDR =>
-                s_addr <= unsigned(i_uart_rx_data);
+                if i_uart_rx_vld = '1' then
+                    s_addr <= unsigned(i_uart_rx_data);
+                end if;
 
             when WLEN =>
                 s_wdata_cnt <= (others => '0');
-                s_wdata_len <= unsigned(i_uart_rx_data);
+                if i_uart_rx_vld = '1' then
+                    s_wdata_len <= resize(unsigned(i_uart_rx_data), s_wdata_len'length) + 1;
+                end if;
 
             when WDATA =>
                 if (i_uart_rx_vld = '1') then
@@ -231,29 +253,36 @@ begin
             when WEOP =>
 
             when RADDR =>
-                s_addr <= unsigned(i_uart_rx_data);
+                if i_uart_rx_vld = '1' then
+                    s_addr <= unsigned(i_uart_rx_data);
+                end if;
 
             when RLEN =>
-                s_rdata_len <= unsigned(i_uart_rx_data) + 1;
+                if i_uart_rx_vld = '1' then
+                    s_rdata_len <= resize(unsigned(i_uart_rx_data), s_rdata_len'length) + 1;
+                end if;
                 
             when RRPLY =>
                 s_rdata_cnt <= (others => '0');
                 s_uart_tx_data <= x"87";
-                s_uart_tx_vld <= '1';
+                s_uart_tx_vld <= not i_uart_tx_busy;
 
             when WAIT_BUSY_ACT =>
 
             when WAIT_BUSY => 
 
             when RDATA =>
-                s_rdata_cnt <= r_rdata_cnt + 1;
                 s_uart_tx_data <= i_rdata;
-                s_uart_tx_vld <= '1';
+                if i_uart_tx_busy = '0' then
+                    s_rdata_cnt <= r_rdata_cnt + 1;
+                    s_addr <= r_addr + 1; -- UART captures current data on this edge
+                    s_uart_tx_vld <= '1';
+                end if;
 
             when REOP =>
                 s_rdata_cnt <= (others => '0');
                 s_uart_tx_data <= x"6D";
-                s_uart_tx_vld <= '1';
+                s_uart_tx_vld <= not i_uart_tx_busy;
 
             when REOP_WAIT_BUSY_ACT =>
 

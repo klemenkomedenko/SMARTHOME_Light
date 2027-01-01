@@ -3,7 +3,7 @@
     <ipxact:vendor>latticesemi.com</ipxact:vendor>
     <ipxact:library>module</ipxact:library>
     <ipxact:name>clk_pll</ipxact:name>
-    <ipxact:version>1.9.1</ipxact:version>
+    <ipxact:version>1.9.2</ipxact:version>
     <ipxact:model>
         <ipxact:instantiations>
             <ipxact:componentInstantiation>
@@ -11,7 +11,7 @@
             </ipxact:componentInstantiation>
             <ipxact:designInstantiation>
                 <ipxact:name>clk_pll_design</ipxact:name>
-                <ipxact:designRef library="module" name="clk_pll" vendor="latticesemi.com" version="1.9.1"/>
+                <ipxact:designRef library="module" name="clk_pll" vendor="latticesemi.com" version="1.9.2"/>
             </ipxact:designInstantiation>
         </ipxact:instantiations>
         <ipxact:ports>
@@ -88,7 +88,7 @@
         </ipxact:fileSet>
     </ipxact:fileSets>
     <ipxact:vendorExtensions>
-        <lsccip:moduleRef lsccip:display_name="PLL" lsccip:display_vendor="latticesemi.com" lsccip:library="module" lsccip:name="pll" lsccip:vendor="latticesemi.com" lsccip:version="1.9.1"/>
+        <lsccip:moduleRef lsccip:display_name="PLL" lsccip:display_vendor="latticesemi.com" lsccip:library="module" lsccip:name="pll" lsccip:vendor="latticesemi.com" lsccip:version="1.9.2"/>
         <lsccip:deviceInfo>
             <lsccip:device>LFMXO5-25</lsccip:device>
             <lsccip:device_int>jd5f25</lsccip:device_int>
@@ -103,8 +103,8 @@
         </lsccip:deviceInfo>
         <lsccip:generationInfo>
             <lsccip:fileVersion>20180929</lsccip:fileVersion>
-            <lsccip:createdTimestamp>2026 03 14 13:20:09</lsccip:createdTimestamp>
-            <lsccip:radiantBuild>&quot;Lattice Radiant Software&quot; (64-bit) 2025.2.0.48.0</lsccip:radiantBuild>
+            <lsccip:createdTimestamp>2027 01 01 09:39:35</lsccip:createdTimestamp>
+            <lsccip:radiantBuild>&quot;Lattice Radiant Software&quot; (64-bit) 2026.2.0.45.0</lsccip:radiantBuild>
         </lsccip:generationInfo>
     </ipxact:vendorExtensions>
 </ipxact:component>

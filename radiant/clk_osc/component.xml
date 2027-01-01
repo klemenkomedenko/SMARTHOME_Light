@@ -67,10 +67,6 @@
                 <ipxact:fileType user="dependency_file">user</ipxact:fileType>
             </ipxact:file>
             <ipxact:file>
-                <ipxact:name>component.xml</ipxact:name>
-                <ipxact:fileType user="IP-XACT_component">user</ipxact:fileType>
-            </ipxact:file>
-            <ipxact:file>
                 <ipxact:name>design.xml</ipxact:name>
                 <ipxact:fileType user="IP-XACT_design">user</ipxact:fileType>
             </ipxact:file>
@@ -81,7 +77,7 @@
         </ipxact:fileSet>
     </ipxact:fileSets>
     <ipxact:vendorExtensions>
-        <lsccip:moduleRef lsccip:display_name="OSC" lsccip:display_vendor="latticesemi.com" lsccip:library="module" lsccip:name="osc" lsccip:vendor="latticesemi.com" lsccip:version="1.4.0"/>
+        <lsccip:moduleRef lsccip:library="module" lsccip:name="osc" lsccip:vendor="latticesemi.com" lsccip:version="1.4.0"/>
         <lsccip:deviceInfo>
             <lsccip:device>LFMXO5-25</lsccip:device>
             <lsccip:device_int>jd5f25</lsccip:device_int>
@@ -96,8 +92,8 @@
         </lsccip:deviceInfo>
         <lsccip:generationInfo>
             <lsccip:fileVersion>20180929</lsccip:fileVersion>
-            <lsccip:createdTimestamp>2026 03 14 13:19:55</lsccip:createdTimestamp>
-            <lsccip:radiantBuild>&quot;Lattice Radiant Software&quot; (64-bit) 2025.2.0.48.0</lsccip:radiantBuild>
+            <lsccip:createdTimestamp>2026 11 14 12:47:54</lsccip:createdTimestamp>
+            <lsccip:radiantBuild>&quot;Lattice Radiant Software&quot; (64-bit) 2024.1.1.259.1</lsccip:radiantBuild>
         </lsccip:generationInfo>
     </ipxact:vendorExtensions>
 </ipxact:component>
