@@ -1,95 +1,95 @@
-FPGA ball,Relay board destination,"Terminals: own / shared with the neighbouring relay or second contact (counted from left, edge as drawn)",Blinds design port (pins.pdc),Lights design port (input.pdc)
-B3,relay K1,top 18 / 17,o_relay_up[1],o_pwm[24]
-B4,relay K2,top 19 / 17,o_relay_down[1],o_pwm[23]
-B12,relay K3,top 15 / 14,o_relay_up[2],o_pwm[6]
-B14,relay K4,top 16 / 14,o_relay_down[2],o_pwm[5]
-A9,relay K5,top 12 / 11,o_relay_up[3],o_pwm[8]
-A10,relay K6,top 13 / 11,o_relay_down[3],o_pwm[7]
-A7,relay K7,top 9 / 8,o_relay_up[4],o_pwm[10]
-A8,relay K8,top 10 / 8,o_relay_down[4],o_pwm[9]
-A5,relay K9,top 6 / 5,o_on_off[7],o_pwm[12]
-A6,relay K10,top 7 / 5,o_on_off[5],o_pwm[11]
-B5,relay K11,top 21 / 20,o_relay_up[0],o_pwm[22]
-B6,relay K12,top 22 / 20,o_relay_down[0],o_pwm[21]
-A3,relay K13,top 2 / 1,o_on_off[1],o_pwm[14]
-A4,relay K14,top 3 / 4,o_on_off[0],o_pwm[13]
-R11,relay K15,bottom 21 / 22,o_relay_up[8],
-T9,relay K16,bottom 20 / 22,o_relay_down[8],
-R9,relay K17,bottom 18 / 19,o_relay_up[7],
-R8,relay K18,bottom 17 / 19,o_relay_down[7],
-T6,relay K19,bottom 15 / 16,o_relay_up[6],
-T5,relay K20,bottom 14 / 16,o_relay_down[6],
-T4,relay K21,bottom 12 / 13,o_relay_up[5],
-R4,relay K22,bottom 11 / 13,o_relay_down[5],
-R3,relay K23,bottom 9 / 10,o_on_off[9],
-R1,relay K24,bottom 8 / 10,o_on_off[6],o_pwm[54]
-P1,relay K25,bottom 6 / 7,o_on_off[8],o_pwm[53]
-N1,relay K26,bottom 5 / 7,o_on_off[4],o_pwm[52]
-M1,relay K27,bottom 3 / 4,o_on_off[3],o_pwm[51]
-L1,relay K28,bottom 1 / 2,o_on_off[2],o_pwm[50]
-A2,J5 pins 1+2,,,o_pwm[35]
-B1,J5 pins 3+4,,,o_pwm[36]
-C1,J5 pins 5+6,,,o_pwm[37]
-D1,J5 pins 7+8,,,o_pwm[38]
-D3,J5 pins 9+10,,,o_pwm[39]
-E1,J5 pins 11+12,,,o_pwm[30]
-G1,J5 pins 13+14,,,o_pwm[31]
-H1,J5 pins 15+16,,,o_pwm[32]
-J1,J5 pins 17+18,,,o_pwm[33]
-K1,J5 pins 19+20,,,o_pwm[34]
-B2,J4 pins 1+2,,,o_pwm[25]
-C2,J4 pins 3+4,,,o_pwm[26]
-D2,J4 pins 5+6,,,o_pwm[27]
-E2,J4 pins 7+8,,,o_pwm[28]
-C3,J4 pins 9+10,,,o_pwm[29]
-F1,J4 pins 11+12,,,o_pwm[40]
-G2,J4 pins 13+14,,,o_pwm[41]
-H2,J4 pins 15+16,,,o_pwm[42]
-J2,J4 pins 17+18,,,o_pwm[43]
-K2,J4 pins 19+20,,,o_pwm[44]
-E15,J1 pin 2,,,o_pwm[1]
-C16,J1 pin 3,,,
-D15,J1 pin 4,,,o_pwm[2]
-A15,J1 pin 5,,,
-C15,J1 pin 6,,,o_pwm[3]
-A14,J1 pin 7,,,
-H16,"ESP32 pin 11 (GPIO20/RXD), J27 pin 3",,,i_rx
-E16,"ESP32 pin 12 (GPIO21/TXD), J27 pin 2",,,o_tx
-B7,"U1 socket only, no track",,,o_pwm[20]
-B8,"U1 socket only, no track",,,o_pwm[19]
-B9,"U1 socket only, no track",,,o_pwm[18]
-B10,"U1 socket only, no track",,,o_pwm[17]
-B11,"U1 socket only, no track",,,o_pwm[16]
-B13,"U1 socket only, no track",,,o_pwm[15]
-B15,"U1 socket only, no track",,,o_pwm[4]
-D16,"U1 socket only, no track",,,
-G16,"U1 socket only, no track",,i_rx,o_pwm[0]
-J16,"U1 socket only, no track",,o_tx,
-J15,"U1 socket only, no track",,,
-H15,"U1 socket only, no track",,,
-T11,"U1 socket only, no track",,,
-P15,"U1 socket only, no track",,,o_pwm[60]
-N15,"U1 socket only, no track",,,o_pwm[61]
-M15,"U1 socket only, no track",,,o_pwm[62]
-L15,"U1 socket only, no track",,,o_pwm[63]
-K15,"U1 socket only, no track",,,
-L2,"U1 socket only, no track",,,o_pwm[45]
-M2,"U1 socket only, no track",,,o_pwm[46]
-N2,"U1 socket only, no track",,,o_pwm[47]
-P2,"U1 socket only, no track",,,o_pwm[48]
-R2,"U1 socket only, no track",,,o_pwm[49]
-T2,"U1 socket only, no track",,,
-T3,"U1 socket only, no track",,,
-R6,"U1 socket only, no track",,,
-R7,"U1 socket only, no track",,,
-T7,"U1 socket only, no track",,,
-T8,"U1 socket only, no track",,,
-R10,"U1 socket only, no track",,,
-T10,"U1 socket only, no track",,,
-R12,"U1 socket only, no track",,,
-T12,"U1 socket only, no track",,,
-P16,"U1 socket only, no track",,,o_pwm[55]
-N16,"U1 socket only, no track",,,o_pwm[56]
-M16,"U1 socket only, no track",,,o_pwm[57]
-L16,"U1 socket only, no track",,,o_pwm[58]
-K16,"U1 socket only, no track",,,o_pwm[59]
+FPGA ball,Relay board destination,"Terminals: own / shared with the neighbouring relay or second contact (counted from left, edge as drawn)",Blinds design port (pins.pdc),Lights design port (input.pdc),Port before the 2027-01-01 reorder
+B3,relay K1,top 18 / 17,o_relay_up[1],o_pwm[23],o_relay_up[1]
+B4,relay K2,top 19 / 17,o_relay_down[1],o_pwm[21],o_relay_down[1]
+B12,relay K3,top 15 / 14,o_relay_up[2],o_pwm[8],o_relay_up[2]
+B14,relay K4,top 16 / 14,o_relay_down[2],o_pwm[6],o_relay_down[2]
+A9,relay K5,top 12 / 11,o_relay_up[3],o_pwm[12],o_relay_up[3]
+A10,relay K6,top 13 / 11,o_relay_down[3],o_pwm[10],o_relay_down[3]
+A7,relay K7,top 9 / 8,o_relay_up[4],o_pwm[16],o_relay_up[4]
+A8,relay K8,top 10 / 8,o_relay_down[4],o_pwm[14],o_relay_down[4]
+A5,relay K9,top 6 / 5,o_on_off[1],o_pwm[20],o_on_off[7]
+A6,relay K10,top 7 / 5,o_on_off[0],o_pwm[18],o_on_off[5]
+B5,relay K11,top 21 / 20,o_relay_up[0],o_pwm[19],o_relay_up[0]
+B6,relay K12,top 22 / 20,o_relay_down[0],o_pwm[17],o_relay_down[0]
+A3,relay K13,top 2 / 1,o_on_off[3],o_pwm[24],o_on_off[1]
+A4,relay K14,top 3 / 4,o_on_off[2],o_pwm[22],o_on_off[0]
+R11,relay K15,bottom 21 / 22,o_relay_up[8],,o_relay_up[8]
+T9,relay K16,bottom 20 / 22,o_relay_down[8],,o_relay_down[8]
+R9,relay K17,bottom 18 / 19,o_relay_up[7],,o_relay_up[7]
+R8,relay K18,bottom 17 / 19,o_relay_down[7],,o_relay_down[7]
+T6,relay K19,bottom 15 / 16,o_relay_up[6],,o_relay_up[6]
+T5,relay K20,bottom 14 / 16,o_relay_down[6],,o_relay_down[6]
+T4,relay K21,bottom 12 / 13,o_relay_up[5],,o_relay_up[5]
+R4,relay K22,bottom 11 / 13,o_relay_down[5],,o_relay_down[5]
+R3,relay K23,bottom 9 / 10,o_on_off[9],,o_on_off[9]
+R1,relay K24,bottom 8 / 10,o_on_off[8],o_pwm[53],o_on_off[6]
+P1,relay K25,bottom 6 / 7,o_on_off[7],o_pwm[51],o_on_off[8]
+N1,relay K26,bottom 5 / 7,o_on_off[6],o_pwm[49],o_on_off[4]
+M1,relay K27,bottom 3 / 4,o_on_off[5],o_pwm[47],o_on_off[3]
+L1,relay K28,bottom 1 / 2,o_on_off[4],o_pwm[45],o_on_off[2]
+A2,J5 pins 1+2,,,o_pwm[25],
+B1,J5 pins 3+4,,,o_pwm[27],
+C1,J5 pins 5+6,,,o_pwm[29],
+D1,J5 pins 7+8,,,o_pwm[31],
+D3,J5 pins 9+10,,,o_pwm[33],
+E1,J5 pins 11+12,,,o_pwm[36],
+G1,J5 pins 13+14,,,o_pwm[38],
+H1,J5 pins 15+16,,,o_pwm[40],
+J1,J5 pins 17+18,,,o_pwm[42],
+K1,J5 pins 19+20,,,o_pwm[44],
+B2,J4 pins 1+2,,,o_pwm[26],
+C2,J4 pins 3+4,,,o_pwm[28],
+D2,J4 pins 5+6,,,o_pwm[30],
+E2,J4 pins 7+8,,,o_pwm[32],
+C3,J4 pins 9+10,,,o_pwm[34],
+F1,J4 pins 11+12,,,o_pwm[35],
+G2,J4 pins 13+14,,,o_pwm[37],
+H2,J4 pins 15+16,,,o_pwm[39],
+J2,J4 pins 17+18,,,o_pwm[41],
+K2,J4 pins 19+20,,,o_pwm[43],
+E15,J1 pin 2,,,o_pwm[1],
+C16,J1 pin 3,,,,
+D15,J1 pin 4,,,o_pwm[2],
+A15,J1 pin 5,,,,
+C15,J1 pin 6,,,o_pwm[3],
+A14,J1 pin 7,,,,
+H16,"ESP32 pin 11 (GPIO20/RXD), J27 pin 3",,,i_rx,
+E16,"ESP32 pin 12 (GPIO21/TXD), J27 pin 2",,,o_tx,
+B7,"U1 socket only, no track",,,o_pwm[15],
+B8,"U1 socket only, no track",,,o_pwm[13],
+B9,"U1 socket only, no track",,,o_pwm[11],
+B10,"U1 socket only, no track",,,o_pwm[9],
+B11,"U1 socket only, no track",,,o_pwm[7],
+B13,"U1 socket only, no track",,,o_pwm[5],
+B15,"U1 socket only, no track",,,o_pwm[4],
+D16,"U1 socket only, no track",,,,
+G16,"U1 socket only, no track",,i_rx,o_pwm[0],i_rx
+J16,"U1 socket only, no track",,o_tx,,o_tx
+J15,"U1 socket only, no track",,,,
+H15,"U1 socket only, no track",,,,
+T11,"U1 socket only, no track",,,,
+P15,"U1 socket only, no track",,,o_pwm[63],
+N15,"U1 socket only, no track",,,o_pwm[62],
+M15,"U1 socket only, no track",,,o_pwm[61],
+L15,"U1 socket only, no track",,,o_pwm[60],
+K15,"U1 socket only, no track",,,,
+L2,"U1 socket only, no track",,,o_pwm[46],
+M2,"U1 socket only, no track",,,o_pwm[48],
+N2,"U1 socket only, no track",,,o_pwm[50],
+P2,"U1 socket only, no track",,,o_pwm[52],
+R2,"U1 socket only, no track",,,o_pwm[54],
+T2,"U1 socket only, no track",,,,
+T3,"U1 socket only, no track",,,,
+R6,"U1 socket only, no track",,,,
+R7,"U1 socket only, no track",,,,
+T7,"U1 socket only, no track",,,,
+T8,"U1 socket only, no track",,,,
+R10,"U1 socket only, no track",,,,
+T10,"U1 socket only, no track",,,,
+R12,"U1 socket only, no track",,,,
+T12,"U1 socket only, no track",,,,
+P16,"U1 socket only, no track",,,o_pwm[59],
+N16,"U1 socket only, no track",,,o_pwm[58],
+M16,"U1 socket only, no track",,,o_pwm[57],
+L16,"U1 socket only, no track",,,o_pwm[56],
+K16,"U1 socket only, no track",,,o_pwm[55],
