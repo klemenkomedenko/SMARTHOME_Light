@@ -36,7 +36,7 @@ order. It does not transmit a C++ structure or its padding.
 Length is data-byte count minus one. Each bitmap's lowest byte contains channels
 0..7. The mask controls which channels a value or pulse may change. The two
 configured groups and their receiver addresses are preserved. Blind packet
-construction, button logic, and receiver destination are unchanged.
+construction and receiver destination are unchanged.
 
 **Receiver migration:** a receiver that previously accepted only 20-byte light
 packets must now accept 6/20-byte writes and 3-byte reads. For writes only,
@@ -156,15 +156,25 @@ FPGA produces an arbitrarily late valid response; the raw protocol has no IDs.
 - No software duty cache is maintained: current per-channel duty is not readable
   from the RTL. On/off enable state is independently confirmed by readback.
 
+## Blind buttons
+
+- Stop commands have no reply, so each stop is sent once and then repeated
+  `BLIND_STOP_REPEATS` (3) times, `BLIND_STOP_REPEAT_MS` (100 ms) apart. A new
+  movement cancels the remaining repeats and first stops the opposite direction.
+- `BLIND_TRAVEL_MS` (60 s) is the longest time one movement may take. When it has
+  passed, the sender sends stop and treats the blind as stopped, so the next press
+  moves it at once. Set it above the full travel time of the slowest blind; a
+  shorter value stops the blind early.
+
 ## Delivery and limitations
 
 The sender logs the exact frame and whether it was queued. Neither queuing nor
 the ESP-NOW delivery callback proves the FPGA applied the command. FPGA writes
 have no reply; enable-register reads reconcile on/off state. This sketch does not
-retry writes or confirm startup initial-duty delivery. Do not automatically retry dim commands: duplicated
-commands would apply extra steps. The receiver and FPGA must be ready for the
-startup initial-duty commands; if they miss them, restart the sender after they
-are ready. All peers must remain on the same radio channel.
+retry light writes or confirm initial-duty delivery. Do not automatically retry dim commands: duplicated
+commands would apply extra steps. The initial duty is sent at
+startup and again before every turn-on, so an FPGA that started late or restarted
+(its initial duty resets to 0) still turns on at the configured brightness. All peers must remain on the same radio channel.
 
 The 12-bit RTL defaults to a 5.625 MHz counter-step rate (22.5 MHz / 4), giving
 approximately 1.37 kHz PWM. The sender cannot change this compile-time FPGA setting.
