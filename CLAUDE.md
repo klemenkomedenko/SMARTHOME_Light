@@ -25,13 +25,16 @@ vsim -c -t 1fs -gg_CLK_FREQ=22500000 -gg_BAUD_RATE=115200 work.rtl_regression_tb
 - `vopt` errors about `_deps` or `@_opt` mean the generated library is stale: delete `sim/.regression` and rerun.
 - `rtl/uart/questa_uart_tb.do` is for the Questa GUI; it fails in batch mode. `sim/top_tb.v` is for waveforms, not pass/fail.
 
-**RTL regression without Questa** (GHDL; repeat the last line for each clock/baud pair in `sim/regression.do`):
+**RTL regression without Questa** (GHDL; repeat the `rtl_regression_tb` line for each clock/baud pair in `sim/regression.do`):
 
 ```
 mkdir -p /tmp/ghdl
-ghdl -a --std=08 --workdir=/tmp/ghdl rtl/uart/uart.vhd rtl/pwm/pwm.vhd rtl/pwm/beat.vhd rtl/registers/reg.vhd rtl/arbiter/arbiter.vhd rtl/top.vhd sim/rtl_regression_tb.vhd
+ghdl -a --std=08 --workdir=/tmp/ghdl rtl/uart/uart.vhd rtl/pwm/pwm.vhd rtl/pwm/beat.vhd rtl/registers/reg.vhd rtl/arbiter/arbiter.vhd sim/clk_stubs.vhd rtl/top.vhd sim/rtl_regression_tb.vhd sim/top_pwm_rate_tb.vhd
 ghdl -r --std=08 --workdir=/tmp/ghdl rtl_regression_tb -gg_CLK_FREQ=22500000 -gg_BAUD_RATE=115200
+ghdl -r --std=08 --workdir=/tmp/ghdl top_pwm_rate_tb
 ```
+
+`top_pwm_rate_tb` checks the PWM rate on the pins of `top`, with ideal clock stand-ins from `sim/clk_stubs.vhd`; update it when `g_BEAT_FREQ` changes.
 
 **Firmware** (compile only, Windows PowerShell):
 
@@ -49,9 +52,9 @@ g++ -std=gnu++17 -fsyntax-only dora_soba/bridge_protocol_checks.cpp
 
 Don't compile `dora_soba/` as one sketch: it holds several independent programs.
 
-**FPGA bitstream**: open `radiant/radiant.rdf` in Lattice Radiant and run the `impl_1` flow (Synplify, top `top`). `radiant/.gitignore` excludes the pin constraints (`input.pdc`) and strategy (`radiant1.sty`), so a fresh clone lacks them.
+**FPGA bitstream**: open `radiant/radiant.rdf` in Lattice Radiant and run the `impl_1` flow (Synplify, top `top`). On a fresh clone, first regenerate the `clk_osc` and `clk_pll` IP from their tracked `.ipx`/`.cfg` files; the generated Verilog is not committed. `radiant/.gitignore` ignores everything by default, so a new hand-maintained input needs its own `!` line there.
 
-**Verification status** (2027-01-01): the GHDL regression passed in all three configurations and the `g++` checks passed. The Questa commands, the PowerShell firmware build and the Radiant flow were not run when this file was checked; only their scripts and paths were compared with the repository.
+**Verification status** (2027-01-01): the GHDL regression passed in all three configurations, `top_pwm_rate_tb` passed and the `g++` checks passed. The Questa commands, the PowerShell firmware build and the Radiant flow were not run when this file was checked; only their scripts and paths were compared with the repository.
 
 ## Architecture
 
