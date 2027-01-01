@@ -1,0 +1,21 @@
+# Ignore everything: build output and generated Lattice IP
+*
+
+# Allow directories so Git can search inside them
+!*/
+
+# Keep this file
+!.gitignore
+
+# IP configuration; regenerate the IP Verilog from it in Radiant
+!clk_*/*.cfg
+!clk_*/*.ipx
+!clk_*/component.xml
+!clk_*/design.xml
+
+# Hand-maintained inputs listed in lights.rdf
+!lights.rdf
+!lights.sty
+!lights.rvl
+!pins.pdc
+!source/impl_1.xcf
