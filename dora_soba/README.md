@@ -146,13 +146,13 @@ FPGA produces an arbitrarily late valid response; the raw protocol has no IDs.
 - Initialize before enabling channels. Writing initial duty does not update
   already-enabled channels; disabled channels continuously load it. Turning a
   channel off and on therefore returns it to initial duty, not its last dim level.
-- Each increment/decrement packet requests exactly **one count** per selected
-  channel, with saturation performed by the RTL. Bitmaps do not encode a step
-  magnitude. The unused `DIM_STEP_SIZE` setting has been removed.
-- Existing pacing remains one packet every 100 ms during a hold, so traversing
-  0..4095 takes approximately 409.5 seconds. A faster ramp needs a deliberate
-  change to pacing or a new magnitude command in both software and RTL. This
-  update does not introduce dimming bursts. Readback adds periodic radio traffic.
+- Each increment/decrement packet requests exactly **one step** per selected
+  channel. The step is 41 counts, set by `g_DIM_STEP` in `rtl/top.vhd`, and the RTL
+  stops at 0 and 4095. Bitmaps do not encode a step magnitude.
+- The sender sends one packet every 100 ms during a hold (`DIM_STEP_MS`), so the
+  full range takes 100 packets, or **10 seconds**. To change that time, change
+  `g_DIM_STEP` and rebuild the bitstream. An FPGA with an older bitstream still
+  steps by one count, which takes 409.5 seconds.
 - No software duty cache is maintained: current per-channel duty is not readable
   from the RTL. On/off enable state is independently confirmed by readback.
 
@@ -170,6 +170,24 @@ FPGA produces an arbitrarily late valid response; the raw protocol has no IDs.
   sender repeats it every `BLIND_SETUP_RESEND_MS` (5 s). A blind that is already
   set up does not react. One that lost its setup, for example because its FPGA
   restarted, opens and closes fully and then accepts buttons again.
+
+## Working without WiFi
+
+The buttons and the radio link do not need WiFi; only OTA and UDP do. Both sketches
+search for the router in the background and never wait for it:
+
+- Each scan covers one channel for about 120 ms. The first pass over all 13
+  channels starts at once; later scans are 5 seconds apart, and every second one
+  checks the channel where the router was last seen. That channel is saved, so it
+  survives a power cut.
+- Scans wait while a button is pressed or a command or reply needs the radio. In
+  the sender, a button press also ends a running scan.
+- Without the router, all boards use `ESPNOW_CHANNEL`. Once connected, a board
+  follows the router's channel. If that is a different channel, the boards cannot
+  reach each other until all of them have connected or lost the router. Setting
+  the router to `ESPNOW_CHANNEL` avoids this.
+- The sender sends its startup packets when the first search has finished, or at
+  the first button press.
 
 ## Delivery and limitations
 

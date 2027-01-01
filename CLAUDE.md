@@ -34,7 +34,7 @@ ghdl -r --std=08 --workdir=/tmp/ghdl rtl_regression_tb -gg_CLK_FREQ=22500000 -gg
 ghdl -r --std=08 --workdir=/tmp/ghdl top_pwm_rate_tb
 ```
 
-`top_pwm_rate_tb` checks the PWM rate on the pins of `top`, with ideal clock stand-ins from `sim/clk_stubs.vhd`; update it when `g_BEAT_FREQ` changes.
+`top_pwm_rate_tb` checks the PWM rate and the dimming step on the pins of `top`, with ideal clock stand-ins from `sim/clk_stubs.vhd`; update it when `g_BEAT_FREQ` or `g_DIM_STEP` changes.
 
 **Firmware** (compile only, Windows PowerShell):
 
@@ -78,6 +78,8 @@ In the FPGA (`rtl/top.vhd`): `uart` -> `arbiter` (command FSM) -> `reg` (registe
 
 - **A protocol or register change spans** `arbiter.vhd`/`reg.vhd`, the model in `sim/rtl_regression_tb.vhd`, `light_protocol.h`, `bridge_protocol.h` and their checks, the Python scripts, `dora_soba/README.md` and the register map above.
 - **On/off state comes from FPGA readback**, never optimistically from a button press. Duty cannot be read back, and dim commands must not be retried because each one applies another step.
+- **Full-range dimming takes 10 s**: 100 dim commands, one per `DIM_STEP_MS` (100 ms) in the sender, each `g_DIM_STEP` (41) counts in `rtl/top.vhd`. Change them together.
+- **Firmware never blocks on WiFi.** Both sketches hold the same `serviceWiFi()` code; only `radioBusy()` and the OTA names differ, so change both.
 - **Initial duty is global** and loads only while a channel is disabled, so set it before enabling channels.
 - **The clock is fixed at 22.5 MHz by the PLL IP.** To change it, regenerate the IP and update `g_CLK_FREQ` and its assertion in `top.vhd` together.
 
