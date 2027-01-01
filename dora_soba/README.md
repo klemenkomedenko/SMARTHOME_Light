@@ -3,7 +3,7 @@
 The sender in [dora_soba.ino](dora_soba.ino) targets ESP32-C3, matching the
 existing build configuration. Light button commands travel over ESP-NOW to a
 separate receiver, which forwards the raw bytes to the FPGA at **115200 baud,
-8N1**. [blinds_receiver_UDP.ino](blinds_receiver_UDP.ino) is that bridge. It uses
+8N1**. [blinds_receiver_UDP.ino](../reciver/blinds_receiver_UDP/blinds_receiver_UDP.ino) is that bridge. It uses
 ESP32 TX GPIO8 -> FPGA RX and ESP32 RX GPIO10 <- FPGA TX, preserving the supplied
 wiring. Verify board pin suitability, common ground and logic levels before use.
 
@@ -11,9 +11,9 @@ wiring. Verify board pin suitability, common ground and logic levels before use.
 
 WiFi and OTA credentials live in `secrets.h`, which git ignores. Before the first
 build, copy [secrets.example.h](secrets.example.h) to `secrets.h` in this folder
-and fill in your own values. Both sketches, `build_firmware.ps1` and `run_ard.bat`
-read that one file. To build the standalone `blinds_receiver_UDP` folder, put a
-copy of your `secrets.h` there too. Never commit real values.
+and fill in your own values. The sender and `run_ard.bat` read that file. The
+receiver reads its own copy, so put your `secrets.h` in
+`reciver/blinds_receiver_UDP` too. Never commit real values.
 
 When you change `OTA_PASSWORD`, a running device still expects the old one until
 it has been flashed with the new firmware. Flash that first update over USB, or
@@ -92,7 +92,7 @@ with working bidirectional UART wiring and a matching radio channel.
 
 ## Receiver command processing and return routing
 
-[blinds_receiver_UDP.ino](blinds_receiver_UDP.ino) accepts commands from UDP port
+[blinds_receiver_UDP.ino](../reciver/blinds_receiver_UDP/blinds_receiver_UDP.ino) accepts commands from UDP port
 5000 and ESP-NOW. Both enter one bounded, thread-safe FIFO. Every entry retains
 its originating protocol and UDP IP/source port or ESP-NOW source MAC. Only one
 command owns the UART until it has completed; new arrivals cannot replace the
@@ -161,6 +161,9 @@ FPGA produces an arbitrarily late valid response; the raw protocol has no IDs.
 - Stop commands have no reply, so each stop is sent once and then repeated
   `BLIND_STOP_REPEATS` (3) times, `BLIND_STOP_REPEAT_MS` (100 ms) apart. A new
   movement cancels the remaining repeats and first stops the opposite direction.
+- A movement command is repeated the same way: `BLIND_MOVE_REPEATS` (3) times,
+  `BLIND_MOVE_REPEAT_MS` (100 ms) apart. Repeats don't change a blind that is
+  already moving, and a stop cancels them.
 - Each blind in `myBlinds` has its own `travelSeconds` (default 60, 1 to 131): the
   longest time one movement may take. When it has passed, the sender sends stop and
   treats the blind as stopped, so the next press moves it at once. Set it above the
@@ -211,7 +214,7 @@ frame sizes, length fields, delimiters, and byte ordering. They produce no runti
 traffic. Readback checks also cover the request bytes, all 64 returned channels,
 ON/OFF and partial-group interpretation, marker bytes inside the payload, and
 invalid response lengths/markers. These are protocol checks, not a simulation
-of the radio scheduler or receiver. [bridge_protocol_checks.cpp](bridge_protocol_checks.cpp)
+of the radio scheduler or receiver. [bridge_protocol_checks.cpp](../reciver/blinds_receiver_UDP/bridge_protocol_checks.cpp)
 additionally validates all 256 encoded lengths, UDP/ESP-NOW size limits, sender
 packet compatibility and rejection of malformed commands/replies.
 
