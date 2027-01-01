@@ -46,10 +46,9 @@ const unsigned long DEBOUNCE_MS = 25;
 const unsigned long BLIND_RELEASE_DEBOUNCE_MS = 5;
 const unsigned long LIGHT_TAP_MAX_MS = 500;
 const unsigned long BLIND_TAP_MAX_MS = 400;
-// Full travel time of the slowest blind plus a margin. After this long the
-// sender sends stop and treats the blind as stopped. Too short stops it early.
-// It is also written to the blind FPGA as its travel limit (131 s at most).
-const unsigned long BLIND_TRAVEL_MS = 60000;
+// Each blind has its own travel time in myBlinds. The FPGA counts it in 16 bits
+// of 2 ms steps, so 131 s is the longest time it can hold.
+const uint8_t BLIND_TRAVEL_MAX_S = 131;
 // Stop has no reply and is safe to repeat, so a lost packet is covered.
 const uint8_t BLIND_STOP_REPEATS = 3; // Extra sends after the first
 const unsigned long BLIND_STOP_REPEAT_MS = 100;
@@ -209,6 +208,9 @@ struct Blind {
   const char* name;
   const uint8_t* receiverMac;
   const char* receiverName;
+  // Seconds for a full movement plus a margin. After this long the sender sends
+  // stop and treats the blind as stopped. Also the travel limit in the FPGA.
+  uint8_t travelSeconds;
 
   unsigned long moveStartedAt = 0;
   unsigned long lastStopSentAt = 0;
@@ -219,7 +221,7 @@ Blind myBlinds[] = {
   {
     {4, true, HIGH, HIGH, 0, false, 0, false, false},
     {7, false, HIGH, HIGH, 0, false, 0, false, false},
-    STOPPED, 0x00, 0x00 + 0x03, 0x00 + 0x04, "Blind 1", BLIND_RECEIVER_MAC, "blind receiver"
+    STOPPED, 0x00, 0x00 + 0x03, 0x00 + 0x04, "Blind 1", BLIND_RECEIVER_MAC, "blind receiver", 60
   },
 };
 
@@ -258,6 +260,7 @@ void handleBlindButton(Blind &blind, BlindButton &button);
 void sendBlindCommandPacket(Blind &blind, uint8_t addr, uint8_t data);
 void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[]);
 void sendBlindInitPacket(Blind &blind);
+uint8_t blindTravelSeconds(const Blind &blind);
 void sendBlindBothStop(Blind &blind, BlindButton &triggeringButton);
 void sendBlindStopPackets(Blind &blind);
 void stopBlind(Blind &blind);
@@ -940,11 +943,14 @@ void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_
   Serial.printf("[BLINDS] Sent to %s - %s\n", blind.receiverName, result == ESP_OK ? "OK" : "FAIL");
 }
 
+uint8_t blindTravelSeconds(const Blind &blind) {
+  if (blind.travelSeconds < 1) return 1;
+  return blind.travelSeconds > BLIND_TRAVEL_MAX_S ? BLIND_TRAVEL_MAX_S : blind.travelSeconds;
+}
+
 void sendBlindInitPacket(Blind &blind) {
-  // The FPGA counts travel in 16 bits of 2 ms steps, low byte first.
-  static_assert(BLIND_TRAVEL_MS / 2 >= 1 && BLIND_TRAVEL_MS / 2 <= 0xFFFF,
-                "BLIND_TRAVEL_MS must be from 2 to 131070");
-  const uint16_t travelLimit = BLIND_TRAVEL_MS / 2;
+  // 500 steps of 2 ms per second, low byte first.
+  const uint16_t travelLimit = blindTravelSeconds(blind) * 500U;
   uint8_t payload[] = {lowByte(travelLimit), highByte(travelLimit), 0x00};
   sendBlindRawPacket(blind, blind.addrBase, 0x02, payload);
   payload[2] = 0x01;
@@ -978,7 +984,7 @@ void serviceBlind(Blind &blind) {
     sendBlindStopPackets(blind);
   }
 
-  if (blind.motion != STOPPED && now - blind.moveStartedAt >= BLIND_TRAVEL_MS) {
+  if (blind.motion != STOPPED && now - blind.moveStartedAt >= blindTravelSeconds(blind) * 1000UL) {
     Serial.printf("[BLINDS %s] Travel time over - STOP\n", blind.name);
     stopBlind(blind);
   }

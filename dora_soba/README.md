@@ -161,11 +161,11 @@ FPGA produces an arbitrarily late valid response; the raw protocol has no IDs.
 - Stop commands have no reply, so each stop is sent once and then repeated
   `BLIND_STOP_REPEATS` (3) times, `BLIND_STOP_REPEAT_MS` (100 ms) apart. A new
   movement cancels the remaining repeats and first stops the opposite direction.
-- `BLIND_TRAVEL_MS` (60 s) is the longest time one movement may take. When it has
-  passed, the sender sends stop and treats the blind as stopped, so the next press
-  moves it at once. Set it above the full travel time of the slowest blind; a
-  shorter value stops the blind early. At startup the sender also writes this time
-  to the blind FPGA as its travel limit, in 2 ms steps, so 131 s is the maximum.
+- Each blind in `myBlinds` has its own `travelSeconds` (default 60, 1 to 131): the
+  longest time one movement may take. When it has passed, the sender sends stop and
+  treats the blind as stopped, so the next press moves it at once. Set it above the
+  blind's full travel time; a shorter value stops it early. At startup the sender
+  also writes this time to the blind FPGA as that blind's travel limit.
 
 ## Delivery and limitations
 
