@@ -21,6 +21,7 @@ vcom -2008 -work work ../blinds_rtl/uart/uart.vhd
 vcom -2008 -work work ../blinds_rtl/beat/beat.vhd
 vcom -2008 -work work ../blinds_rtl/registers/reg.vhd
 vcom -2008 -work work ../blinds_rtl/blinds/blinds.vhd
+vcom -2008 -work work ../blinds_rtl/buttons/blind_buttons.vhd
 vcom -2008 -work work ../blinds_rtl/arbiter/arbiter.vhd
 vcom -2008 -work work ../blinds_rtl/top.vhd
 vlog top_tb.v

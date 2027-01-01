@@ -12,7 +12,11 @@ entity top is
         g_N_ON_OFF     : integer := 10; --! Number of blinds in the system
         g_timer : integer := 30000; --! Default timer value for timing operations
         g_dly_timer : integer := 800; --! Default timer value for delay operations
-        g_RX_TIMEOUT_MS : positive := 20 --! Longest gap inside a UART frame; must stay below the sender's 100 ms stop repeat
+        g_RX_TIMEOUT_MS : positive := 20; --! Longest gap inside a UART frame; must stay below the sender's 100 ms stop repeat
+        g_SELF_SETUP : boolean := true; --! Blinds open and close fully after a restart without waiting for the UART setup
+        g_BTN_PRESS_MS : positive := 25; --! Wall buttons: time a press must be stable, as in dora_soba.ino
+        g_BTN_RELEASE_MS : positive := 5; --! Wall buttons: time a release must be stable
+        g_BTN_HOLD_MS : positive := 400 --! Wall buttons: a longer press stops the blind on release
     );
     port (
         i_rx : in std_logic; --! Input signal for UART reception, used to receive data from an external device such as a microcontroller or computer
@@ -21,8 +25,10 @@ entity top is
         o_relay_up : out std_logic_vector(g_N_BLINDS-1 downto 0); --! Output signal vector to control the up state of the blinds, each bit corresponds to a blind
         o_relay_down : out std_logic_vector(g_N_BLINDS-1 downto 0); --! Output signal vector to control the down state of the blinds, each bit corresponds to a blind
 
-        o_on_off : out std_logic_vector(g_N_ON_OFF-1 downto 0) --! Output signal vector to control the on/off state of the relay lights, each bit corresponds to a relay light
-        
+        o_on_off : out std_logic_vector(g_N_ON_OFF-1 downto 0); --! Output signal vector to control the on/off state of the relay lights, each bit corresponds to a relay light
+
+        i_btn_up_n : in std_logic_vector(g_N_BLINDS-1 downto 0); --! Wall buttons for opening, '0' = pressed (pull-up, button to GND)
+        i_btn_down_n : in std_logic_vector(g_N_BLINDS-1 downto 0) --! Wall buttons for closing, '0' = pressed (pull-up, button to GND)
     );
 end entity top;
 
@@ -51,6 +57,27 @@ architecture rtl of top is
     signal s_inc_pwm : std_logic_vector(63 downto 0);
     signal s_dec_pwm : std_logic_vector(63 downto 0);
     signal s_beat : std_logic;
+
+    signal s_btn_up_set : std_logic_vector(g_N_BLINDS-1 downto 0); --! Wall button pulses: start opening
+    signal s_btn_down_set : std_logic_vector(g_N_BLINDS-1 downto 0); --! Wall button pulses: start closing
+    signal s_btn_stop : std_logic_vector(g_N_BLINDS-1 downto 0); --! Wall button pulses: stop
+    signal s_blind_ready : std_logic_vector(g_N_BLINDS-1 downto 0); --! Blinds that accept commands
+    signal s_blind_moving : std_logic_vector(g_N_BLINDS-1 downto 0); --! Blinds with an active up or down command
+
+    --! Number of beats that last at least the given time.
+    function f_beats(ms : positive) return positive is
+    begin
+        return (ms * g_BEAT_FREQ + 999) / 1000;
+    end function;
+
+    --! Reset value of the setup bit of each blind.
+    function f_self_setup return std_logic is
+    begin
+        if (g_SELF_SETUP) then
+            return '1';
+        end if;
+        return '0';
+    end function;
 
 
     --- test
@@ -149,7 +176,9 @@ begin
         generic map (
             g_timer => g_timer,
             g_dly_timer => g_dly_timer,
-            N_BASE_ADDR => i*5
+            N_BASE_ADDR => i*5,
+            g_RST_TIMER_LIMIT => g_timer,
+            g_RST_INIT_EN => f_self_setup
         )
         port map (
             i_clk => s_clk_pll,
@@ -161,8 +190,32 @@ begin
             o_rdata => s_rdata_array(i),
             -- o_relay_up => open,
             o_relay_up => o_relay_up(i),
-            o_relay_down => o_relay_down(i)
+            o_relay_down => o_relay_down(i),
             -- o_relay_down => open
+            i_up_set => s_btn_up_set(i),
+            i_down_set => s_btn_down_set(i),
+            i_stop => s_btn_stop(i),
+            o_ready => s_blind_ready(i),
+            o_moving => s_blind_moving(i)
+        );
+
+        blind_buttons_inst : entity work.blind_buttons
+        generic map (
+            g_PRESS_BEATS => f_beats(g_BTN_PRESS_MS),
+            g_RELEASE_BEATS => f_beats(g_BTN_RELEASE_MS),
+            g_HOLD_BEATS => f_beats(g_BTN_HOLD_MS)
+        )
+        port map (
+            i_clk => s_clk_pll,
+            i_rst => r_rst(r_rst'high),
+            i_beat => s_beat,
+            i_up_n => i_btn_up_n(i),
+            i_down_n => i_btn_down_n(i),
+            i_ready => s_blind_ready(i),
+            i_moving => s_blind_moving(i),
+            o_up_set => s_btn_up_set(i),
+            o_down_set => s_btn_down_set(i),
+            o_stop => s_btn_stop(i)
         );
     end generate;
 

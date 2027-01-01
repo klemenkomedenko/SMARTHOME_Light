@@ -15,6 +15,9 @@
         <Source name="../blinds_rtl/blinds/blinds.vhd" type="VHDL" type_short="VHDL">
             <Options/>
         </Source>
+        <Source name="../blinds_rtl/buttons/blind_buttons.vhd" type="VHDL" type_short="VHDL">
+            <Options/>
+        </Source>
         <Source name="../blinds_rtl/registers/reg.vhd" type="VHDL" type_short="VHDL">
             <Options/>
         </Source>

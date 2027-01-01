@@ -82,6 +82,7 @@ In the FPGA (`rtl/top.vhd`): `uart` -> `arbiter` (command FSM) -> `reg` (registe
 - **Firmware never blocks on WiFi.** Both sketches hold the same `serviceWiFi()` code; only `radioBusy()` and the OTA names differ, so change both.
 - **Initial duty is global** and loads only while a channel is disabled, so set it before enabling channels.
 - **PWM channels and on/off relays are numbered anticlockwise around their board**, seen from the top (`radiant/input.pdc`, `blinds_radiant_1/pins.pdc`). When a pin moves, update the tables and drawings in `pcb/` too.
+- **The blinds FPGA is a separate design** (`blinds_rtl/`, `blinds_sim/`, `blinds_radiant_1/`, also named `top`). Its active-low wall buttons and their wiring are described in `blinds_rtl/buttons/README.md`; they must behave like the blind buttons in `dora_soba.ino`.
 - **The clock is fixed at 22.5 MHz by the PLL IP.** To change it, regenerate the IP and update `g_CLK_FREQ` and its assertion in `top.vhd` together.
 
 `dora_soba/README.md` covers queueing, timeouts and reply routing in the firmware.

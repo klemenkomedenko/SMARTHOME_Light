@@ -12,14 +12,15 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot create simulation library' }
     $sources = @(
         'blinds_rtl/registers/reg.vhd', 'blinds_rtl/blinds/blinds.vhd',
-        'blinds_rtl/beat/beat.vhd', 'blinds_rtl/reley_lights/reley_lights.vhd',
+        'blinds_rtl/beat/beat.vhd', 'blinds_rtl/buttons/blind_buttons.vhd',
+        'blinds_rtl/reley_lights/reley_lights.vhd',
         'blinds_rtl/uart/uart.vhd', 'blinds_rtl/arbiter/arbiter.vhd', 'blinds_rtl/top.vhd',
         'blinds_sim/rtl_units_tb.vhd', 'blinds_sim/uart_regression_tb.vhd',
-        'blinds_sim/top_regression_tb.vhd'
+        'blinds_sim/top_regression_tb.vhd', 'blinds_sim/wall_buttons_tb.vhd'
     ) | ForEach-Object { Join-Path $root $_ }
     & "$SimulatorBin\vcom.exe" -2008 -work work @sources
     if ($LASTEXITCODE -ne 0) { throw 'RTL/testbench compilation failed' }
-    foreach ($test in @('beat_regression_tb', 'arbiter_regression_tb', 'blinds_regression_tb', 'uart_regression_tb', 'top_regression_tb')) {
+    foreach ($test in @('beat_regression_tb', 'arbiter_regression_tb', 'blinds_regression_tb', 'uart_regression_tb', 'top_regression_tb', 'wall_buttons_tb')) {
         & "$SimulatorBin\vsim.exe" -c -onfinish exit -l "$test.log" "work.$test" -do (Join-Path $PSScriptRoot 'regression.do')
         $exitCode = $LASTEXITCODE
         $log = Get-Content "$test.log" -Raw
