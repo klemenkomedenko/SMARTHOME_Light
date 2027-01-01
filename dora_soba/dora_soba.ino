@@ -46,6 +46,12 @@ const unsigned long DEBOUNCE_MS = 25;
 const unsigned long BLIND_RELEASE_DEBOUNCE_MS = 5;
 const unsigned long LIGHT_TAP_MAX_MS = 500;
 const unsigned long BLIND_TAP_MAX_MS = 400;
+// Full travel time of the slowest blind plus a margin. After this long the
+// sender sends stop and treats the blind as stopped. Too short stops it early.
+const unsigned long BLIND_TRAVEL_MS = 60000;
+// Stop has no reply and is safe to repeat, so a lost packet is covered.
+const uint8_t BLIND_STOP_REPEATS = 3; // Extra sends after the first
+const unsigned long BLIND_STOP_REPEAT_MS = 100;
 // One command changes duty by one count; a full sweep takes 409.5 seconds.
 // Preserve the existing pacing instead of flooding the radio with a burst.
 const unsigned long DIM_STEP_MS = 100;
@@ -202,6 +208,10 @@ struct Blind {
   const char* name;
   const uint8_t* receiverMac;
   const char* receiverName;
+
+  unsigned long moveStartedAt = 0;
+  unsigned long lastStopSentAt = 0;
+  uint8_t stopRepeatsLeft = 0;
 };
 
 Blind myBlinds[] = {
@@ -248,6 +258,9 @@ void sendBlindCommandPacket(Blind &blind, uint8_t addr, uint8_t data);
 void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[]);
 void sendBlindInitPacket(Blind &blind);
 void sendBlindBothStop(Blind &blind, BlindButton &triggeringButton);
+void sendBlindStopPackets(Blind &blind);
+void stopBlind(Blind &blind);
+void serviceBlind(Blind &blind);
 
 void onSendCallback(const wifi_tx_info_t *info, esp_now_send_status_t status);
 
@@ -353,6 +366,7 @@ void loop() {
   for (int i = 0; i < NUM_BLINDS; i++) {
     handleBlindButton(myBlinds[i], myBlinds[i].btnUp);
     handleBlindButton(myBlinds[i], myBlinds[i].btnDown);
+    serviceBlind(myBlinds[i]);
   }
 }
 
@@ -760,6 +774,10 @@ void sendLightOn(LightButton &button) {
       continue;
     }
 
+    // The FPGA resets its initial duty to 0. Send it before every turn-on, so an
+    // FPGA that started late or restarted does not turn the light on dark.
+    // Only disabled channels load it; lights that are already on do not change.
+    sendLightPacket(button, destination, LightRtl::initialDuty(destination.initialDuty));
     const LightPacket packet = LightRtl::maskedWrite(
       destination.on_off_addr, destination.mask, destination.enableBits);
     sendLightPacket(button, destination, packet);
@@ -846,12 +864,19 @@ void handleBlindButton(Blind &blind, BlindButton &button) {
       Serial.printf("[Blind pin %d] %s pressed while moving - full stop\n",
         button.pin, button.goingUp ? "UP" : "DOWN");
       sendBlindBothStop(blind, button);
-      blind.motion = STOPPED;
       button.wasStopPress = true;
       return;
     }
 
+    if (blind.stopRepeatsLeft > 0) {
+      // Earlier stops may have been lost. Cancel the remaining repeats, but make
+      // sure the opposite direction is off before starting this one.
+      blind.stopRepeatsLeft = 0;
+      sendBlindCommandPacket(blind, button.goingUp ? blind.addrDown : blind.addrUp, 0x00);
+    }
+
     blind.motion = button.goingUp ? GOING_UP : GOING_DOWN;
+    blind.moveStartedAt = now;
     sendBlindCommandPacket(blind, addr, 0x01);
     Serial.printf("[Blind pin %d] Press - MOVE addr=0x%02X\n", button.pin, addr);
   }
@@ -874,8 +899,7 @@ void handleBlindButton(Blind &blind, BlindButton &button) {
     }
 
     if (button.holdActive) {
-      sendBlindCommandPacket(blind, addr, 0x00);
-      blind.motion = STOPPED;
+      stopBlind(blind);
       button.holdActive = false;
       Serial.printf("[Blind pin %d] Hold released - STOP addr=0x%02X\n", button.pin, addr);
     } else {
@@ -925,10 +949,36 @@ void sendBlindInitPacket(Blind &blind) {
 }
 
 void sendBlindBothStop(Blind &blind, BlindButton &triggeringButton) {
-  sendBlindCommandPacket(blind, blind.addrUp, 0x00);
-  sendBlindCommandPacket(blind, blind.addrDown, 0x00);
+  stopBlind(blind);
   BlindButton &otherButton = triggeringButton.goingUp ? blind.btnDown : blind.btnUp;
   otherButton.wasStopPress = true;
+}
+
+void sendBlindStopPackets(Blind &blind) {
+  sendBlindCommandPacket(blind, blind.addrUp, 0x00);
+  sendBlindCommandPacket(blind, blind.addrDown, 0x00);
+  blind.lastStopSentAt = millis();
+}
+
+void stopBlind(Blind &blind) {
+  sendBlindStopPackets(blind);
+  blind.stopRepeatsLeft = BLIND_STOP_REPEATS;
+  blind.motion = STOPPED;
+}
+
+// Repeats stop commands and ends a movement after the full travel time.
+void serviceBlind(Blind &blind) {
+  const unsigned long now = millis();
+
+  if (blind.stopRepeatsLeft > 0 && now - blind.lastStopSentAt >= BLIND_STOP_REPEAT_MS) {
+    --blind.stopRepeatsLeft;
+    sendBlindStopPackets(blind);
+  }
+
+  if (blind.motion != STOPPED && now - blind.moveStartedAt >= BLIND_TRAVEL_MS) {
+    Serial.printf("[BLINDS %s] Travel time over - STOP\n", blind.name);
+    stopBlind(blind);
+  }
 }
 
 int getBlindButtonState(BlindButton &button) {
