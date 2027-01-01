@@ -1,39 +1,52 @@
-# Relay board (pcb/reconstructed_relay.kicad_pcb): outputs in relay number order.
-# The two relays of a blind share a screw terminal, so keep each pair together.
+# On/off relays, anticlockwise around the relay board: K10, K9, K14, K13, K28, K27, K26, K25, K24, K23
+ldc_set_location -site {A6} [get_ports {o_on_off[0]}]
+ldc_set_location -site {A5} [get_ports {o_on_off[1]}]
+ldc_set_location -site {A4} [get_ports {o_on_off[2]}]
+ldc_set_location -site {A3} [get_ports {o_on_off[3]}]
+ldc_set_location -site {L1} [get_ports {o_on_off[4]}]
+ldc_set_location -site {M1} [get_ports {o_on_off[5]}]
+ldc_set_location -site {N1} [get_ports {o_on_off[6]}]
+ldc_set_location -site {P1} [get_ports {o_on_off[7]}]
+ldc_set_location -site {R1} [get_ports {o_on_off[8]}]
+ldc_set_location -site {R3} [get_ports {o_on_off[9]}]
 
-# On/off relays: K13, K14, K21, K22, K23, K24, K25, K26, K27, K28
-ldc_set_location -site {A3} [get_ports {o_on_off[0]}]
-ldc_set_location -site {A4} [get_ports {o_on_off[1]}]
-ldc_set_location -site {T4} [get_ports {o_on_off[2]}]
-ldc_set_location -site {R4} [get_ports {o_on_off[3]}]
-ldc_set_location -site {R3} [get_ports {o_on_off[4]}]
-ldc_set_location -site {R1} [get_ports {o_on_off[5]}]
-ldc_set_location -site {P1} [get_ports {o_on_off[6]}]
-ldc_set_location -site {N1} [get_ports {o_on_off[7]}]
-ldc_set_location -site {M1} [get_ports {o_on_off[8]}]
-ldc_set_location -site {L1} [get_ports {o_on_off[9]}]
 
-# Blinds, up relays: K1, K3, K5, K7, K9, K11, K15, K17, K19
-ldc_set_location -site {B3} [get_ports {o_relay_up[0]}]
-ldc_set_location -site {B12} [get_ports {o_relay_up[1]}]
-ldc_set_location -site {A9} [get_ports {o_relay_up[2]}]
-ldc_set_location -site {A7} [get_ports {o_relay_up[3]}]
-ldc_set_location -site {A5} [get_ports {o_relay_up[4]}]
-ldc_set_location -site {B5} [get_ports {o_relay_up[5]}]
-ldc_set_location -site {R11} [get_ports {o_relay_up[6]}]
+ldc_set_location -site {B5} [get_ports {o_relay_up[0]}]
+ldc_set_location -site {B3} [get_ports {o_relay_up[1]}]
+ldc_set_location -site {B12} [get_ports {o_relay_up[2]}]
+ldc_set_location -site {A9} [get_ports {o_relay_up[3]}]
+ldc_set_location -site {A7} [get_ports {o_relay_up[4]}]
+ldc_set_location -site {T4} [get_ports {o_relay_up[5]}]
+ldc_set_location -site {T6} [get_ports {o_relay_up[6]}]
 ldc_set_location -site {R9} [get_ports {o_relay_up[7]}]
-ldc_set_location -site {T6} [get_ports {o_relay_up[8]}]
-
-# Blinds, down relays: K2, K4, K6, K8, K10, K12, K16, K18, K20
-ldc_set_location -site {B4} [get_ports {o_relay_down[0]}]
-ldc_set_location -site {B14} [get_ports {o_relay_down[1]}]
-ldc_set_location -site {A10} [get_ports {o_relay_down[2]}]
-ldc_set_location -site {A8} [get_ports {o_relay_down[3]}]
-ldc_set_location -site {A6} [get_ports {o_relay_down[4]}]
-ldc_set_location -site {B6} [get_ports {o_relay_down[5]}]
-ldc_set_location -site {T9} [get_ports {o_relay_down[6]}]
+ldc_set_location -site {R11} [get_ports {o_relay_up[8]}]
+ldc_set_location -site {B6} [get_ports {o_relay_down[0]}]
+ldc_set_location -site {B4} [get_ports {o_relay_down[1]}]
+ldc_set_location -site {B14} [get_ports {o_relay_down[2]}]
+ldc_set_location -site {A10} [get_ports {o_relay_down[3]}]
+ldc_set_location -site {A8} [get_ports {o_relay_down[4]}]
+ldc_set_location -site {R4} [get_ports {o_relay_down[5]}]
+ldc_set_location -site {T5} [get_ports {o_relay_down[6]}]
 ldc_set_location -site {R8} [get_ports {o_relay_down[7]}]
-ldc_set_location -site {T5} [get_ports {o_relay_down[8]}]
-
+ldc_set_location -site {T9} [get_ports {o_relay_down[8]}]
 ldc_set_location -site {J16} [get_ports o_tx]
 ldc_set_location -site {G16} [get_ports i_rx]
+
+# ldc_set_location -site {A6} [get_ports {o_relay_down[5]}]
+# ldc_set_location -site {R1} [get_ports {o_relay_down[7]}]
+# ldc_set_location -site {A5} [get_ports {o_relay_up[5]}]
+#ldc_set_location -site {P1} [get_ports {o_relay_up[6]}]
+# ldc_set_location -site {R3} [get_ports {o_relay_up[7]}]
+
+
+
+# used 
+# ldc_set_location -site {R4} [get_ports {o_relay_down[8]}]
+# ldc_set_location -site {T5} [get_ports {o_relay_down[9]}]
+# ldc_set_location -site {R8} [get_ports {o_relay_down[10]}]
+# ldc_set_location -site {T9} [get_ports {o_relay_down[11]}]
+
+# ldc_set_location -site {T4} [get_ports {o_relay_up[8]}]
+# ldc_set_location -site {T6} [get_ports {o_relay_up[9]}]
+# ldc_set_location -site {R9} [get_ports {o_relay_up[10]}]
+# ldc_set_location -site {R11} [get_ports {o_relay_up[11]}]
