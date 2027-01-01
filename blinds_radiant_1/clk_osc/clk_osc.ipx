@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<RadiantModule architecture="jd5f00" date="2026 08 30 12:34:53" device="LFMXO5-25" device_int="jd5f25" family="LFMXO5" gen_platform="Radiant" gen_platform_version="2024.1.0.34.2" generator="ipgen" library="module" module="osc" name="clk_osc" operation="Commercial" package="BBG256" package_int="BBG256" partnumber="LFMXO5-25-7BBG256C" source_format="Verilog" speed="7_Low-Power_1.0V" speed_int="4" vendor="latticesemi.com" version="1.4.0">
+ <Package>
+  <File modified="2026 08 30 12:34:53" name="rtl/clk_osc_bb.v" type="black_box_verilog"/>
+  <File modified="2026 08 30 12:34:53" name="clk_osc.cfg" type="cfg"/>
+  <File modified="2026 08 30 12:34:53" name="misc/clk_osc_tmpl.v" type="template_verilog"/>
+  <File modified="2026 08 30 12:34:53" name="misc/clk_osc_tmpl.vhd" type="template_vhdl"/>
+  <File modified="2026 08 30 12:34:53" name="rtl/clk_osc.v" type="top_level_verilog"/>
+  <File modified="2026 08 30 12:34:53" name="constraints/clk_osc.ldc" type="timing_constraints"/>
+  <File modified="2026 08 30 12:34:53" name="testbench/dut_params.v" type="dependency_file"/>
+  <File modified="2026 08 30 12:34:53" name="testbench/dut_inst.v" type="dependency_file"/>
+  <File modified="2026 08 30 12:34:53" name="component.xml" type="IP-XACT_component"/>
+  <File modified="2026 08 30 12:34:53" name="design.xml" type="IP-XACT_design"/>
+  <File modified="2023 09 19 23:00:13" name="testbench/tb_top.v" type="testbench_verilog"/>
+ </Package>
+</RadiantModule>
