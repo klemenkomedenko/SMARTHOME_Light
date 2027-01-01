@@ -48,6 +48,7 @@ const unsigned long LIGHT_TAP_MAX_MS = 500;
 const unsigned long BLIND_TAP_MAX_MS = 400;
 // Full travel time of the slowest blind plus a margin. After this long the
 // sender sends stop and treats the blind as stopped. Too short stops it early.
+// It is also written to the blind FPGA as its travel limit (131 s at most).
 const unsigned long BLIND_TRAVEL_MS = 60000;
 // Stop has no reply and is safe to repeat, so a lost packet is covered.
 const uint8_t BLIND_STOP_REPEATS = 3; // Extra sends after the first
@@ -940,10 +941,12 @@ void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_
 }
 
 void sendBlindInitPacket(Blind &blind) {
-  uint8_t payload[] = {0xFF, 0xFF, 0x00};
+  // The FPGA counts travel in 16 bits of 2 ms steps, low byte first.
+  static_assert(BLIND_TRAVEL_MS / 2 >= 1 && BLIND_TRAVEL_MS / 2 <= 0xFFFF,
+                "BLIND_TRAVEL_MS must be from 2 to 131070");
+  const uint16_t travelLimit = BLIND_TRAVEL_MS / 2;
+  uint8_t payload[] = {lowByte(travelLimit), highByte(travelLimit), 0x00};
   sendBlindRawPacket(blind, blind.addrBase, 0x02, payload);
-  payload[0] = 0x75;
-  payload[1] = 0xFF;
   payload[2] = 0x01;
   sendBlindRawPacket(blind, blind.addrBase, 0x02, payload);
 }
