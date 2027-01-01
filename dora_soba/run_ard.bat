@@ -1,6 +1,17 @@
-arduino-cli compile --fqbn esp32:esp32:esp32c3 dora_soba.ino
-arduino-cli upload --fqbn esp32:esp32:esp32c3 --protocol network --port 192.168.0.141 --upload-field password=NoNe .
 @echo off
+setlocal DisableDelayedExpansion
+
+rem The OTA password comes from the untracked secrets.h next to this script.
+set "OTA_PASSWORD="
+for /f tokens^=2^ delims^=^" %%P in ('findstr /r /c:"^#define  *OTA_PASSWORD  *" "%~dp0secrets.h"') do set "OTA_PASSWORD=%%P"
+if not defined OTA_PASSWORD (
+    echo OTA_PASSWORD not found. Copy secrets.example.h to secrets.h and fill it in.
+    pause
+    exit /b 1
+)
+
+arduino-cli compile --fqbn esp32:esp32:esp32c3 dora_soba.ino
+arduino-cli upload --fqbn esp32:esp32:esp32c3 --protocol network --port 192.168.0.141 --upload-field "password=%OTA_PASSWORD%" .
 set IP=192.168.0.141
 
 :loop

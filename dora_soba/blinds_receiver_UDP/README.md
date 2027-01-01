@@ -9,7 +9,9 @@ This folder contains a copy of the receiver and all its local dependencies:
 - [bridge_protocol_checks.cpp](bridge_protocol_checks.cpp): compile-time bridge tests.
 - [light_protocol.h](light_protocol.h) and
   [light_protocol_checks.cpp](light_protocol_checks.cpp): sender compatibility helpers/tests.
-- Local `secrets.h`: WiFi and OTA credentials. Do not share or commit this file.
+- Local `secrets.h`: WiFi and OTA credentials. Copy
+  [secrets.example.h](../secrets.example.h) here as `secrets.h` and fill it in.
+  Do not share or commit this file.
 
 Install the Espressif ESP32 Arduino board package; WiFi, ESP-NOW, OTA and FreeRTOS
 dependencies come with it. No sender sketch belongs in this folder.
