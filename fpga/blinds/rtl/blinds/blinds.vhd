@@ -325,6 +325,9 @@ begin
         end case;
     end process p_fsm;
     
+    -- Keep this one case statement, with s_timer assigned in every branch. An earlier version
+    -- corrected s_timer in a second case statement with "others => null"; Lattice LSE built
+    -- that wrong and cleared the timer outside the moving states, so the blind never opened.
     p_fsm_mux : process(r_fsm, i_beat, r_timer, r_dly_timer, s_timer_limit, s_init_en)
     begin
         s_timer <= r_timer; --! Default assignment to hold the timer value
@@ -335,9 +338,9 @@ begin
         s_down_clear <= '0';
 
         case r_fsm is
-            when IDLE =>
-
             when WAIT_INIT =>
+                s_up_clear <= '1'; --! Drop commands that arrive during homing
+                s_down_clear <= '1';
                 -- Homing opens for the blind's own travel time, but never for less than g_timer.
                 if (unsigned(s_timer_limit) > to_unsigned(g_timer, s_timer'length)) then
                     s_timer <= unsigned(s_timer_limit);
@@ -350,131 +353,75 @@ begin
                     s_dly_timer <= r_dly_timer;
                 end if;
 
-            when FULLY_OPEN =>
-                s_relay_up <= '1'; --! Activate relay to open the blinds
-                if (i_beat = '1') then
-                    s_timer <= r_timer - 1; --! Decrement timer in FULLY_OPEN state
-                else
-                    s_timer <= r_timer; --! Hold timer value when beat is not active
+            when WANT_1s_OPEN | WAIT_1s_CLOSED =>
+                s_timer <= r_timer;
+                if (r_fsm = WANT_1s_OPEN) then
+                    s_up_clear <= '1'; --! Drop commands that arrive during homing
+                    s_down_clear <= '1';
                 end if;
-
-            when WANT_1s_OPEN =>
                 if (i_beat = '1') then
-                    s_dly_timer <= r_dly_timer + 1; --! Increment delay timer in WANT_1s_OPEN state
+                    s_dly_timer <= r_dly_timer + 1; --! Count the pause between movements
                 else
                     s_dly_timer <= r_dly_timer; --! Hold delay timer value when beat is not active
                 end if;
 
-            when FULLY_CLOSED =>
-                s_relay_down <= '1'; --! Activate relay to close the blinds
-                if (i_beat = '1') then
-                    s_timer <= r_timer + 1; --! Increment timer in FULLY_CLOSED state
+            when FULLY_OPEN | UP_WAIT | UP_FULLY_OPEN | UP_USER_OPEN =>
+                if (r_fsm = FULLY_OPEN) then
+                    s_up_clear <= '1'; --! Drop commands that arrive during homing
+                    s_down_clear <= '1';
+                end if;
+                if (r_fsm = UP_WAIT) then
+                    if (i_beat = '1') then
+                        s_dly_timer <= r_dly_timer + 1;
+                    else
+                        s_dly_timer <= r_dly_timer;
+                    end if;
+                end if;
+                if (r_timer = to_unsigned(0, r_timer'length)) then
+                    s_timer <= r_timer; --! Fully open: no underflow and no relay pulse
                 else
-                    s_timer <= r_timer; --! Hold timer value when beat is not active
+                    s_relay_up <= s_init_en; --! Activate relay to open the blinds
+                    if (i_beat = '1') then
+                        s_timer <= r_timer - 1;
+                    else
+                        s_timer <= r_timer; --! Hold timer value when beat is not active
+                    end if;
                 end if;
 
-            when WAIT_1s_CLOSED =>
-                if (i_beat = '1') then
-                    s_dly_timer <= r_dly_timer + 1; --! Increment delay timer in WAIT_1s_CLOSED state
-                else
-                    s_dly_timer <= r_dly_timer; --! Hold delay timer value when beat is not active
+            when FULLY_CLOSED | DOWN_WAIT | DOWN_FULLY_CLOSED | DOWN_USER_CLOSED =>
+                if (r_fsm = FULLY_CLOSED) then
+                    s_up_clear <= '1'; --! Drop commands that arrive during homing
+                    s_down_clear <= '1';
                 end if;
-
-            when WAIT_CMD =>
-
-            when UP_WAIT =>
-                if (i_beat = '1') then
-                    s_dly_timer <= r_dly_timer + 1; --! Increment delay timer in UP_WAIT state
-                else
-                    s_dly_timer <= r_dly_timer; --! Hold delay timer value when beat is not active
+                if (r_fsm = DOWN_WAIT) then
+                    if (i_beat = '1') then
+                        s_dly_timer <= r_dly_timer + 1;
+                    else
+                        s_dly_timer <= r_dly_timer;
+                    end if;
                 end if;
-                s_relay_up <= '1'; --! Activate relay to open the blinds
-
-            when UP_FULLY_OPEN =>
-                if (i_beat = '1') then
-                    s_timer <= r_timer - 1; --! Decrement timer in FULLY_OPEN state
+                if (r_timer >= unsigned(s_timer_limit)) then
+                    s_timer <= r_timer; --! Fully closed: no overflow and no relay pulse
                 else
-                    s_timer <= r_timer; --! Hold timer value when beat is not active
+                    s_relay_down <= s_init_en; --! Activate relay to close the blinds
+                    if (i_beat = '1') then
+                        s_timer <= r_timer + 1;
+                    else
+                        s_timer <= r_timer; --! Hold timer value when beat is not active
+                    end if;
                 end if;
-                s_relay_up <= '1'; --! Activate relay to open the blinds
-
-            when UP_FULLY_OPEN_NOT =>
-
-            when UP_USER_OPEN =>
-                if (i_beat = '1') then
-                    s_timer <= r_timer - 1; --! Decrement timer in FULLY_OPEN state
-                else
-                    s_timer <= r_timer; --! Hold timer value when beat is not active
-                end if;
-                s_relay_up <= '1'; --! Activate relay to open the blinds
 
             when UP_USER_STALL =>
+                s_timer <= r_timer;
                 s_up_clear <= '1'; --! Clear the up command when up level is reached
 
-            when DOWN_WAIT =>
-                if (i_beat = '1') then
-                    s_dly_timer <= r_dly_timer + 1; --! Increment delay timer in DOWN_WAIT state
-                else
-                    s_dly_timer <= r_dly_timer; --! Hold delay timer value when beat is not active
-                end if;
-                s_relay_down <= '1'; --! Activate relay to close the blinds
-
-            when DOWN_FULLY_CLOSED =>
-                if (i_beat = '1') then
-                    s_timer <= r_timer + 1; --! Increment timer in FULLY_CLOSED state
-                else
-                    s_timer <= r_timer; --! Hold timer value when beat is not active
-                end if;
-                s_relay_down <= '1'; --! Activate relay to close the blinds
-
-            when UP_FULLY_CLOSED_NOT =>
-
-            when DOWN_USER_CLOSED =>
-                if (i_beat = '1') then
-                    s_timer <= r_timer + 1; --! Increment timer in FULLY_CLOSED state
-                else
-                    s_timer <= r_timer; --! Hold timer value when beat is not active
-                end if;
-                s_relay_down <= '1'; --! Activate relay to close the blinds
-
             when DOWN_USER_STALL =>
+                s_timer <= r_timer;
                 s_down_clear <= '1'; --! Clear the down command when down level is reached
 
             when others =>
+                s_timer <= r_timer;
 
-            end case;
-
-        -- Saturate travel counters and suppress relay pulses at endpoints.
-        -- These guards also cover the cycle in which the FSM leaves a motion state.
-        if s_init_en = '0' then
-            s_relay_up <= '0';
-            s_relay_down <= '0';
-        end if;
-        -- Drop commands that arrive during homing, so they don't move the blind afterwards.
-        case r_fsm is
-            when WAIT_INIT | FULLY_OPEN | WANT_1s_OPEN | FULLY_CLOSED =>
-                s_up_clear <= '1';
-                s_down_clear <= '1';
-            when others =>
-                null;
-        end case;
-        case r_fsm is
-            when FULLY_OPEN | UP_WAIT | UP_FULLY_OPEN | UP_USER_OPEN =>
-                if r_timer = 0 then
-                    s_timer <= r_timer;
-                    s_relay_up <= '0';
-                elsif i_beat = '1' then
-                    s_timer <= r_timer - 1;
-                end if;
-            when FULLY_CLOSED | DOWN_WAIT | DOWN_FULLY_CLOSED | DOWN_USER_CLOSED =>
-                if r_timer >= unsigned(s_timer_limit) then
-                    s_timer <= r_timer;
-                    s_relay_down <= '0';
-                elsif i_beat = '1' then
-                    s_timer <= r_timer + 1;
-                end if;
-            when others =>
-                null;
         end case;
     end process p_fsm_mux;
 
