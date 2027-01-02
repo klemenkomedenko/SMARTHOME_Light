@@ -321,4 +321,4 @@ module top_tb;
             receive_uart(rx_uart_data);
         end
     endtask
-endmodule
+endmodule

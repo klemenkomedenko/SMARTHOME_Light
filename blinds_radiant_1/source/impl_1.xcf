@@ -20,7 +20,7 @@
 				<BScanVal>0</BScanVal>
 			</Bypass>
 			<File>../../impl_1/radiant_1_impl_1.bit</File>
-			<FileTime>01/01/27 12:49:35</FileTime>
+			<FileTime>01/02/27 00:02:44</FileTime>
 			<MemoryType>Static Random Access Memory (SRAM)</MemoryType>
 			<Operation>Fast Configuration</Operation>
 			<Option>
@@ -45,7 +45,7 @@
 	<CableOptions>
 		<CableName>USB2</CableName>
 		<PortAdd>FTUSB-0</PortAdd>
-		<USBID>Lattice HW-USBN-2B Ch A Location 0371 Serial VER00001A</USBID>
+		<USBID>Lattice HW-USBN-2B Ch A Location 03C1 Serial VER00001A</USBID>
 		<CableTabIndex>0</CableTabIndex>
 	</CableOptions>
 </ispXCF>

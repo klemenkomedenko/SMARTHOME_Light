@@ -161,4 +161,4 @@ begin
         i_rst => r_rst(r_rst'high),
         o_beat => s_beat
     );
-end architecture rtl;
+end architecture rtl;

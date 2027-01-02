@@ -16,20 +16,20 @@ Max Top 5 critical clocks will be reported. For rest user needs to refer to Deta
 </row>
 <row>
 <data>top|jtck_inferred_clock</data>
-<data>200.0 MHz</data>
-<data>191.5 MHz</data>
-<data>-0.222</data>
+<data>30.0 MHz</data>
+<data>203.0 MHz</data>
+<data>28.407</data>
 </row>
 <row>
 <data>top|s_clk_pll</data>
-<data>200.0 MHz</data>
-<data>196.0 MHz</data>
-<data>-0.102</data>
+<data>30.0 MHz</data>
+<data>110.6 MHz</data>
+<data>24.288</data>
 </row>
 <row>
 <data>System</data>
-<data>200.0 MHz</data>
-<data>299.4 MHz</data>
-<data>1.659</data>
+<data>30.0 MHz</data>
+<data>406.2 MHz</data>
+<data>30.871</data>
 </row>
 </report_table>

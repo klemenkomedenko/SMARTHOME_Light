@@ -143,4 +143,4 @@ begin
     small : entity work.top_regression_case generic map (2, 3) port map (small_done);
     process begin wait until default_done and small_done; std.env.finish; end process;
     process begin wait for 100 ms; assert false report "Top watchdog" severity failure; end process;
-end;
+end;

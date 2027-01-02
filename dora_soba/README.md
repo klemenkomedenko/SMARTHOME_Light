@@ -232,4 +232,4 @@ not the UART bridge and is excluded from both tasks; its legacy code is untouche
 
 The separate Python utilities are unchanged. Their UDP packets can use this bridge;
 their optional TCP mode is not supported here. Their on/off packets still need
-initial duty configured beforehand; writes still produce no FPGA acknowledgment.
+initial duty configured beforehand; writes still produce no FPGA acknowledgment.

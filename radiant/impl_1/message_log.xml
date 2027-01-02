@@ -1,42 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <BaliMessageLog>
-    <Task name="Map">
-        <Message>
-            <ID>1026001</ID>
-            <Severity>16</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/radiant/input.pdc</Dynamic>
-            <Dynamic>75</Dynamic>
-            <Dynamic>No port matched 'o_pwm[64]'.</Dynamic>
-            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/radiant/input.pdc</Navigation>
-            <Navigation>75</Navigation>
-        </Message>
-        <Message>
-            <ID>1027013</ID>
-            <Severity>16</Severity>
-            <Dynamic>port</Dynamic>
-            <Dynamic>o_pwm[64]</Dynamic>
-        </Message>
-        <Message>
-            <ID>1026001</ID>
-            <Severity>16</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/radiant/input.pdc</Dynamic>
-            <Dynamic>75</Dynamic>
-            <Dynamic>Can't resolve object 'o_pwm[64]' in constraint 'ldc_set_location -site {K15} [get_ports {o_pwm[64]}]'.</Dynamic>
-            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/radiant/input.pdc</Navigation>
-            <Navigation>75</Navigation>
-        </Message>
-        <Message>
-            <ID>1011001</ID>
-            <Severity>16</Severity>
-            <Dynamic>ldc_set_location -site {K15} [get_ports {o_pwm[64]}]</Dynamic>
-        </Message>
-        <Message>
-            <ID>52281053</ID>
-            <Severity>256</Severity>
-            <Dynamic>CLKOP</Dynamic>
-            <Dynamic>u_clk_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL.PLL_inst</Dynamic>
-        </Message>
-    </Task>
     <Task name="Synthesis">
         <Message>
             <ID>35921014</ID>
@@ -329,10 +292,10 @@
         <Message>
             <ID>35921010</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd(22): </Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd(27): </Dynamic>
             <Dynamic>rtl</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd</Navigation>
-            <Navigation>22</Navigation>
+            <Navigation>27</Navigation>
         </Message>
         <Message>
             <ID>35921012</ID>
@@ -361,10 +324,10 @@
         <Message>
             <ID>35921010</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(19): </Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(21): </Dynamic>
             <Dynamic>rtl</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>19</Navigation>
+            <Navigation>21</Navigation>
         </Message>
         <Message>
             <ID>35921014</ID>
@@ -657,10 +620,10 @@
         <Message>
             <ID>35921010</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd(22): </Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd(27): </Dynamic>
             <Dynamic>rtl</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd</Navigation>
-            <Navigation>22</Navigation>
+            <Navigation>27</Navigation>
         </Message>
         <Message>
             <ID>35921012</ID>
@@ -689,18 +652,18 @@
         <Message>
             <ID>35921010</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(19): </Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(21): </Dynamic>
             <Dynamic>rtl</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>19</Navigation>
+            <Navigation>21</Navigation>
         </Message>
         <Message>
             <ID>35921399</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(67): </Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(69): </Dynamic>
             <Dynamic>clk_osc</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>67</Navigation>
+            <Navigation>69</Navigation>
         </Message>
         <Message>
             <ID>35901018</ID>
@@ -753,17 +716,17 @@
         <Message>
             <ID>35921400</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(67): </Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(69): </Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>67</Navigation>
+            <Navigation>69</Navigation>
         </Message>
         <Message>
             <ID>35921399</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(73): </Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(75): </Dynamic>
             <Dynamic>clk_pll</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>73</Navigation>
+            <Navigation>75</Navigation>
         </Message>
         <Message>
             <ID>35901018</ID>
@@ -816,9 +779,9 @@
         <Message>
             <ID>35921400</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(73): </Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(75): </Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>73</Navigation>
+            <Navigation>75</Navigation>
         </Message>
         <Message>
             <ID>35909000</ID>
@@ -865,9 +828,9 @@
         <Message>
             <ID>2046201</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(19,14-19,17) (VHDL-1201) re-analyze unit 'rtl' since unit 'rtl' is overwritten or removed</Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(21,14-21,17) (VHDL-1201) re-analyze unit 'rtl' since unit 'rtl' is overwritten or removed</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>19</Navigation>
+            <Navigation>21</Navigation>
         </Message>
         <Message>
             <ID>2046014</ID>
@@ -1215,9 +1178,9 @@
         <Message>
             <ID>2046010</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd(22,14-22,17) (VHDL-1010) analyzing architecture 'rtl'</Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd(27,14-27,17) (VHDL-1010) analyzing architecture 'rtl'</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd</Navigation>
-            <Navigation>22</Navigation>
+            <Navigation>27</Navigation>
         </Message>
         <Message>
             <ID>2046012</ID>
@@ -1243,9 +1206,9 @@
         <Message>
             <ID>2046010</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(19,14-19,17) (VHDL-1010) analyzing architecture 'rtl'</Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(21,14-21,17) (VHDL-1010) analyzing architecture 'rtl'</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>19</Navigation>
+            <Navigation>21</Navigation>
         </Message>
         <Message>
             <ID>2045003</ID>
@@ -1257,9 +1220,9 @@
         <Message>
             <ID>2046399</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(64,5-67,7) (VHDL-1399) switching to Verilog mode to elaborate module 'clk_osc'</Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(66,5-69,7) (VHDL-1399) switching to Verilog mode to elaborate module 'clk_osc'</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>64</Navigation>
+            <Navigation>66</Navigation>
         </Message>
         <Message>
             <ID>2043018</ID>
@@ -1278,16 +1241,16 @@
         <Message>
             <ID>2046400</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(64,5-67,7) (VHDL-1400) returning to VHDL mode to continue with elaboration</Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(66,5-69,7) (VHDL-1400) returning to VHDL mode to continue with elaboration</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>64</Navigation>
+            <Navigation>66</Navigation>
         </Message>
         <Message>
             <ID>2046399</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(69,5-73,7) (VHDL-1399) switching to Verilog mode to elaborate module 'clk_pll'</Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(71,5-75,7) (VHDL-1399) switching to Verilog mode to elaborate module 'clk_pll'</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>69</Navigation>
+            <Navigation>71</Navigation>
         </Message>
         <Message>
             <ID>2043018</ID>
@@ -1306,9 +1269,9 @@
         <Message>
             <ID>2046400</ID>
             <Severity>1</Severity>
-            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(69,5-73,7) (VHDL-1400) returning to VHDL mode to continue with elaboration</Dynamic>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(71,5-75,7) (VHDL-1400) returning to VHDL mode to continue with elaboration</Dynamic>
             <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
-            <Navigation>69</Navigation>
+            <Navigation>71</Navigation>
         </Message>
         <Message>
             <ID>2045003</ID>
@@ -1931,26 +1894,2962 @@
             <Navigation>21</Navigation>
         </Message>
         <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\standard.vhd(9): </Dynamic>
+            <Dynamic>standard</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\standard.vhd</Navigation>
+            <Navigation>9</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd(15): </Dynamic>
+            <Dynamic>std_logic_1164</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd</Navigation>
+            <Navigation>15</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd(178): </Dynamic>
+            <Dynamic>std_logic_1164</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd</Navigation>
+            <Navigation>178</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd(18): </Dynamic>
+            <Dynamic>qsim_logic</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd</Navigation>
+            <Navigation>18</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd(753): </Dynamic>
+            <Dynamic>qsim_logic</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd</Navigation>
+            <Navigation>753</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd(54): </Dynamic>
+            <Dynamic>numeric_bit</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd</Navigation>
+            <Navigation>54</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd(834): </Dynamic>
+            <Dynamic>numeric_bit</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd</Navigation>
+            <Navigation>834</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd(57): </Dynamic>
+            <Dynamic>numeric_std</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd</Navigation>
+            <Navigation>57</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd(874): </Dynamic>
+            <Dynamic>numeric_std</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd</Navigation>
+            <Navigation>874</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd(13): </Dynamic>
+            <Dynamic>textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd</Navigation>
+            <Navigation>13</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd(114): </Dynamic>
+            <Dynamic>textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd</Navigation>
+            <Navigation>114</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd(26): </Dynamic>
+            <Dynamic>std_logic_textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd</Navigation>
+            <Navigation>26</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd(72): </Dynamic>
+            <Dynamic>std_logic_textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd</Navigation>
+            <Navigation>72</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd(30): </Dynamic>
+            <Dynamic>std_logic_misc</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd</Navigation>
+            <Navigation>30</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd(182): </Dynamic>
+            <Dynamic>std_logic_misc</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd</Navigation>
+            <Navigation>182</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd(56): </Dynamic>
+            <Dynamic>math_real</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd</Navigation>
+            <Navigation>56</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd(685): </Dynamic>
+            <Dynamic>math_real</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd</Navigation>
+            <Navigation>685</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd(9): </Dynamic>
+            <Dynamic>vl_types</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd</Navigation>
+            <Navigation>9</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd(88): </Dynamic>
+            <Dynamic>vl_types</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd</Navigation>
+            <Navigation>88</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd(25): </Dynamic>
+            <Dynamic>std_logic_arith</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd</Navigation>
+            <Navigation>25</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd(206): </Dynamic>
+            <Dynamic>std_logic_arith</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd</Navigation>
+            <Navigation>206</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_attr.vhd(39): </Dynamic>
+            <Dynamic>attributes</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_attr.vhd</Navigation>
+            <Navigation>39</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd(35): </Dynamic>
+            <Dynamic>std_logic_signed</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd</Navigation>
+            <Navigation>35</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd(96): </Dynamic>
+            <Dynamic>std_logic_signed</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd</Navigation>
+            <Navigation>96</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd(35): </Dynamic>
+            <Dynamic>std_logic_unsigned</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd</Navigation>
+            <Navigation>35</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd(94): </Dynamic>
+            <Dynamic>std_logic_unsigned</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd</Navigation>
+            <Navigation>94</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\synattr.vhd(50): </Dynamic>
+            <Dynamic>attributes</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\synattr.vhd</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(1): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_addsub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>1</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_addsub.v(40): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/adder_subtractor/rtl/lscc_add_sub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_addsub.v</Navigation>
+            <Navigation>40</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(2): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_add.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>2</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_add.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/adder/rtl/lscc_adder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_add.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(3): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_complex_mult.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>3</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_complex_mult.v(52): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/complex_mult/rtl/lscc_complex_mult.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_complex_mult.v</Navigation>
+            <Navigation>52</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(4): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_counter.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>4</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_counter.v(39): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/counter/rtl/lscc_cntr.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_counter.v</Navigation>
+            <Navigation>39</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(5): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_dpram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>5</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_dpram.v(43): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/distributed_dpram/rtl/lscc_distributed_dpram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_dpram.v</Navigation>
+            <Navigation>43</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(6): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_spram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>6</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_spram.v(42): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/distributed_spram/rtl/lscc_distributed_spram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_spram.v</Navigation>
+            <Navigation>42</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(7): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>7</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_rom.v(42): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/distributed_rom/rtl/lscc_distributed_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_rom.v</Navigation>
+            <Navigation>42</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(8): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_shift_reg.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>8</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_shift_reg.v(41): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_shift_reg/rtl/lscc_shift_register.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_shift_reg.v</Navigation>
+            <Navigation>41</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(9): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>9</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo.v(44): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/fifo/rtl/lscc_fifo.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo.v</Navigation>
+            <Navigation>44</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(10): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>10</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v(47): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/fifo_dc/rtl/lscc_fifo_dc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v</Navigation>
+            <Navigation>47</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v(48): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v</Navigation>
+            <Navigation>48</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(128): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_distributed_ram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>128</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(129): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_ecc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>129</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(130): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_flag_and_cnts_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>130</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(131): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_gray_reg.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>131</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(132): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_gray_synchronizer.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>132</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(133): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_prim.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>133</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(134): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_rd_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>134</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(135): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_rd_output_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>135</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(136): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_ring_counter.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>136</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(137): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_wr_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>137</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(138): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>138</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(139): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_prim_gen.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>139</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(140): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_rd_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>140</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(141): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_wr_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>141</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(11): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mac.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>11</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mac.v(52): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/mult_accumulate/rtl/lscc_mult_accumulate.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_mac.v</Navigation>
+            <Navigation>52</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(12): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsubsum.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>12</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsubsum.v(53): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/mult_add_sub_sum/rtl/lscc_mult_add_sub_sum.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsubsum.v</Navigation>
+            <Navigation>53</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(13): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>13</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsub.v(52): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/mult_add_sub/rtl/lscc_mult_add_sub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsub.v</Navigation>
+            <Navigation>52</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(14): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mult.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>14</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mult.v(51): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/multiplier/rtl/lscc_multiplier.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_mult.v</Navigation>
+            <Navigation>51</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(15): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>15</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v(48): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dp/rtl/lscc_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v</Navigation>
+            <Navigation>48</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v(49): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v</Navigation>
+            <Navigation>49</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v(438): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Navigation>
+            <Navigation>438</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(64): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_behavioral.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>64</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(66): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>66</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(478): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>478</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(609): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>609</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(1511): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>1511</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(2456): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>2456</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(4673): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>4673</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(16): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>16</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v(49): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dp/rtl/lscc_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v</Navigation>
+            <Navigation>49</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v(438): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Navigation>
+            <Navigation>438</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(17): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>17</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v(49): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dp_true/rtl/lscc_ram_dp_true.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v</Navigation>
+            <Navigation>49</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v(517): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v</Navigation>
+            <Navigation>517</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(58): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_behavioral.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>58</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(61): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>61</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(257): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>257</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(620): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>620</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(748): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>748</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(1336): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>1336</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(2535): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>2535</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v(518): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_ecc_decoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v</Navigation>
+            <Navigation>518</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(18): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>18</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v(45): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dq/rtl/lscc_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v</Navigation>
+            <Navigation>45</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v(46): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v</Navigation>
+            <Navigation>46</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2839): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_encoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2839</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2840): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_decoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2840</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2841): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2841</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(19): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>19</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v(45): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dq/rtl/lscc_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v</Navigation>
+            <Navigation>45</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v(46): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v</Navigation>
+            <Navigation>46</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2839): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_encoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2839</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2840): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_decoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2840</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2841): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2841</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(20): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>20</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_rom.v(45): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/rom/rtl/lscc_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_rom.v</Navigation>
+            <Navigation>45</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(21): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_sub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>21</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_sub.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/subtractor/rtl/lscc_subtractor.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_sub.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.vhd(4): </Dynamic>
+            <Dynamic>components</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.vhd</Navigation>
+            <Navigation>4</Navigation>
+        </Message>
+        <Message>
+            <ID>35901018</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/radiant/clk_pll/rtl/clk_pll.v(11): </Dynamic>
+            <Dynamic>clk_pll</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/radiant/clk_pll/rtl/clk_pll.v</Navigation>
+            <Navigation>11</Navigation>
+        </Message>
+        <Message>
+            <ID>35901018</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/radiant/clk_pll/rtl/clk_pll.v(160): </Dynamic>
+            <Dynamic>clk_pll_ipgen_lscc_pll(FVCO=1597.5,FVCO_STR=&quot;1597.5&quot;,CLKI_FREQ=22.5,CLKI_FREQ_STR=&quot;22.5&quot;,CLKOP_FREQ_ACTUAL=22.5,LOCK_EN=1,FBK_MODE=&quot;INTCLKOP&quot;,DIVOP_ACTUAL_STR=&quot;70&quot;,DIVOS_ACTUAL_STR=&quot;7&quot;,DIVOS2_ACTUAL_STR=&quot;7&quot;,DIVOS3_ACTUAL_STR=&quot;7&quot;,DIVOS4_ACTUAL_STR=&quot;7&quot;,DIVOS5_ACTUAL_STR=&quot;7&quot;,SSC_N_CODE_STR=&quot;0b000000001&quot;,DELA=&quot;70&quot;,DELB=&quot;7&quot;,DELC=&quot;7&quot;,DELD=&quot;7&quot;,DELE=&quot;7&quot;,DELF=&quot;7&quot;,IPI_CMP=&quot;0b1100&quot;,CSET=&quot;8P&quot;,CRIPPLE=&quot;1P&quot;,IPP_CTRL=&quot;0b0110&quot;,BW_CTL_BIAS=&quot;0b1111&quot;,V2I_PP_RES=&quot;9K&quot;)</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/radiant/clk_pll/rtl/clk_pll.v</Navigation>
+            <Navigation>160</Navigation>
+        </Message>
+        <Message>
+            <ID>35901018</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\..\cae_library\synthesis\verilog\lfmxo5.v(2886): </Dynamic>
+            <Dynamic>PLL(BW_CTL_BIAS=&quot;0b1111&quot;,CRIPPLE=&quot;1P&quot;,CSET=&quot;8P&quot;,DELA=&quot;70&quot;,DELB=&quot;7&quot;,DELC=&quot;7&quot;,DELD=&quot;7&quot;,DELE=&quot;7&quot;,DELF=&quot;7&quot;,DIVA=&quot;70&quot;,DIVB=&quot;7&quot;,DIVC=&quot;7&quot;,DIVD=&quot;7&quot;,DIVE=&quot;7&quot;,DIVF=&quot;7&quot;,ENCLK_CLKOP=&quot;ENABLED&quot;,V2I_1V_EN=&quot;ENABLED&quot;,FBK_INTEGER_MODE=&quot;ENABLED&quot;,FBK_MASK=&quot;0b00000000&quot;,FBK_MMD_DIG=&quot;1&quot;,IPI_CMP=&quot;0b1100&quot;,IPP_CTRL=&quot;0b0110&quot;,KP_VCO=&quot;0b00011&quot;,LDT_LOCK   ....   KVCO_SEL=&quot;60&quot;,V2I_PP_ICTRL=&quot;0b11111&quot;,V2I_PP_RES=&quot;9K&quot;,DIV_DEL=72'b01100000110001000110001001100000011000000110000001100010011000100110000,SIM_FLOAT_PRECISION=&quot;0.625&quot;)</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\..\cae_library\synthesis\verilog\lfmxo5.v</Navigation>
+            <Navigation>2886</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\standard.vhd(9): </Dynamic>
+            <Dynamic>standard</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\standard.vhd</Navigation>
+            <Navigation>9</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd(15): </Dynamic>
+            <Dynamic>std_logic_1164</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd</Navigation>
+            <Navigation>15</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd(178): </Dynamic>
+            <Dynamic>std_logic_1164</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd</Navigation>
+            <Navigation>178</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd(18): </Dynamic>
+            <Dynamic>qsim_logic</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd</Navigation>
+            <Navigation>18</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd(753): </Dynamic>
+            <Dynamic>qsim_logic</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd</Navigation>
+            <Navigation>753</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd(54): </Dynamic>
+            <Dynamic>numeric_bit</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd</Navigation>
+            <Navigation>54</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd(834): </Dynamic>
+            <Dynamic>numeric_bit</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd</Navigation>
+            <Navigation>834</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd(57): </Dynamic>
+            <Dynamic>numeric_std</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd</Navigation>
+            <Navigation>57</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd(874): </Dynamic>
+            <Dynamic>numeric_std</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd</Navigation>
+            <Navigation>874</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd(13): </Dynamic>
+            <Dynamic>textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd</Navigation>
+            <Navigation>13</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd(114): </Dynamic>
+            <Dynamic>textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd</Navigation>
+            <Navigation>114</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd(26): </Dynamic>
+            <Dynamic>std_logic_textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd</Navigation>
+            <Navigation>26</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd(72): </Dynamic>
+            <Dynamic>std_logic_textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd</Navigation>
+            <Navigation>72</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd(30): </Dynamic>
+            <Dynamic>std_logic_misc</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd</Navigation>
+            <Navigation>30</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd(182): </Dynamic>
+            <Dynamic>std_logic_misc</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd</Navigation>
+            <Navigation>182</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd(56): </Dynamic>
+            <Dynamic>math_real</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd</Navigation>
+            <Navigation>56</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd(685): </Dynamic>
+            <Dynamic>math_real</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd</Navigation>
+            <Navigation>685</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd(9): </Dynamic>
+            <Dynamic>vl_types</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd</Navigation>
+            <Navigation>9</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd(88): </Dynamic>
+            <Dynamic>vl_types</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd</Navigation>
+            <Navigation>88</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd(25): </Dynamic>
+            <Dynamic>std_logic_arith</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd</Navigation>
+            <Navigation>25</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd(206): </Dynamic>
+            <Dynamic>std_logic_arith</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd</Navigation>
+            <Navigation>206</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_attr.vhd(39): </Dynamic>
+            <Dynamic>attributes</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_attr.vhd</Navigation>
+            <Navigation>39</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd(35): </Dynamic>
+            <Dynamic>std_logic_signed</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd</Navigation>
+            <Navigation>35</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd(96): </Dynamic>
+            <Dynamic>std_logic_signed</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd</Navigation>
+            <Navigation>96</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd(35): </Dynamic>
+            <Dynamic>std_logic_unsigned</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd</Navigation>
+            <Navigation>35</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd(94): </Dynamic>
+            <Dynamic>std_logic_unsigned</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd</Navigation>
+            <Navigation>94</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\synattr.vhd(50): </Dynamic>
+            <Dynamic>attributes</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\synattr.vhd</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(1): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_addsub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>1</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_addsub.v(40): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/adder_subtractor/rtl/lscc_add_sub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_addsub.v</Navigation>
+            <Navigation>40</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(2): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_add.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>2</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_add.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/adder/rtl/lscc_adder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_add.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(3): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_complex_mult.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>3</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_complex_mult.v(52): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/complex_mult/rtl/lscc_complex_mult.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_complex_mult.v</Navigation>
+            <Navigation>52</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(4): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_counter.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>4</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_counter.v(39): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/counter/rtl/lscc_cntr.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_counter.v</Navigation>
+            <Navigation>39</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(5): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_dpram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>5</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_dpram.v(43): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/distributed_dpram/rtl/lscc_distributed_dpram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_dpram.v</Navigation>
+            <Navigation>43</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(6): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_spram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>6</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_spram.v(42): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/distributed_spram/rtl/lscc_distributed_spram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_spram.v</Navigation>
+            <Navigation>42</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(7): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>7</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_rom.v(42): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/distributed_rom/rtl/lscc_distributed_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_rom.v</Navigation>
+            <Navigation>42</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(8): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_shift_reg.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>8</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_shift_reg.v(41): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_shift_reg/rtl/lscc_shift_register.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_shift_reg.v</Navigation>
+            <Navigation>41</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(9): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>9</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo.v(44): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/fifo/rtl/lscc_fifo.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo.v</Navigation>
+            <Navigation>44</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(10): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>10</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v(47): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/fifo_dc/rtl/lscc_fifo_dc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v</Navigation>
+            <Navigation>47</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v(48): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v</Navigation>
+            <Navigation>48</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(128): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_distributed_ram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>128</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(129): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_ecc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>129</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(130): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_flag_and_cnts_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>130</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(131): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_gray_reg.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>131</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(132): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_gray_synchronizer.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>132</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(133): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_prim.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>133</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(134): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_rd_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>134</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(135): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_rd_output_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>135</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(136): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_ring_counter.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>136</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(137): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_wr_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>137</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(138): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>138</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(139): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_prim_gen.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>139</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(140): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_rd_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>140</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(141): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_wr_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>141</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(11): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mac.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>11</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mac.v(52): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/mult_accumulate/rtl/lscc_mult_accumulate.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_mac.v</Navigation>
+            <Navigation>52</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(12): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsubsum.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>12</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsubsum.v(53): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/mult_add_sub_sum/rtl/lscc_mult_add_sub_sum.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsubsum.v</Navigation>
+            <Navigation>53</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(13): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>13</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsub.v(52): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/mult_add_sub/rtl/lscc_mult_add_sub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsub.v</Navigation>
+            <Navigation>52</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(14): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mult.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>14</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mult.v(51): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/multiplier/rtl/lscc_multiplier.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_mult.v</Navigation>
+            <Navigation>51</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(15): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>15</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v(48): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dp/rtl/lscc_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v</Navigation>
+            <Navigation>48</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v(49): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v</Navigation>
+            <Navigation>49</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v(438): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Navigation>
+            <Navigation>438</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(64): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_behavioral.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>64</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(66): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>66</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(478): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>478</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(609): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>609</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(1511): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>1511</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(2456): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>2456</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(4673): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>4673</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(16): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>16</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v(49): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dp/rtl/lscc_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v</Navigation>
+            <Navigation>49</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v(438): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Navigation>
+            <Navigation>438</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(17): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>17</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v(49): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dp_true/rtl/lscc_ram_dp_true.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v</Navigation>
+            <Navigation>49</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v(517): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v</Navigation>
+            <Navigation>517</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(58): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_behavioral.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>58</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(61): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>61</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(257): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>257</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(620): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>620</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(748): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>748</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(1336): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>1336</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(2535): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>2535</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v(518): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_ecc_decoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v</Navigation>
+            <Navigation>518</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(18): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>18</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v(45): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dq/rtl/lscc_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v</Navigation>
+            <Navigation>45</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v(46): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v</Navigation>
+            <Navigation>46</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2839): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_encoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2839</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2840): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_decoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2840</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2841): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2841</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(19): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>19</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v(45): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dq/rtl/lscc_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v</Navigation>
+            <Navigation>45</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v(46): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v</Navigation>
+            <Navigation>46</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2839): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_encoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2839</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2840): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_decoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2840</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2841): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2841</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(20): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>20</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_rom.v(45): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/rom/rtl/lscc_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_rom.v</Navigation>
+            <Navigation>45</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(21): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_sub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>21</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_sub.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/subtractor/rtl/lscc_subtractor.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_sub.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.vhd(4): </Dynamic>
+            <Dynamic>components</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.vhd</Navigation>
+            <Navigation>4</Navigation>
+        </Message>
+        <Message>
+            <ID>35901018</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/radiant/clk_osc/rtl/clk_osc.v(11): </Dynamic>
+            <Dynamic>clk_osc</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/radiant/clk_osc/rtl/clk_osc.v</Navigation>
+            <Navigation>11</Navigation>
+        </Message>
+        <Message>
+            <ID>35901018</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/radiant/clk_osc/rtl/clk_osc.v(95): </Dynamic>
+            <Dynamic>clk_osc_ipgen_lscc_osc(HF_CLK_DIV_DEC=20,HF_CLK_DIV=&quot;19&quot;,FAMILY=&quot;LFMXO5&quot;,DEVICE=&quot;LFMXO5-25&quot;)</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/radiant/clk_osc/rtl/clk_osc.v</Navigation>
+            <Navigation>95</Navigation>
+        </Message>
+        <Message>
+            <ID>35901018</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\..\cae_library\synthesis\verilog\lfmxo5.v(2141): </Dynamic>
+            <Dynamic>OSCA(HF_CLK_DIV=&quot;19&quot;)</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\..\cae_library\synthesis\verilog\lfmxo5.v</Navigation>
+            <Navigation>2141</Navigation>
+        </Message>
+        <Message>
+            <ID>35831038</ID>
+            <Severity>1</Severity>
+            <Dynamic>top</Dynamic>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\standard.vhd(9): </Dynamic>
+            <Dynamic>standard</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\standard.vhd</Navigation>
+            <Navigation>9</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd(15): </Dynamic>
+            <Dynamic>std_logic_1164</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd</Navigation>
+            <Navigation>15</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd(178): </Dynamic>
+            <Dynamic>std_logic_1164</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_1164.vhd</Navigation>
+            <Navigation>178</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd(18): </Dynamic>
+            <Dynamic>qsim_logic</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd</Navigation>
+            <Navigation>18</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd(753): </Dynamic>
+            <Dynamic>qsim_logic</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mgc_qsim.vhd</Navigation>
+            <Navigation>753</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd(54): </Dynamic>
+            <Dynamic>numeric_bit</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd</Navigation>
+            <Navigation>54</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd(834): </Dynamic>
+            <Dynamic>numeric_bit</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_bit.vhd</Navigation>
+            <Navigation>834</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd(57): </Dynamic>
+            <Dynamic>numeric_std</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd</Navigation>
+            <Navigation>57</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd(874): </Dynamic>
+            <Dynamic>numeric_std</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\numeric_std.vhd</Navigation>
+            <Navigation>874</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd(13): </Dynamic>
+            <Dynamic>textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd</Navigation>
+            <Navigation>13</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd(114): </Dynamic>
+            <Dynamic>textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\textio.vhd</Navigation>
+            <Navigation>114</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd(26): </Dynamic>
+            <Dynamic>std_logic_textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd</Navigation>
+            <Navigation>26</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd(72): </Dynamic>
+            <Dynamic>std_logic_textio</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\std_logic_textio.vhd</Navigation>
+            <Navigation>72</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd(30): </Dynamic>
+            <Dynamic>std_logic_misc</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd</Navigation>
+            <Navigation>30</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd(182): </Dynamic>
+            <Dynamic>std_logic_misc</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_misc.vhd</Navigation>
+            <Navigation>182</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd(56): </Dynamic>
+            <Dynamic>math_real</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd</Navigation>
+            <Navigation>56</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd(685): </Dynamic>
+            <Dynamic>math_real</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\math_real.vhd</Navigation>
+            <Navigation>685</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd(9): </Dynamic>
+            <Dynamic>vl_types</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd</Navigation>
+            <Navigation>9</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd(88): </Dynamic>
+            <Dynamic>vl_types</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\mixed_lang_vltype.vhd</Navigation>
+            <Navigation>88</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd(25): </Dynamic>
+            <Dynamic>std_logic_arith</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd</Navigation>
+            <Navigation>25</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd(206): </Dynamic>
+            <Dynamic>std_logic_arith</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_arit.vhd</Navigation>
+            <Navigation>206</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_attr.vhd(39): </Dynamic>
+            <Dynamic>attributes</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_attr.vhd</Navigation>
+            <Navigation>39</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd(35): </Dynamic>
+            <Dynamic>std_logic_signed</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd</Navigation>
+            <Navigation>35</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd(96): </Dynamic>
+            <Dynamic>std_logic_signed</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_sign.vhd</Navigation>
+            <Navigation>96</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd(35): </Dynamic>
+            <Dynamic>std_logic_unsigned</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd</Navigation>
+            <Navigation>35</Navigation>
+        </Message>
+        <Message>
+            <ID>35921013</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd(94): </Dynamic>
+            <Dynamic>std_logic_unsigned</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\syn_unsi.vhd</Navigation>
+            <Navigation>94</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\synattr.vhd(50): </Dynamic>
+            <Dynamic>attributes</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ispfpga\vhdl_packages\synattr.vhd</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(1): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_addsub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>1</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_addsub.v(40): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/adder_subtractor/rtl/lscc_add_sub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_addsub.v</Navigation>
+            <Navigation>40</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(2): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_add.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>2</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_add.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/adder/rtl/lscc_adder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_add.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(3): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_complex_mult.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>3</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_complex_mult.v(52): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/complex_mult/rtl/lscc_complex_mult.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_complex_mult.v</Navigation>
+            <Navigation>52</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(4): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_counter.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>4</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_counter.v(39): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/counter/rtl/lscc_cntr.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_counter.v</Navigation>
+            <Navigation>39</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(5): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_dpram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>5</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_dpram.v(43): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/distributed_dpram/rtl/lscc_distributed_dpram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_dpram.v</Navigation>
+            <Navigation>43</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(6): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_spram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>6</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_spram.v(42): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/distributed_spram/rtl/lscc_distributed_spram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_spram.v</Navigation>
+            <Navigation>42</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(7): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>7</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_rom.v(42): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/distributed_rom/rtl/lscc_distributed_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_rom.v</Navigation>
+            <Navigation>42</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(8): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_shift_reg.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>8</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_shift_reg.v(41): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_shift_reg/rtl/lscc_shift_register.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_distributed_shift_reg.v</Navigation>
+            <Navigation>41</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(9): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>9</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo.v(44): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/fifo/rtl/lscc_fifo.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo.v</Navigation>
+            <Navigation>44</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(10): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>10</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v(47): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/fifo_dc/rtl/lscc_fifo_dc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v</Navigation>
+            <Navigation>47</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v(48): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_fifo_dc.v</Navigation>
+            <Navigation>48</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(128): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_distributed_ram.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>128</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(129): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_ecc.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>129</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(130): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_flag_and_cnts_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>130</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(131): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_gray_reg.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>131</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(132): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_gray_synchronizer.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>132</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(133): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_prim.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>133</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(134): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_rd_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>134</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(135): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_rd_output_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>135</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(136): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_ring_counter.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>136</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(137): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden_wr_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>137</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(138): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_harden.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>138</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(139): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_prim_gen.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>139</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(140): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_rd_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>140</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v(141): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc_wr_ctrl_logic.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/fifo_dc/rtl/lscc_lfmxo4_fifo_dc.v</Navigation>
+            <Navigation>141</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(11): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mac.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>11</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mac.v(52): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/mult_accumulate/rtl/lscc_mult_accumulate.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_mac.v</Navigation>
+            <Navigation>52</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(12): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsubsum.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>12</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsubsum.v(53): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/mult_add_sub_sum/rtl/lscc_mult_add_sub_sum.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsubsum.v</Navigation>
+            <Navigation>53</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(13): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>13</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsub.v(52): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/mult_add_sub/rtl/lscc_mult_add_sub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_multaddsub.v</Navigation>
+            <Navigation>52</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(14): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mult.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>14</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_mult.v(51): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/multiplier/rtl/lscc_multiplier.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_mult.v</Navigation>
+            <Navigation>51</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(15): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>15</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v(48): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dp/rtl/lscc_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v</Navigation>
+            <Navigation>48</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v(49): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp.v</Navigation>
+            <Navigation>49</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v(438): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Navigation>
+            <Navigation>438</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(64): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_behavioral.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>64</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(66): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>66</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(478): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>478</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(609): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>609</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(1511): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>1511</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(2456): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>2456</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v(4673): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Navigation>
+            <Navigation>4673</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(16): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>16</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v(49): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dp/rtl/lscc_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v</Navigation>
+            <Navigation>49</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_be.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v(438): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp_impl.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp/rtl/lscc_lfmxo4_ram_dp.v</Navigation>
+            <Navigation>438</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(17): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>17</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v(49): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dp_true/rtl/lscc_ram_dp_true.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v</Navigation>
+            <Navigation>49</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dp_true.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v(517): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v</Navigation>
+            <Navigation>517</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(58): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_behavioral.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>58</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(61): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>61</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(257): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>257</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(620): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>620</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(748): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>748</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(1336): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>1336</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v(2535): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_functions.vh</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_impl.v</Navigation>
+            <Navigation>2535</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v(518): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true_ecc_decoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dp_true/rtl/lscc_lfmxo4_ram_dp_true.v</Navigation>
+            <Navigation>518</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(18): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>18</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v(45): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dq/rtl/lscc_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v</Navigation>
+            <Navigation>45</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v(46): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq.v</Navigation>
+            <Navigation>46</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2839): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_encoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2839</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2840): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_decoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2840</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2841): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2841</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(19): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>19</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v(45): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/ram_dq/rtl/lscc_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v</Navigation>
+            <Navigation>45</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v(46): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_ram_dq_be.v</Navigation>
+            <Navigation>46</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2839): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_encoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2839</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2840): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/hsiao_ecc_decoder.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2840</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v(2841): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq_lut_decode.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/../LFMXO4/ram_dq/rtl/lscc_lfmxo4_ram_dq.v</Navigation>
+            <Navigation>2841</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(20): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>20</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_rom.v(45): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/rom/rtl/lscc_rom.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_rom.v</Navigation>
+            <Navigation>45</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v(21): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_sub.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.v</Navigation>
+            <Navigation>21</Navigation>
+        </Message>
+        <Message>
+            <ID>35901328</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_sub.v(50): </Dynamic>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/../common/subtractor/rtl/lscc_subtractor.v</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_sub.v</Navigation>
+            <Navigation>50</Navigation>
+        </Message>
+        <Message>
+            <ID>35921014</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.vhd(4): </Dynamic>
+            <Dynamic>components</Dynamic>
+            <Navigation>C:/lscc/radiant/2026.2/ip/pmi/pmi_lfmxo5.vhd</Navigation>
+            <Navigation>4</Navigation>
+        </Message>
+        <Message>
+            <ID>35921012</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd(5): </Dynamic>
+            <Dynamic>uart</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd</Navigation>
+            <Navigation>5</Navigation>
+        </Message>
+        <Message>
+            <ID>35921010</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd(25): </Dynamic>
+            <Dynamic>rtl</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd</Navigation>
+            <Navigation>25</Navigation>
+        </Message>
+        <Message>
+            <ID>35921012</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/arbiter/arbiter.vhd(6): </Dynamic>
+            <Dynamic>arbiter</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/arbiter/arbiter.vhd</Navigation>
+            <Navigation>6</Navigation>
+        </Message>
+        <Message>
+            <ID>35921010</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/arbiter/arbiter.vhd(29): </Dynamic>
+            <Dynamic>rtl</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/arbiter/arbiter.vhd</Navigation>
+            <Navigation>29</Navigation>
+        </Message>
+        <Message>
+            <ID>35921012</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/registers/reg.vhd(6): </Dynamic>
+            <Dynamic>reg</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/registers/reg.vhd</Navigation>
+            <Navigation>6</Navigation>
+        </Message>
+        <Message>
+            <ID>35921010</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/registers/reg.vhd(23): </Dynamic>
+            <Dynamic>rtl</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/registers/reg.vhd</Navigation>
+            <Navigation>23</Navigation>
+        </Message>
+        <Message>
+            <ID>35921012</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd(6): </Dynamic>
+            <Dynamic>pwm</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd</Navigation>
+            <Navigation>6</Navigation>
+        </Message>
+        <Message>
+            <ID>35921010</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd(27): </Dynamic>
+            <Dynamic>rtl</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/pwm.vhd</Navigation>
+            <Navigation>27</Navigation>
+        </Message>
+        <Message>
+            <ID>35921012</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/beat.vhd(5): </Dynamic>
+            <Dynamic>beat</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/beat.vhd</Navigation>
+            <Navigation>5</Navigation>
+        </Message>
+        <Message>
+            <ID>35921010</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/beat.vhd(18): </Dynamic>
+            <Dynamic>rtl</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/pwm/beat.vhd</Navigation>
+            <Navigation>18</Navigation>
+        </Message>
+        <Message>
+            <ID>35921012</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(4): </Dynamic>
+            <Dynamic>top</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
+            <Navigation>4</Navigation>
+        </Message>
+        <Message>
+            <ID>35921010</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd(21): </Dynamic>
+            <Dynamic>rtl</Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/top.vhd</Navigation>
+            <Navigation>21</Navigation>
+        </Message>
+        <Message>
+            <ID>35901018</ID>
+            <Severity>1</Severity>
+            <Dynamic>clk_osc.v(83): </Dynamic>
+            <Dynamic>clk_osc</Dynamic>
+            <Navigation>clk_osc.v</Navigation>
+            <Navigation>83</Navigation>
+        </Message>
+        <Message>
+            <ID>35901018</ID>
+            <Severity>1</Severity>
+            <Dynamic>clk_pll.v(83): </Dynamic>
+            <Dynamic>clk_pll</Dynamic>
+            <Navigation>clk_pll.v</Navigation>
+            <Navigation>83</Navigation>
+        </Message>
+        <Message>
+            <ID>35921172</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd(153): </Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd</Navigation>
+            <Navigation>153</Navigation>
+        </Message>
+        <Message>
+            <ID>35921172</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd(199): </Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd</Navigation>
+            <Navigation>199</Navigation>
+        </Message>
+        <Message>
+            <ID>35921172</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd(301): </Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd</Navigation>
+            <Navigation>301</Navigation>
+        </Message>
+        <Message>
+            <ID>35921172</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd(340): </Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/uart/uart.vhd</Navigation>
+            <Navigation>340</Navigation>
+        </Message>
+        <Message>
+            <ID>35921172</ID>
+            <Severity>1</Severity>
+            <Dynamic>C:/project/mystuff/SMARTHOME_LightAI/rtl/arbiter/arbiter.vhd(210): </Dynamic>
+            <Navigation>C:/project/mystuff/SMARTHOME_LightAI/rtl/arbiter/arbiter.vhd</Navigation>
+            <Navigation>210</Navigation>
+        </Message>
+        <Message>
             <ID>2012402</ID>
             <Severity>16</Severity>
-            <Dynamic>CD638 :&quot;C:\project\mystuff\SMARTHOME_LightAI\radiant\impl_1\reveal_workspace\tmpreveal\top.vhd&quot;:302:11:302:19|Signal reveal_in is undriven. Either assign the signal a value or remove the signal declaration.</Dynamic>
+            <Dynamic>CD638 :&quot;C:\project\mystuff\SMARTHOME_LightAI\radiant\impl_1\reveal_workspace\tmpreveal\top.vhd&quot;:304:11:304:19|Signal reveal_in is undriven. Either assign the signal a value or remove the signal declaration.</Dynamic>
             <Navigation>CD638</Navigation>
             <Navigation>C:\project\mystuff\SMARTHOME_LightAI\radiant\impl_1\reveal_workspace\tmpreveal\top.vhd</Navigation>
-            <Navigation>302</Navigation>
+            <Navigation>304</Navigation>
             <Navigation>11</Navigation>
-            <Navigation>302</Navigation>
+            <Navigation>304</Navigation>
             <Navigation>19</Navigation>
             <Navigation>Signal reveal_in is undriven. Either assign the signal a value or remove the signal declaration.</Navigation>
         </Message>
         <Message>
             <ID>2012402</ID>
             <Severity>16</Severity>
-            <Dynamic>CD638 :&quot;C:\project\mystuff\SMARTHOME_LightAI\radiant\impl_1\reveal_workspace\tmpreveal\top.vhd&quot;:303:11:303:20|Signal reveal_out is undriven. Either assign the signal a value or remove the signal declaration.</Dynamic>
+            <Dynamic>CD638 :&quot;C:\project\mystuff\SMARTHOME_LightAI\radiant\impl_1\reveal_workspace\tmpreveal\top.vhd&quot;:305:11:305:20|Signal reveal_out is undriven. Either assign the signal a value or remove the signal declaration.</Dynamic>
             <Navigation>CD638</Navigation>
             <Navigation>C:\project\mystuff\SMARTHOME_LightAI\radiant\impl_1\reveal_workspace\tmpreveal\top.vhd</Navigation>
-            <Navigation>303</Navigation>
+            <Navigation>305</Navigation>
             <Navigation>11</Navigation>
-            <Navigation>303</Navigation>
+            <Navigation>305</Navigation>
             <Navigation>20</Navigation>
             <Navigation>Signal reveal_out is undriven. Either assign the signal a value or remove the signal declaration.</Navigation>
         </Message>
@@ -3332,14 +6231,14 @@
         <Message>
             <ID>2013202</ID>
             <Severity>16</Severity>
-            <Dynamic>MT530 :&quot;c:\project\mystuff\smarthome_lightai\radiant\impl_1\reveal_workspace\tmpreveal\uart_uniq_0.vhd&quot;:193:8:193:9|Found inferred clock top|s_clk_pll which controls 3407 sequential elements including uart_inst.r_tx_fsm[0]. This clock has no specified timing constraint which may adversely impact design performance.</Dynamic>
+            <Dynamic>MT530 :&quot;c:\project\mystuff\smarthome_lightai\radiant\impl_1\reveal_workspace\tmpreveal\uart_uniq_0.vhd&quot;:193:8:193:9|Found inferred clock top|s_clk_pll which controls 3528 sequential elements including uart_inst.r_tx_fsm[0]. This clock has no specified timing constraint which may adversely impact design performance.</Dynamic>
             <Navigation>MT530</Navigation>
             <Navigation>c:\project\mystuff\smarthome_lightai\radiant\impl_1\reveal_workspace\tmpreveal\uart_uniq_0.vhd</Navigation>
             <Navigation>193</Navigation>
             <Navigation>8</Navigation>
             <Navigation>193</Navigation>
             <Navigation>9</Navigation>
-            <Navigation>Found inferred clock top|s_clk_pll which controls 3407 sequential elements including uart_inst.r_tx_fsm[0]. This clock has no specified timing constraint which may adversely impact design performance. </Navigation>
+            <Navigation>Found inferred clock top|s_clk_pll which controls 3528 sequential elements including uart_inst.r_tx_fsm[0]. This clock has no specified timing constraint which may adversely impact design performance. </Navigation>
         </Message>
         <Message>
             <ID>2019993</ID>
@@ -3365,12 +6264,12 @@
         <Message>
             <ID>2013182</ID>
             <Severity>16</Severity>
-            <Dynamic>MT246 :&quot;c:\project\mystuff\smarthome_lightai\radiant\impl_1\reveal_workspace\tmpreveal\top.vhd&quot;:1229:4:1229:15|Blackbox JTAGH19 is missing a user supplied timing model. This may have a negative effect on timing analysis and optimizations (Quality of Results)</Dynamic>
+            <Dynamic>MT246 :&quot;c:\project\mystuff\smarthome_lightai\radiant\impl_1\reveal_workspace\tmpreveal\top.vhd&quot;:1231:4:1231:15|Blackbox JTAGH19 is missing a user supplied timing model. This may have a negative effect on timing analysis and optimizations (Quality of Results)</Dynamic>
             <Navigation>MT246</Navigation>
             <Navigation>c:\project\mystuff\smarthome_lightai\radiant\impl_1\reveal_workspace\tmpreveal\top.vhd</Navigation>
-            <Navigation>1229</Navigation>
+            <Navigation>1231</Navigation>
             <Navigation>4</Navigation>
-            <Navigation>1229</Navigation>
+            <Navigation>1231</Navigation>
             <Navigation>15</Navigation>
             <Navigation>Blackbox JTAGH19 is missing a user supplied timing model. This may have a negative effect on timing analysis and optimizations (Quality of Results)</Navigation>
         </Message>
@@ -3401,16 +6300,16 @@
         <Message>
             <ID>2019993</ID>
             <Severity>16</Severity>
-            <Dynamic>MT646 |Found inferred clock top|s_clk_pll with period 5.00ns. Please declare a clock for each of the following:</Dynamic>
+            <Dynamic>MT646 |Found inferred clock top|s_clk_pll with period 33.33ns. Please declare a clock for each of the following:</Dynamic>
             <Navigation>MT646</Navigation>
-            <Navigation>Found inferred clock top|s_clk_pll with period 5.00ns. Please declare a clock for each of the following:</Navigation>
+            <Navigation>Found inferred clock top|s_clk_pll with period 33.33ns. Please declare a clock for each of the following:</Navigation>
         </Message>
         <Message>
             <ID>2013187</ID>
             <Severity>16</Severity>
-            <Dynamic>MT420 |Found inferred clock top|jtck_inferred_clock with period 5.00ns. Please declare a user-defined clock on net jtck.</Dynamic>
+            <Dynamic>MT420 |Found inferred clock top|jtck_inferred_clock with period 33.33ns. Please declare a user-defined clock on net jtck.</Dynamic>
             <Navigation>MT420</Navigation>
-            <Navigation>Found inferred clock top|jtck_inferred_clock with period 5.00ns. Please declare a user-defined clock on net jtck.</Navigation>
+            <Navigation>Found inferred clock top|jtck_inferred_clock with period 33.33ns. Please declare a user-defined clock on net jtck.</Navigation>
         </Message>
         <Message>
             <ID>35811146</ID>
@@ -3475,6 +6374,14 @@
             <ID>35811145</ID>
             <Severity>1</Severity>
             <Dynamic>jtaghub_inst/CDN_reg.ff_inst</Dynamic>
+        </Message>
+    </Task>
+    <Task name="Map">
+        <Message>
+            <ID>52281053</ID>
+            <Severity>256</Severity>
+            <Dynamic>CLKOP</Dynamic>
+            <Dynamic>u_clk_pll/lscc_pll_inst/gen_no_refclk_mon.u_PLL.PLL_inst</Dynamic>
         </Message>
     </Task>
 </BaliMessageLog>

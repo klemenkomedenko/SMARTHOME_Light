@@ -32,4 +32,4 @@ try {
     Write-Host "Simulation logs: $build"
 }
 if ($failed.Count) { throw "Failed regressions: $($failed -join ', ')" }
-Write-Host 'PASS: all RTL regressions'
+Write-Host 'PASS: all RTL regressions'

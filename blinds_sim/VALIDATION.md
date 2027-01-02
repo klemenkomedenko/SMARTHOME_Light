@@ -109,4 +109,4 @@ initialization. The other four suites report no runtime warnings.
   are not covered. The arbiter consumes a write
   terminator without checking its value.
 - Timer limits are written as two independent bytes: configure while disabled;
-  this change does not introduce atomic live timer updates.
+  this change does not introduce atomic live timer updates.

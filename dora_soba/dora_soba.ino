@@ -36,9 +36,9 @@
 // ============================================================
 // Receiver ESP32 MAC addresses
 // ============================================================
-const uint8_t LIGHT_1_RECEIVER_MAC[] = {0x34, 0xCD, 0xB0, 0x91, 0x32, 0xAC};
-const uint8_t LIGHT_2_RECEIVER_MAC[] = {0x34, 0xCD, 0xB0, 0x91, 0x32, 0xAC};
-const uint8_t BLIND_RECEIVER_MAC[] = {0x34, 0xCD, 0xB0, 0x84, 0xA6, 0xD8};
+const uint8_t LIGHT_1_RECEIVER_MAC[] = {0x34, 0xCD, 0xB0, 0x91, 0x32, 0xA8};
+const uint8_t LIGHT_2_RECEIVER_MAC[] = {0x34, 0xCD, 0xB0, 0x91, 0x32, 0xA8};
+const uint8_t BLIND_RECEIVER_MAC[] = {0x34, 0xCD, 0xB0, 0x91, 0x32, 0xA8};
 
 // ============================================================
 // Tuning

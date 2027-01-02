@@ -32,4 +32,4 @@ try {
     # Remove only this invocation's generated sketch, including staged secrets.
     if (Test-Path $stageRoot) { Remove-Item -LiteralPath $stageRoot -Recurse -Force }
 }
-exit $exitCode
+exit $exitCode

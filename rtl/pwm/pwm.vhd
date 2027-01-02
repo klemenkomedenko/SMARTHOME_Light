@@ -147,4 +147,4 @@ begin
     o_pwm <= r_pwm; -- Output PWM signal based on current dimming value
     
 
-end architecture;
+end architecture;

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<RadiantProject version="4.2" radiant="2024.1.1.259.1" title="radiant_1" device="LFMXO5-25-7BBG256C" performance_grade="7_Low-Power_1.0V" family_int="jd5f00" device_int="jd5f25" package_int="BBG256" operation_int="COM" speed_int="4" default_implementation="impl_1">
+<RadiantProject version="4.2" radiant="2026.2.0.45.0" title="radiant_1" device="LFMXO5-25-7BBG256C" performance_grade="7_Low-Power_1.0V" family_int="jd5f00" device_int="jd5f25" package_int="BBG256" operation_int="COM" speed_int="4" default_implementation="impl_1">
     <Options/>
     <Implementation title="impl_1" dir="impl_1" description="impl_1" synthesis="lse" default_strategy="Strategy1">
         <Options def_top="top"/>
@@ -33,6 +33,9 @@
         <Source name="../blinds_sim/top_tb.v" type="Verilog" type_short="Verilog" syn_sim="SimOnly">
             <Options/>
         </Source>
+        <Source name="timing.sdc" type="Pre-Synthesis Constraints File" type_short="SDC">
+            <Options module_filename="../blinds_rtl/top.vhd"/>
+        </Source>
         <Source name="pins.pdc" type="Physical Constraints File" type_short="PDC">
             <Options/>
         </Source>
@@ -44,9 +47,6 @@
         </Source>
         <Source name="source/impl_1.xcf" type="Programming Project File" type_short="Programming">
             <Options/>
-        </Source>
-        <Source name="timing.sdc" type="Pre-Synthesis Constraints File" type_short="SDC">
-            <Options module_filename="../blinds_rtl/top.vhd"/>
         </Source>
     </Implementation>
     <Strategy name="Strategy1" file="radiant_11.sty"/>

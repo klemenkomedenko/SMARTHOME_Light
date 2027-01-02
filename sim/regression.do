@@ -52,4 +52,4 @@ foreach full_range {false true} {
     }
     quit -sim
 }
-quit -code 0 -force
+quit -code 0 -force

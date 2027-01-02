@@ -272,4 +272,4 @@ begin
         std.env.finish;
     end process;
     process begin wait for 1 ms; assert false report "Blinds watchdog" severity failure; end process;
-end architecture;
+end architecture;

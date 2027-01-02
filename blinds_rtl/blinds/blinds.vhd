@@ -486,4 +486,4 @@ begin
 
     o_relay_up <= r_relay_up;
     o_relay_down <= r_relay_down;
-end architecture;
+end architecture;
