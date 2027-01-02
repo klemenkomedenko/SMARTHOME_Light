@@ -39,7 +39,7 @@ The same bytes travel the whole way. [The UART protocol](uart-protocol.md) descr
 - After each restart a blind opens and closes fully and ignores the button boards until it is
   done. This gives it a known position.
 - The position is counted by time. Each blind has its own travel time, 60 s by default and
-  131 s at most.
+  131 s at most. The opening after a restart takes this time too, but at least 60 s.
 - Setup is sent again every 5 s, so an FPGA that restarted is set up again by itself.
 - A relay toggles each time it receives a 1.
 - The wall buttons go straight to the blind relays. The position count does not include them,
