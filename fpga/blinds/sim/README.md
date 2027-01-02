@@ -23,6 +23,15 @@ Not built in Radiant and not tried on a board.
 [wall_buttons_tb.vhd](wall_buttons_tb.vhd) checks every button on its own relay, and the OR with
 UART control. Up and down of one blind can be on together; there is no interlock.
 
+## Opening after a restart, 2027-01-02
+
+Checked with GHDL only; all six suites pass. Not built in Radiant and not tried on a board.
+
+- The opening lasted `g_timer` (60 s) even when the travel limit was longer, so a slow blind
+  stopped before it was open. It now lasts for the longer of the two.
+- A command sent during the opening and closing was kept and started the blind afterwards.
+  It is now dropped.
+
 ## Fixes
 
 - [Top-level read decode](../rtl/top.vhd): replaced the fixed 11-blind/4-relay

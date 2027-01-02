@@ -7,7 +7,7 @@ use ieee.math_real.all;
 entity blinds is
     generic (
         --! Generic parameters can be added here if needed
-        g_timer : integer := 100; --! Default timer value for timing operations
+        g_timer : integer := 100; --! Shortest homing opening in beats; a longer travel limit extends it
         g_dly_timer : integer := 50; --! Default timer value for delay operations
         N_BASE_ADDR : integer := 0 --! Base address for the blinds registers
     );
@@ -338,7 +338,12 @@ begin
             when IDLE =>
 
             when WAIT_INIT =>
-                s_timer <= to_unsigned(g_timer, s_timer'length); --! Set timer for initialization (e.g., 300 cycles)
+                -- Homing opens for the blind's own travel time, but never for less than g_timer.
+                if (unsigned(s_timer_limit) > to_unsigned(g_timer, s_timer'length)) then
+                    s_timer <= unsigned(s_timer_limit);
+                else
+                    s_timer <= to_unsigned(g_timer, s_timer'length);
+                end if;
                 if (i_beat = '1' and r_dly_timer < to_unsigned(g_dly_timer, r_dly_timer'length)) then
                     s_dly_timer <= r_dly_timer + 1; --! Count the relay pause and hold it when complete
                 else
@@ -445,6 +450,14 @@ begin
             s_relay_up <= '0';
             s_relay_down <= '0';
         end if;
+        -- Drop commands that arrive during homing, so they don't move the blind afterwards.
+        case r_fsm is
+            when WAIT_INIT | FULLY_OPEN | WANT_1s_OPEN | FULLY_CLOSED =>
+                s_up_clear <= '1';
+                s_down_clear <= '1';
+            when others =>
+                null;
+        end case;
         case r_fsm is
             when FULLY_OPEN | UP_WAIT | UP_FULLY_OPEN | UP_USER_OPEN =>
                 if r_timer = 0 then

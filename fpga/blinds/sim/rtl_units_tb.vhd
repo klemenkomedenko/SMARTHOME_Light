@@ -213,10 +213,21 @@ begin
         -- Homing waits for the relay pause, also directly after reset.
         for i in 1 to 2 loop idle_cycles(4); pulse; end loop;
         assert relay_up = '1' and relay_down = '0' report "Homing did not start" severity failure;
-        for i in 1 to 4 loop pulse; end loop;
+        -- The travel limit (6) is longer than g_timer (4), so homing opens for the limit.
+        for i in 1 to 5 loop
+            pulse;
+            assert relay_up = '1' report "Homing opening ended before the travel limit" severity failure;
+        end loop;
+        pulse;
         idle_cycles(2);
         for i in 1 to 4 loop pulse; end loop;
         assert relay_down = '1' report "Calibration closing did not start" severity failure;
+        -- Commands during homing are dropped, not carried out afterwards.
+        wr(3, 1); wr(4, 1); tick(clk, 4);
+        for i in 3 to 4 loop
+            addr <= std_logic_vector(to_unsigned(i, 8)); wait for 1 ns;
+            assert rdata = x"00" report "Command was kept during homing" severity failure;
+        end loop;
         for i in 1 to 6 loop pulse; end loop;
         for i in 1 to 2 loop pulse; end loop;
         idle_cycles(4);
@@ -263,12 +274,19 @@ begin
         -- The motor must pause before homing reverses it.
         beat <= '0'; rst <= '1'; tick(clk, 2); rst <= '0'; tick(clk, 3);
         wr(0, 6); wr(2, 1);
-        for i in 1 to 2 + 4 + 4 loop pulse; end loop;
+        for i in 1 to 2 + 6 + 4 loop pulse; end loop;
         assert relay_down = '1' report "Closing did not start before restart" severity failure;
         wr(2, 0); wr(2, 1);
         for i in 1 to 2 loop idle_cycles(4); pulse; end loop;
         assert relay_up = '1' and relay_down = '0' report "Homing did not restart after pause" severity failure;
-        report "PASS: blinds calibration, restart pause, endpoints, release, limit changes, fast beat, disable and reset";
+        -- With a travel limit below g_timer, homing still opens for g_timer.
+        rst <= '1'; tick(clk, 2); rst <= '0'; tick(clk, 3);
+        wr(0, 2); wr(2, 1);
+        for i in 1 to 2 + 3 loop pulse; end loop;
+        assert relay_up = '1' report "Homing opening shorter than g_timer" severity failure;
+        pulse;
+        idle_cycles(2);
+        report "PASS: blinds calibration, homing time, commands during homing, restart pause, endpoints, release, limit changes, fast beat, disable and reset";
         std.env.finish;
     end process;
     process begin wait for 1 ms; assert false report "Blinds watchdog" severity failure; end process;

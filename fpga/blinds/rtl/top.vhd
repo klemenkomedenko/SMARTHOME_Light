@@ -10,7 +10,7 @@ entity top is
         g_BEAT_FREQ   : integer := 500;  --! Beat frequency for PWM timing control 2 ms
         g_N_BLINDS     : integer := 9; --! Number of blinds in the system
         g_N_ON_OFF     : integer := 10; --! Number of blinds in the system
-        g_timer : integer := 30000; --! Default timer value for timing operations
+        g_timer : integer := 30000; --! Shortest opening after a restart in beats (60 s); a longer travel limit extends it
         g_dly_timer : integer := 800; --! Default timer value for delay operations
         g_RX_TIMEOUT_MS : positive := 20 --! Longest gap inside a UART frame; must stay below the sender's 100 ms stop repeat
     );

@@ -8,7 +8,7 @@ Source: [blinds.vhd](blinds.vhd)
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `g_timer` | integer | 100 | Length of the opening after a restart, in beats |
+| `g_timer` | integer | 100 | Shortest opening after a restart, in beats |
 | `g_dly_timer` | integer | 50 | Relay pause, in beats |
 | `N_BASE_ADDR` | integer | 0 | First of the five registers of this blind |
 
@@ -30,8 +30,9 @@ Source: [blinds.vhd](blinds.vhd)
 
 1. **Setup.** The blind waits until its setup register is 1 and its relays have been off for
    `g_dly_timer` beats.
-2. **Restart run.** It opens for `g_timer` beats, pauses, closes for the travel limit, and
-   ignores commands until that is done. After this the position is known.
+2. **Restart run.** It opens for the travel limit, or for `g_timer` beats if that is longer,
+   pauses, and closes for the travel limit. Commands that arrive before the closing ends are
+   dropped. After this the position is known.
 3. **Commands.** The blind moves while its up or down register is 1, and stops when the
    register is cleared. It stops by itself at the end of the travel and clears the command.
 4. **Pause.** Every movement is followed by a pause of `g_dly_timer` beats.
