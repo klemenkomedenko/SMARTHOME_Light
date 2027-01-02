@@ -32,6 +32,17 @@ Checked with GHDL only; all six suites pass. Not built in Radiant and not tried 
 - A command sent during the opening and closing was kept and started the blind afterwards.
   It is now dropped.
 
+## Wrong circuit from LSE, 2027-01-02
+
+On the board the blinds only closed: the opening after a restart was skipped and UP did
+nothing. The RTL simulated correctly, but the netlist from Radiant 2026.2 LSE cleared the travel
+timer outside the moving states. `blinds.vhd` now assigns the timer in a single case statement.
+
+Checked with Icarus Verilog and simple models of the Lattice cells, with one timer step per
+clock: the old netlist fails like the board (blind 1), the new one opens and closes fully and
+follows UP and DOWN on all nine blinds. The RTL suites cannot find this kind of fault, so after
+a change to `blinds.vhd` also check the board or the netlist (`impl_1/blinds_impl_1.vm`).
+
 ## Fixes
 
 - [Top-level read decode](../rtl/top.vhd): replaced the fixed 11-blind/4-relay
