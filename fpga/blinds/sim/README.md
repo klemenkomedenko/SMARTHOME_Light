@@ -32,6 +32,20 @@ Checked with GHDL only; all six suites pass. Not built in Radiant and not tried 
 - A command sent during the opening and closing was kept and started the blind afterwards.
   It is now dropped.
 
+## Shorter motor pause, 2027-01-02
+
+`g_dly_timer` in `top.vhd` went from 800 to 250 beats, so the pause after a stop is 0.5 s, not
+1.6 s; the sections above give the old time. Checked with GHDL only; all six suites pass.
+Time from a command in the `blinds` registers to the relay, with the real pause lengths:
+
+| Command | 800 beats | 250 beats |
+| --- | --- | --- |
+| Blind standing for 2 s | under 1 ms | under 1 ms |
+| 0.3 s after a stop, same or other direction | 1.3 s | 0.2 s |
+| 0.1 s after the restart run | 1.5 s | 0.4 s |
+
+Not built in Radiant and not tried with a motor.
+
 ## Wrong circuit from LSE, 2027-01-02
 
 On the board the blinds only closed: the opening after a restart was skipped and UP did
