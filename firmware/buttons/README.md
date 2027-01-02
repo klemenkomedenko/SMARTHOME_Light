@@ -48,7 +48,7 @@ the final UART stop bit, and serialize all clients sharing the FPGA UART.
   older than 2 seconds make it UNKNOWN, not OFF. The last boolean value is
   retained but must not be used while `stateKnown` is false.
 - A press that starts while state is unknown is ignored through its release;
-  press again after the log reports `FPGA confirmed ON/OFF`. This avoids toggling
+  press again after the state is confirmed (`FPGA confirmed ON/OFF` in the debug prints). This avoids toggling
   the wrong way when the actual FPGA state is unavailable. Dimming pauses while
   state is unknown. Enable writes invalidate the snapshot until the follow-up read.
 - The WiFi receive callback only copies messages to a bounded queue. Parsing,
@@ -130,7 +130,8 @@ search for the router in the background and never wait for it:
 
 ## Delivery and limitations
 
-The sender logs the exact frame and whether it was queued. Neither queuing nor
+With `DEBUG_PRINTS` on, the sender logs the exact frame and whether it was queued
+([debug prints](../README.md#debug-prints)). A failed send is always logged. Neither queuing nor
 the ESP-NOW delivery callback proves the FPGA applied the command. FPGA writes
 have no reply; enable-register reads reconcile on/off state. This sketch does not
 retry light writes or confirm initial-duty delivery. Do not automatically retry dim commands: duplicated

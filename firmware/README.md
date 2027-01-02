@@ -39,6 +39,37 @@ passes them.
 - `buttons/dora_soba/upload_ota.bat` compiles that sketch and loads it over WiFi. The IP
   address is in the file.
 
+## Debug prints
+
+Both sketches have one switch near the top:
+
+```
+const bool DEBUG_PRINTS = true;
+```
+
+Open the serial monitor at 115200 baud to see the prints. Set it to `false` and load the board
+again to turn them off. Startup messages, connection changes, warnings and errors are always
+printed.
+
+| Sketch | Debug prints |
+| --- | --- |
+| Button board | Button presses, every light, blind and relay command with the receiver's MAC address and all bytes, repeats, blind setup with its travel time, light state changes |
+| Receiver | Every write passed to the FPGA with its bytes and sender, every read reply, and the bytes behind a failed, expired or dropped command |
+
+For example, the setup of blind 1 with 60 s travel time on both sides:
+
+```
+[BLINDS Blind 1 -> blind receiver 34:CD:B0:84:A6:D8] 4B 00 02 30 75 01 0D queued=OK
+To FPGA: 4B 00 02 30 75 01 0D from ESP-NOW 34:CD:B0:00:00:01
+```
+
+`queued=OK` means the radio accepted the command, not that the FPGA applied it. The regular
+light state polls are printed only by the receiver. A debug line that does not fit in the serial
+buffer is skipped and counted (`3 debug lines skipped`), so the prints do not hold up the
+commands.
+
+The pin configurator always generates sketches with `DEBUG_PRINTS = true`.
+
 ## Add a room
 
 1. Open the pin configurator, add a room, choose its buttons and download the sketch.

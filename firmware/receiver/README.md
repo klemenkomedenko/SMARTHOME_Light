@@ -145,8 +145,8 @@ trusted: ESP-NOW peers are unencrypted and no command authentication is added.
 This is best-effort control, not guaranteed delivery or a safety-rated motor-stop
 path: queue overflow, expired commands, radio outages and OTA can lose commands.
 ESP-NOW reply peers are retained up to the SDK peer limit (normally 20); adding
-further distinct clients can fail until restart. Raw-frame logging is disabled by
-default to avoid delaying UART service. Timing budgets are not hard real-time
+further distinct clients can fail until restart. [Debug prints](../README.md#debug-prints)
+are skipped when the serial buffer is full, to avoid delaying UART service. Timing budgets are not hard real-time
 guarantees; WiFi/OTA and OS scheduling can still exceed client deadlines. A quiet
 recovery interval reduces stale-reply risk but cannot prove correlation if the
 FPGA produces an arbitrarily late valid response; the raw protocol has no IDs.
