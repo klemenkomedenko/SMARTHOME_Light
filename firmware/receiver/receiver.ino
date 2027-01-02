@@ -12,10 +12,21 @@
 #include <esp_wifi.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
+#include <stdarg.h>
 #include <type_traits>
 
 #include "secrets.h"
 #include "bridge_protocol.h"
+
+// ============================================================
+// Debug prints
+// true:  also every command sent to the FPGA and every reply from it.
+// false: only startup messages, connection changes, warnings and errors.
+// ============================================================
+const bool DEBUG_PRINTS = true;
+const int DEBUG_DATA_BYTES = 32; // Longer frames are cut in the print only
+const size_t DEBUG_LINE_BYTES = 224;
+const size_t SERIAL_TX_BUFFER_BYTES = 4096; // Holds a burst of lines
 
 // ============================================================
 // UART to FPGA — adjust pins and baud rate to match your FPGA
@@ -53,9 +64,6 @@ const unsigned long REPLY_TIMEOUT_MS = 150; // Includes partial/stalled response
 const unsigned long QUEUE_MAX_AGE_MS = 75; // Fits sender's 250 ms response deadline
 const unsigned long RECOVERY_IDLE_MS = 150; // Exceeds RTL parser timeout
 const unsigned long TRANSACTION_GUARD_MS = 2;
-const bool LOG_READBACKS = true;  // One line for every state read from the FPGA
-const int LOG_READBACK_BYTES = 16; // Longer reads are cut in the log only
-const bool LOG_RAW_FRAMES = false; // Avoid blocking UART service on slow debug output
 
 // ============================================================
 // BridgeCommand / reply bookkeeping
@@ -117,7 +125,10 @@ void handleWiFiConnected();
 void rememberWiFiChannel(uint8_t channel);
 void printEspNowStatus();
 void setupOTA();
-void printHex(const char *label, const uint8_t *data, int len);
+void debugPrint(const char *format, ...) __attribute__((format(printf, 1, 2)));
+void formatBytes(char *text, size_t size, const uint8_t *data, int len);
+void formatOrigin(char *text, size_t size, const BridgeCommand &c);
+void printCommand(const char *label, const BridgeCommand &c);
 void startCommand(const BridgeCommand &c);
 void processIncoming();
 void handleUdp();
@@ -229,7 +240,7 @@ void serviceWiFi() {
           activeEspNowChannel = channel;
           rememberWiFiChannel(channel);
         }
-        Serial.printf("WiFi OK, RSSI: %d dBm\n", WiFi.RSSI());
+        debugPrint("WiFi OK, RSSI: %d dBm", WiFi.RSSI());
         printEspNowStatus();
       }
       return;
@@ -285,9 +296,9 @@ void printEspNowStatus() {
   }
 
   if (lastEspNowReceiveMs == 0) {
-    Serial.printf("ESP-NOW listening on channel %u; no packets received yet.\n", activeEspNowChannel);
+    debugPrint("ESP-NOW listening on channel %u; no packets received yet.", activeEspNowChannel);
   } else {
-    Serial.printf("ESP-NOW listening on channel %u; last packet %lu ms ago.\n", activeEspNowChannel, millis() - lastEspNowReceiveMs);
+    debugPrint("ESP-NOW listening on channel %u; last packet %lu ms ago.", activeEspNowChannel, millis() - lastEspNowReceiveMs);
   }
 }
 
@@ -313,16 +324,57 @@ void setupOTA() {
 // ============================================================
 // Helpers
 // ============================================================
-void printHex(const char *label, const uint8_t *data, int len) {
-  if (!LOG_RAW_FRAMES) return;
-  Serial.print(label);
-  for (int i = 0; i < len; i++) {
-    if (data[i] < 0x10) {
-      Serial.print('0');
-    }
-    Serial.print(data[i], HEX);
-    Serial.print(i == len - 1 ? '\n' : ' ');
+// Prints one line and adds the line end. A line that does not fit in the serial
+// buffer is skipped and counted, so debug prints never hold up the bridge.
+void debugPrint(const char *format, ...) {
+  if (!DEBUG_PRINTS) return;
+  static unsigned int skipped = 0;
+  char line[DEBUG_LINE_BYTES];
+  va_list arguments;
+  va_start(arguments, format);
+  const int length = vsnprintf(line, sizeof(line), format, arguments);
+  va_end(arguments);
+  // The reserve covers the line end, the skipped count and the 128-byte UART hardware
+  // buffer, which some ESP32 package versions also report as free space.
+  if (length < 0 || Serial.availableForWrite() < static_cast<int>(strlen(line)) + 192) {
+    ++skipped;
+    return;
   }
+  if (skipped != 0) {
+    Serial.printf("(%u debug lines skipped)\n", skipped);
+    skipped = 0;
+  }
+  Serial.printf("%s\n", line);
+}
+
+// "4B 00 02 ", cut after DEBUG_DATA_BYTES or when the text is full.
+void formatBytes(char *text, size_t size, const uint8_t *data, int len) {
+  size_t used = 0;
+  text[0] = '\0';
+  for (int i = 0; i < len && i < DEBUG_DATA_BYTES && used + 4 <= size; i++) {
+    used += snprintf(text + used, size - used, "%02X ", data[i]);
+  }
+  if (len > DEBUG_DATA_BYTES) snprintf(text + used, size - used, "... ");
+}
+
+// "ESP-NOW 34:CD:B0:00:00:01" or "UDP 192.168.0.20:50000"
+void formatOrigin(char *text, size_t size, const BridgeCommand &c) {
+  if (c.src == FROM_UDP) {
+    snprintf(text, size, "UDP %u.%u.%u.%u:%u", c.ip[0], c.ip[1], c.ip[2], c.ip[3], c.port);
+  } else {
+    snprintf(text, size, "ESP-NOW %02X:%02X:%02X:%02X:%02X:%02X",
+      c.mac[0], c.mac[1], c.mac[2], c.mac[3], c.mac[4], c.mac[5]);
+  }
+}
+
+// For example: "To FPGA: 4B 00 02 30 75 01 0D from ESP-NOW 34:CD:B0:00:00:01"
+void printCommand(const char *label, const BridgeCommand &c) {
+  if (!DEBUG_PRINTS) return;
+  char bytes[DEBUG_DATA_BYTES * 3 + 5];
+  char origin[32];
+  formatBytes(bytes, sizeof(bytes), c.data, c.len);
+  formatOrigin(origin, sizeof(origin), c);
+  debugPrint("%s: %sfrom %s", label, bytes, origin);
 }
 
 // ============================================================
@@ -334,7 +386,6 @@ void startCommand(const BridgeCommand &c) {
   active = c;
   rxLen = 0;
   expectedReplySize = info.replySize;
-  printHex(c.src == FROM_UDP ? "UDP RX: " : "ESP-NOW RX: ", c.data, c.len);
   const size_t written = FPGA_UART.write(c.data, c.len);
   FPGA_UART.flush(true); // TX only: never discard an immediately arriving read reply
   if (written != static_cast<size_t>(c.len)) {
@@ -344,6 +395,7 @@ void startCommand(const BridgeCommand &c) {
   cmdSentMs = millis();
   waitingForReply = expectedReplySize != 0;
   if (!waitingForReply) {
+    printCommand("To FPGA", active); // A read is printed with its reply instead
     // Never wait 500 ms or invent an FPGA acknowledgement for a write.
     startGuard(TRANSACTION_GUARD_MS);
     active.src = FROM_NONE;
@@ -377,6 +429,7 @@ void processIncoming() {
     }
     if (millis() - c.receivedAt > QUEUE_MAX_AGE_MS) {
       Serial.println("Bridge: expired queued command discarded");
+      printCommand("Expired command", c);
       continue;
     }
     startCommand(c);
@@ -436,6 +489,9 @@ void pollFpga() {
     if (!waitingForReply) {
       // Late bytes must not become the next client's reply. Wait for silence
       // longer than the RTL timeout before accepting another transaction.
+      if (guardDurationMs != RECOVERY_IDLE_MS) { // Only the first byte of a burst
+        debugPrint("From FPGA: unexpected byte %02X, no read was waiting", b);
+      }
       startGuard(RECOVERY_IDLE_MS);
       continue;
     }
@@ -444,6 +500,7 @@ void pollFpga() {
       continue;
     }
     if (rxLen == 0 && b != 0x87) {
+      debugPrint("From FPGA: first byte is %02X instead of 87", b);
       abortCommand("Invalid FPGA reply header");
       continue;
     }
@@ -465,6 +522,12 @@ void pollFpga() {
 
 void abortCommand(const char *reason) {
   Serial.printf("Bridge: %s; discarding %d reply bytes\n", reason, rxLen);
+  printCommand("Failed command", active);
+  if (DEBUG_PRINTS && rxLen > 0) {
+    char bytes[DEBUG_DATA_BYTES * 3 + 5];
+    formatBytes(bytes, sizeof(bytes), rxBuf, rxLen);
+    debugPrint("From FPGA, incomplete or invalid: %s", bytes);
+  }
   waitingForReply = false;
   active.src = FROM_NONE;
   rxLen = 0;
@@ -476,7 +539,6 @@ void finishReply() {
     abortCommand("Invalid FPGA reply trailer/length");
     return;
   }
-  printHex("FPGA reply: ", rxBuf, rxLen);
   const bool sent = sendReply(); // First, so the print never delays the reply
   printReadback(sent);
   waitingForReply = false;
@@ -486,22 +548,14 @@ void finishReply() {
 
 // For example: "Readback addr=0x0A len=8 data=00 10 70 20 00 00 00 00 -> ESP-NOW 34:CD:B0:00:00:01"
 void printReadback(bool sent) {
-  if (!LOG_READBACKS) return;
+  if (!DEBUG_PRINTS) return;
   const int count = rxLen - 2; // Without the 87 header and the 6D trailer
-  char line[160];
-  int used = snprintf(line, sizeof(line), "Readback addr=0x%02X len=%d data=", active.data[1], count);
-  for (int i = 0; i < count && i < LOG_READBACK_BYTES; i++) {
-    used += snprintf(line + used, sizeof(line) - used, "%02X ", rxBuf[i + 1]);
-  }
-  if (count > LOG_READBACK_BYTES) used += snprintf(line + used, sizeof(line) - used, "... ");
-  if (active.src == FROM_UDP) {
-    used += snprintf(line + used, sizeof(line) - used, "-> UDP %u.%u.%u.%u:%u",
-      active.ip[0], active.ip[1], active.ip[2], active.ip[3], active.port);
-  } else {
-    used += snprintf(line + used, sizeof(line) - used, "-> ESP-NOW %02X:%02X:%02X:%02X:%02X:%02X",
-      active.mac[0], active.mac[1], active.mac[2], active.mac[3], active.mac[4], active.mac[5]);
-  }
-  Serial.printf("%s%s\n", line, sent ? "" : " (NOT SENT)");
+  char data[DEBUG_DATA_BYTES * 3 + 5];
+  char origin[32];
+  formatBytes(data, sizeof(data), rxBuf + 1, count);
+  formatOrigin(origin, sizeof(origin), active);
+  debugPrint("Readback addr=0x%02X len=%d data=%s-> %s%s", active.data[1], count, data, origin,
+    sent ? "" : " (NOT SENT)");
 }
 
 // Returns whether the reply was handed to the network; that does not confirm delivery.
@@ -545,6 +599,7 @@ bool sendReply() {
 void onReceive(const esp_now_recv_info_t *info, const uint8_t *incomingData, int len) {
   if (info == nullptr || incomingData == nullptr || len < 3 ||
       len > static_cast<int>(BridgeRtl::ESPNOW_LIMIT)) {
+    debugPrint("ESP-NOW: packet of %d bytes ignored", len);
     return;
   }
   BridgeCommand c;
@@ -554,14 +609,14 @@ void onReceive(const esp_now_recv_info_t *info, const uint8_t *incomingData, int
   memcpy(c.data, incomingData, len);
   memcpy(c.mac, info->src_addr, 6);
   // Drop on overflow/invalid framing; never block the WiFi task or fabricate a reply.
-  enqueueCommand(c);
+  if (!enqueueCommand(c)) printCommand("ESP-NOW command dropped, invalid or queue full", c);
 }
 
 // ============================================================
 // Setup
 // ============================================================
 void setup() {
-  Serial.setTxBufferSize(1024); // Prints wait here instead of holding up the bridge
+  Serial.setTxBufferSize(SERIAL_TX_BUFFER_BYTES); // Prints wait here instead of holding up the bridge
   Serial.begin(115200);
   delay(300);
   Serial.println("FIRMWARE: RTL command bridge (source-routed replies), built " __DATE__ " " __TIME__);

@@ -25,6 +25,7 @@
 #include <ArduinoOTA.h>
 #include <esp_now.h>
 #include <esp_wifi.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <string.h>
 #include <freertos/FreeRTOS.h>
@@ -32,6 +33,15 @@
 
 #include "secrets.h"
 #include "light_protocol.h"
+
+// ============================================================
+// Debug prints
+// true:  also every button press, every command sent and every state change.
+// false: only startup messages, connection changes, warnings and errors.
+// ============================================================
+const bool DEBUG_PRINTS = true;
+const size_t DEBUG_LINE_BYTES = 200;
+const size_t SERIAL_TX_BUFFER_BYTES = 4096; // Holds the burst of lines at startup
 
 // ============================================================
 // Receiver ESP32 MAC addresses
@@ -256,6 +266,8 @@ const int NUM_BLINDS = sizeof(myBlinds) / sizeof(myBlinds[0]);
 // ============================================================
 // Forward declarations
 // ============================================================
+void debugPrint(const char *format, ...) __attribute__((format(printf, 1, 2)));
+void printSend(const char *label, const char *receiverName, const uint8_t receiverMac[], const uint8_t bytes[], size_t size, esp_err_t result);
 void addEspNowPeer(const uint8_t receiverMac[], const char* receiverName);
 void setupWiFi();
 void serviceWiFi();
@@ -288,9 +300,9 @@ void onLightReceive(const esp_now_recv_info_t *info, const uint8_t *data, int le
 int getBlindButtonState(BlindButton &button);
 void handleBlindButton(Blind &blind, BlindButton &button);
 void sendBlindCommandPacket(Blind &blind, uint8_t addr, uint8_t data);
-void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[], bool logPacket);
+void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[]);
 void sendBlindInitPacket(Blind &blind);
-void sendBlindEnablePacket(Blind &blind, bool logPacket);
+void sendBlindEnablePacket(Blind &blind);
 void resendBlindSetup();
 uint8_t blindTravelSeconds(const Blind &blind);
 void sendBlindBothStop(Blind &blind, BlindButton &triggeringButton);
@@ -304,6 +316,7 @@ void onSendCallback(const wifi_tx_info_t *info, esp_now_send_status_t status);
 // Setup
 // ============================================================
 void setup() {
+  Serial.setTxBufferSize(SERIAL_TX_BUFFER_BYTES);
   Serial.begin(115200);
   delay(300);
 
@@ -406,6 +419,48 @@ void loop() {
   }
 }
 
+// ============================================================
+// Debug prints
+// ============================================================
+// Prints one line and adds the line end. A line that does not fit in the serial
+// buffer is skipped and counted, so debug prints never hold up the buttons or the radio.
+void debugPrint(const char *format, ...) {
+  if (!DEBUG_PRINTS) return;
+  static unsigned int skipped = 0;
+  char line[DEBUG_LINE_BYTES];
+  va_list arguments;
+  va_start(arguments, format);
+  const int length = vsnprintf(line, sizeof(line), format, arguments);
+  va_end(arguments);
+  // The reserve covers the line end, the skipped count and the 128-byte UART hardware
+  // buffer, which some ESP32 package versions also report as free space.
+  if (length < 0 || Serial.availableForWrite() < static_cast<int>(strlen(line)) + 192) {
+    ++skipped;
+    return;
+  }
+  if (skipped != 0) {
+    Serial.printf("(%u debug lines skipped)\n", skipped);
+    skipped = 0;
+  }
+  Serial.printf("%s\n", line);
+}
+
+// One line per command. A failed send is always printed. "queued" means accepted
+// for radio transmission, not applied by the FPGA.
+void printSend(const char *label, const char *receiverName, const uint8_t receiverMac[], const uint8_t bytes[], size_t size, esp_err_t result) {
+  if (result != ESP_OK) {
+    Serial.printf("[%s -> %s] Send failed: %s\n", label, receiverName, esp_err_to_name(result));
+  }
+  if (!DEBUG_PRINTS) return;
+  char hex[sizeof(LightRtl::Packet::bytes) * 3 + 1] = "";
+  for (size_t i = 0; i < size && i < sizeof(LightRtl::Packet::bytes); ++i) {
+    snprintf(hex + i * 3, sizeof(hex) - i * 3, "%02X ", bytes[i]);
+  }
+  debugPrint("[%s -> %s %02X:%02X:%02X:%02X:%02X:%02X] %squeued=%s", label, receiverName,
+    receiverMac[0], receiverMac[1], receiverMac[2], receiverMac[3], receiverMac[4], receiverMac[5],
+    hex, result == ESP_OK ? "OK" : "FAIL");
+}
+
 void addEspNowPeer(const uint8_t receiverMac[], const char* receiverName) {
   if (receiverMac == nullptr) {
     return;
@@ -446,6 +501,8 @@ bool radioBusy() {
 
 void sendStartupPackets() {
   startupPacketsSent = true;
+  debugPrint("Sending startup packets on channel %u, WiFi %s", activeEspNowChannel,
+    wifiLink == WiFiLink::CONNECTED ? "connected" : "not connected");
   for (int i = 0; i < NUM_LIGHT_BUTTONS; i++) {
     sendLightBrightness(lightButtons[i]);
   }
@@ -544,7 +601,7 @@ void serviceWiFi() {
           activeEspNowChannel = channel;
           rememberWiFiChannel(channel);
         }
-        Serial.printf("WiFi OK, RSSI: %d dBm\n", WiFi.RSSI());
+        debugPrint("WiFi OK, RSSI: %d dBm", WiFi.RSSI());
       }
       return;
   }
@@ -683,9 +740,9 @@ void updateConfirmedLightStates() {
     }
     known = known && hasDestination;
     if (known && (!button.stateKnown || button.lightOn != anyOn)) {
-      Serial.printf("[Light pin %d] FPGA confirmed %s\n", button.pin, anyOn ? "ON" : "OFF");
+      debugPrint("[Light pin %d] FPGA confirmed %s", button.pin, anyOn ? "ON" : "OFF");
     } else if (!known && button.stateKnown) {
-      Serial.printf("[Light pin %d] state UNKNOWN; waiting for FPGA readback\n", button.pin);
+      debugPrint("[Light pin %d] state UNKNOWN; waiting for FPGA readback", button.pin);
     }
     if (known) button.lightOn = anyOn; // The only assignment to live on/off state
     button.stateKnown = known;
@@ -712,10 +769,23 @@ void serviceLightTransport() {
   while (xQueueReceive(lightReplyQueue, &event, 0) == pdTRUE) {
     // Reject unrelated, unsolicited, expired and malformed replies.
     if (pendingLightRead < 0 || now - lightReadStartedAt >= LIGHT_REPLY_TIMEOUT_MS ||
-        memcmp(event.mac, lightPeers[pendingLightRead].mac, 6) != 0) continue;
+        memcmp(event.mac, lightPeers[pendingLightRead].mac, 6) != 0) {
+      debugPrint("[LIGHT] Late or unexpected reply from %02X:%02X:%02X:%02X:%02X:%02X ignored",
+        event.mac[0], event.mac[1], event.mac[2], event.mac[3], event.mac[4], event.mac[5]);
+      continue;
+    }
     const LightRtl::EnableReply reply = LightRtl::decodeEnables(event.bytes, sizeof(event.bytes));
-    if (!reply.valid) continue;
+    if (!reply.valid) {
+      debugPrint("[LIGHT] Invalid reply ignored: starts with %02X, ends with %02X",
+        event.bytes[0], event.bytes[sizeof(event.bytes) - 1]);
+      continue;
+    }
     LightPeerState &peer = lightPeers[pendingLightRead];
+    if (!peer.known || peer.enabled != reply.enabled) { // Not every poll, only news
+      debugPrint("[LIGHT] %02X:%02X:%02X:%02X:%02X:%02X reports enabled channels 0x%08lX%08lX",
+        event.mac[0], event.mac[1], event.mac[2], event.mac[3], event.mac[4], event.mac[5],
+        static_cast<unsigned long>(reply.enabled >> 32), static_cast<unsigned long>(reply.enabled & 0xFFFFFFFFUL));
+    }
     peer.enabled = reply.enabled;
     peer.known = true;
     peer.confirmedAt = now;
@@ -782,6 +852,8 @@ void handleLightButton(LightButton &button) {
     button.pressStartTime = now;
     button.dimTimer = now;
     button.ignorePress = !button.stateKnown;
+    debugPrint("[Light pin %d] Pressed, light is %s", button.pin,
+      !button.stateKnown ? "UNKNOWN" : button.lightOn ? "ON" : "OFF");
     if (button.ignorePress) {
       Serial.printf("[Light pin %d] Waiting for confirmed state; press again after readback\n", button.pin);
       return;
@@ -802,7 +874,7 @@ void handleLightButton(LightButton &button) {
         button.isDimming = true;
         button.dimmingUp = !button.dimmingUp;
         button.dimTimer = now;
-        Serial.printf("[Light pin %d] Dim %s\n", button.pin, button.dimmingUp ? "UP" : "DOWN");
+        debugPrint("[Light pin %d] Dim %s", button.pin, button.dimmingUp ? "UP" : "DOWN");
       }
 
       if (now - button.dimTimer >= DIM_STEP_MS) {
@@ -814,6 +886,7 @@ void handleLightButton(LightButton &button) {
 
   if (currentState == HIGH && button.isPressed) {
     button.isPressed = false;
+    debugPrint("[Light pin %d] Released after %lu ms", button.pin, now - button.pressStartTime);
 
     if (!button.ignorePress && button.stateKnown && !button.isDimming && button.wasOnAtPress) {
       sendLightOff(button);
@@ -892,13 +965,9 @@ void sendLightPacket(LightButton &button, LightDestination &destination, const L
 }
 
 void printLightResult(LightButton &button, LightDestination &destination, const LightPacket &packet, esp_err_t result) {
-  Serial.printf("[LIGHT pin %d -> %s] bytes=%u frame=", button.pin,
-    destination.receiverName, static_cast<unsigned>(packet.size));
-  for (size_t i = 0; i < packet.size; ++i) {
-    Serial.printf("%02X ", packet.bytes[i]);
-  }
-  // ESP_OK means queued for radio transmission, not applied by the FPGA.
-  Serial.printf("queued=%s\n", result == ESP_OK ? "OK" : "FAIL");
+  char label[24];
+  snprintf(label, sizeof(label), "LIGHT pin %d", button.pin);
+  printSend(label, destination.receiverName, destination.receiverMac, packet.bytes, packet.size, result);
 }
 
 int getLightButtonState(LightButton &button) {
@@ -933,7 +1002,7 @@ void handleBlindButton(Blind &blind, BlindButton &button) {
     button.wasStopPress = false;
 
     if (blind.motion != STOPPED) {
-      Serial.printf("[Blind pin %d] %s pressed while moving - full stop\n",
+      debugPrint("[Blind pin %d] %s pressed while moving - full stop",
         button.pin, button.goingUp ? "UP" : "DOWN");
       sendBlindBothStop(blind, button);
       button.wasStopPress = true;
@@ -951,15 +1020,15 @@ void handleBlindButton(Blind &blind, BlindButton &button) {
     blind.moveStartedAt = now;
     blind.lastMoveSentAt = now;
     blind.moveRepeatsLeft = BLIND_MOVE_REPEATS;
+    debugPrint("[Blind pin %d] Press - MOVE %s addr=0x%02X", button.pin, button.goingUp ? "UP" : "DOWN", addr);
     sendBlindCommandPacket(blind, addr, 0x01);
-    Serial.printf("[Blind pin %d] Press - MOVE addr=0x%02X\n", button.pin, addr);
   }
 
   if (currentState == LOW && button.isPressed && !button.wasStopPress) {
     unsigned long heldMs = now - button.pressStartTime;
     if (heldMs > BLIND_TAP_MAX_MS && !button.holdActive) {
       button.holdActive = true;
-      Serial.printf("[Blind pin %d] Hold active addr=0x%02X\n", button.pin, addr);
+      debugPrint("[Blind pin %d] Hold active addr=0x%02X", button.pin, addr);
     }
   }
 
@@ -968,26 +1037,26 @@ void handleBlindButton(Blind &blind, BlindButton &button) {
 
     if (button.wasStopPress) {
       button.wasStopPress = false;
-      Serial.printf("[Blind pin %d] Stop press released - ignored\n", button.pin);
+      debugPrint("[Blind pin %d] Stop press released - ignored", button.pin);
       return;
     }
 
     if (button.holdActive) {
+      debugPrint("[Blind pin %d] Hold released - STOP addr=0x%02X", button.pin, addr);
       stopBlind(blind);
       button.holdActive = false;
-      Serial.printf("[Blind pin %d] Hold released - STOP addr=0x%02X\n", button.pin, addr);
     } else {
-      Serial.printf("[Blind pin %d] Tap released - movement continues\n", button.pin);
+      debugPrint("[Blind pin %d] Tap released - movement continues", button.pin);
     }
   }
 }
 
 void sendBlindCommandPacket(Blind &blind, uint8_t addr, uint8_t data) {
   const uint8_t payload[] = {data};
-  sendBlindRawPacket(blind, addr, 0x00, payload, true);
+  sendBlindRawPacket(blind, addr, 0x00, payload);
 }
 
-void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[], bool logPacket) {
+void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_t data[]) {
   const size_t dataBytes = (size_t)length + 1;
   const size_t packetBytes = 3 + dataBytes + 1;
 
@@ -1003,19 +1072,10 @@ void sendBlindRawPacket(Blind &blind, uint8_t addr, uint8_t length, const uint8_
   memcpy(&packet[3], data, dataBytes);
   packet[3 + dataBytes] = PACKET_EOP;
 
-  if (!logPacket) {
-    esp_now_send(blind.receiverMac, packet, packetBytes);
-    return;
-  }
-
-  Serial.printf("[BLINDS %s -> %s] 0x%02X 0x%02X 0x%02X", blind.name, blind.receiverName, PACKET_HEADER, addr, length);
-  for (size_t i = 0; i < dataBytes; i++) {
-    Serial.printf(" 0x%02X", data[i]);
-  }
-  Serial.printf(" 0x%02X\n", PACKET_EOP);
-
-  esp_err_t result = esp_now_send(blind.receiverMac, packet, packetBytes);
-  Serial.printf("[BLINDS] Sent to %s - %s\n", blind.receiverName, result == ESP_OK ? "OK" : "FAIL");
+  const esp_err_t result = esp_now_send(blind.receiverMac, packet, packetBytes);
+  char label[48];
+  snprintf(label, sizeof(label), "BLINDS %s", blind.name);
+  printSend(label, blind.receiverName, blind.receiverMac, packet, packetBytes, result);
 }
 
 uint8_t blindTravelSeconds(const Blind &blind) {
@@ -1027,15 +1087,17 @@ uint8_t blindTravelSeconds(const Blind &blind) {
 void sendBlindInitPacket(Blind &blind) {
   const uint16_t travelLimit = blindTravelSeconds(blind) * 500U;
   const uint8_t payload[] = {lowByte(travelLimit), highByte(travelLimit), 0x00};
-  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload, true);
-  sendBlindEnablePacket(blind, true);
+  debugPrint("[BLINDS %s] Startup: setup off, then on; addr=0x%02X travel=%u s (%u steps of 2 ms)",
+    blind.name, blind.addrBase, blindTravelSeconds(blind), travelLimit);
+  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload);
+  sendBlindEnablePacket(blind);
 }
 
-void sendBlindEnablePacket(Blind &blind, bool logPacket) {
+void sendBlindEnablePacket(Blind &blind) {
   // 500 steps of 2 ms per second, low byte first.
   const uint16_t travelLimit = blindTravelSeconds(blind) * 500U;
   const uint8_t payload[] = {lowByte(travelLimit), highByte(travelLimit), 0x01};
-  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload, logPacket);
+  sendBlindRawPacket(blind, blind.addrBase, 0x02, payload);
 }
 
 // Covers a lost setup packet and a restarted FPGA. A blind that is already set up
@@ -1050,7 +1112,7 @@ void resendBlindSetup() {
     return;
   }
   lastSentAt = millis();
-  sendBlindEnablePacket(myBlinds[nextBlind], false);
+  sendBlindEnablePacket(myBlinds[nextBlind]);
   nextBlind = (nextBlind + 1) % (NUM_BLINDS > 0 ? NUM_BLINDS : 1);
 }
 
@@ -1079,17 +1141,19 @@ void serviceBlind(Blind &blind) {
 
   if (blind.stopRepeatsLeft > 0 && now - blind.lastStopSentAt >= BLIND_STOP_REPEAT_MS) {
     --blind.stopRepeatsLeft;
+    debugPrint("[BLINDS %s] Repeating stop, %u left", blind.name, blind.stopRepeatsLeft);
     sendBlindStopPackets(blind);
   }
 
   if (blind.moveRepeatsLeft > 0 && now - blind.lastMoveSentAt >= BLIND_MOVE_REPEAT_MS) {
     --blind.moveRepeatsLeft;
+    debugPrint("[BLINDS %s] Repeating move, %u left", blind.name, blind.moveRepeatsLeft);
     blind.lastMoveSentAt = now;
     sendBlindCommandPacket(blind, blind.motion == GOING_UP ? blind.addrUp : blind.addrDown, 0x01);
   }
 
   if (blind.motion != STOPPED && now - blind.moveStartedAt >= blindTravelSeconds(blind) * 1000UL) {
-    Serial.printf("[BLINDS %s] Travel time over - STOP\n", blind.name);
+    debugPrint("[BLINDS %s] Travel time over - STOP", blind.name);
     stopBlind(blind);
   }
 }
