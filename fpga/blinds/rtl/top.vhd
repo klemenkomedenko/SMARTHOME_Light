@@ -11,7 +11,7 @@ entity top is
         g_N_BLINDS     : integer := 9; --! Number of blinds in the system
         g_N_ON_OFF     : integer := 10; --! Number of blinds in the system
         g_timer : integer := 30000; --! Shortest opening after a restart in beats (60 s); a longer travel limit extends it
-        g_dly_timer : integer := 800; --! Default timer value for delay operations
+        g_dly_timer : integer := 250; --! Motor pause after every stop in beats (0.5 s); check the motor datasheet before lowering it
         g_RX_TIMEOUT_MS : positive := 20 --! Longest gap inside a UART frame; must stay below the sender's 100 ms stop repeat
     );
     port (

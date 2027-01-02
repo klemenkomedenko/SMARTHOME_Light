@@ -94,6 +94,14 @@ with working bidirectional UART wiring and a matching radio channel.
 
 ## Blind buttons
 
+- A short press (up to 400 ms) moves the blind fully up or down. Any press while the blind
+  moves only stops it; the next press moves it again. A longer press moves the blind only
+  while the button is held.
+- While a blind moves, the sender reads its up and down registers every `BLIND_READ_MS`
+  (500 ms). The FPGA clears them when the blind reaches the end, so the next press moves the
+  blind at once. Without this, a press could count as a stop for the rest of the travel time.
+  After 3 missing answers the sender uses only the travel time and asks again after
+  a minute.
 - Stop commands have no reply, so each stop is sent once and then repeated
   `BLIND_STOP_REPEATS` (3) times, `BLIND_STOP_REPEAT_MS` (100 ms) apart. A new
   movement cancels the remaining repeats and first stops the opposite direction.
@@ -101,8 +109,8 @@ with working bidirectional UART wiring and a matching radio channel.
   `BLIND_MOVE_REPEAT_MS` (100 ms) apart. Repeats don't change a blind that is
   already moving, and a stop cancels them.
 - Each blind in `myBlinds` has its own `travelSeconds` (default 60, 1 to 131): the
-  longest time one movement may take. When it has passed, the sender sends stop and
-  treats the blind as stopped, so the next press moves it at once. Set it above the
+  longest time one movement may take. If the FPGA has not reported the end 3 s after it
+  (`BLIND_TRAVEL_MARGIN_MS`), the sender sends stop and treats the blind as stopped. Set it above the
   blind's full travel time; a shorter value stops it early. At startup the sender
   also writes this time to the blind FPGA as that blind's travel limit.
 - The FPGA ignores a blind's buttons until it has received this setup, so the

@@ -69,6 +69,15 @@ const uint8_t BLIND_MOVE_REPEATS = 3; // Extra sends after the first
 const unsigned long BLIND_MOVE_REPEAT_MS = 100;
 // How often each blind's setup is sent again. The FPGA ignores buttons without it.
 const unsigned long BLIND_SETUP_RESEND_MS = 5000;
+// The FPGA ends a movement itself. The sender's own stop comes this much later, because
+// the FPGA may first wait for the motor pause.
+const unsigned long BLIND_TRAVEL_MARGIN_MS = 3000;
+// While a blind moves, the sender asks the FPGA whether it still does. Without answers
+// it stops asking for a while, because an unanswered read holds up the receiver.
+const unsigned long BLIND_READ_MS = 500;
+const unsigned long BLIND_READ_TIMEOUT_MS = 250;
+const uint8_t BLIND_READ_MAX_MISSED = 3;
+const unsigned long BLIND_READ_PAUSE_MS = 60000;
 // The FPGA changes duty by g_DIM_STEP (41) per command, so the full range takes
 // 100 commands: 10 seconds.
 // Preserve the existing pacing instead of flooding the radio with a burst.
@@ -242,8 +251,8 @@ struct Blind {
   const char* name;
   const uint8_t* receiverMac;
   const char* receiverName;
-  // Seconds for a full movement plus a margin. After this long the sender sends
-  // stop and treats the blind as stopped. Also the travel limit in the FPGA.
+  // Seconds for a full movement plus a margin. The travel limit in the FPGA. Also
+  // ends the movement here when the FPGA does not report the end.
   uint8_t travelSeconds;
 
   unsigned long moveStartedAt = 0;
@@ -251,7 +260,20 @@ struct Blind {
   uint8_t stopRepeatsLeft = 0;
   unsigned long lastMoveSentAt = 0;
   uint8_t moveRepeatsLeft = 0;
+  unsigned long lastReadAt = 0;
+  uint8_t readsMissed = 0;
 };
+
+// Reply to a read of the up and down registers: 87 up down 6D.
+constexpr size_t BLIND_REPLY_SIZE = 4;
+struct BlindReplyEvent {
+  uint8_t mac[6];
+  uint8_t bytes[BLIND_REPLY_SIZE];
+};
+QueueHandle_t blindReplyQueue = nullptr;
+Blind *pendingBlindRead = nullptr; // One read at a time, because replies carry no address
+bool blindReadOutdated = false;    // A button changed the movement after the read was sent
+unsigned long blindReadStartedAt = 0;
 
 Blind myBlinds[] = {
   {
@@ -295,7 +317,7 @@ void setupLightReadback();
 void updateConfirmedLightStates();
 void serviceLightTransport();
 void startLightRead(int peerIndex);
-void onLightReceive(const esp_now_recv_info_t *info, const uint8_t *data, int length);
+void onReceive(const esp_now_recv_info_t *info, const uint8_t *data, int length);
 
 int getBlindButtonState(BlindButton &button);
 void handleBlindButton(Blind &blind, BlindButton &button);
@@ -309,6 +331,8 @@ void sendBlindBothStop(Blind &blind, BlindButton &triggeringButton);
 void sendBlindStopPackets(Blind &blind);
 void stopBlind(Blind &blind);
 void serviceBlind(Blind &blind);
+void startBlindRead(Blind &blind);
+void serviceBlindReadback();
 
 void onSendCallback(const wifi_tx_info_t *info, esp_now_send_status_t status);
 
@@ -414,6 +438,7 @@ void loop() {
     handleBlindButton(myBlinds[i], myBlinds[i].btnDown);
     serviceBlind(myBlinds[i]);
   }
+  serviceBlindReadback();
   if (startupPacketsSent) {
     resendBlindSetup();
   }
@@ -496,7 +521,7 @@ bool radioBusy() {
   for (int i = 0; i < NUM_BLINDS; i++) {
     if (myBlinds[i].stopRepeatsLeft > 0 || myBlinds[i].moveRepeatsLeft > 0) return true;
   }
-  return anyButtonDown() || pendingLightRead >= 0 || urgentLightRead >= 0 || lightWriteCount > 0;
+  return anyButtonDown() || pendingBlindRead != nullptr || pendingLightRead >= 0 || urgentLightRead >= 0 || lightWriteCount > 0;
 }
 
 void sendStartupPackets() {
@@ -704,15 +729,24 @@ void setupLightReadback() {
     }
   }
   lightReplyQueue = xQueueCreate(8, sizeof(LightReplyEvent));
-  if (lightReplyQueue == nullptr || esp_now_register_recv_cb(onLightReceive) != ESP_OK) {
-    Serial.println("Cannot initialize light readback; stopping setup");
+  blindReplyQueue = xQueueCreate(4, sizeof(BlindReplyEvent));
+  if (lightReplyQueue == nullptr || blindReplyQueue == nullptr || esp_now_register_recv_cb(onReceive) != ESP_OK) {
+    Serial.println("Cannot initialize readback; stopping setup");
     while (true) delay(1000);
   }
 }
 
-void onLightReceive(const esp_now_recv_info_t *info, const uint8_t *data, int length) {
-  if (info == nullptr || data == nullptr || lightReplyQueue == nullptr ||
-      length != static_cast<int>(LightRtl::ENABLE_REPLY_SIZE)) return;
+// Light and blind replies differ in length.
+void onReceive(const esp_now_recv_info_t *info, const uint8_t *data, int length) {
+  if (info == nullptr || data == nullptr || lightReplyQueue == nullptr || blindReplyQueue == nullptr) return;
+  if (length == static_cast<int>(BLIND_REPLY_SIZE)) {
+    BlindReplyEvent event = {};
+    memcpy(event.mac, info->src_addr, sizeof(event.mac));
+    memcpy(event.bytes, data, sizeof(event.bytes));
+    xQueueSend(blindReplyQueue, &event, 0);
+    return;
+  }
+  if (length != static_cast<int>(LightRtl::ENABLE_REPLY_SIZE)) return;
   LightReplyEvent event = {};
   memcpy(event.mac, info->src_addr, sizeof(event.mac));
   memcpy(event.bytes, data, sizeof(event.bytes));
@@ -1017,6 +1051,7 @@ void handleBlindButton(Blind &blind, BlindButton &button) {
     }
 
     blind.motion = button.goingUp ? GOING_UP : GOING_DOWN;
+    if (pendingBlindRead == &blind) blindReadOutdated = true;
     blind.moveStartedAt = now;
     blind.lastMoveSentAt = now;
     blind.moveRepeatsLeft = BLIND_MOVE_REPEATS;
@@ -1135,7 +1170,7 @@ void stopBlind(Blind &blind) {
   blind.motion = STOPPED;
 }
 
-// Repeats stop commands and ends a movement after the full travel time.
+// Repeats stop commands and ends a movement that is overdue.
 void serviceBlind(Blind &blind) {
   const unsigned long now = millis();
 
@@ -1152,9 +1187,56 @@ void serviceBlind(Blind &blind) {
     sendBlindCommandPacket(blind, blind.motion == GOING_UP ? blind.addrUp : blind.addrDown, 0x01);
   }
 
-  if (blind.motion != STOPPED && now - blind.moveStartedAt >= blindTravelSeconds(blind) * 1000UL) {
+  if (blind.motion != STOPPED && now - blind.moveStartedAt >= blindTravelSeconds(blind) * 1000UL + BLIND_TRAVEL_MARGIN_MS) {
     debugPrint("[BLINDS %s] Travel time over - STOP", blind.name);
     stopBlind(blind);
+  }
+}
+
+void startBlindRead(Blind &blind) {
+  const uint8_t request[] = {0xB4, blind.addrUp, 0x01}; // Up and down, two bytes
+  blind.lastReadAt = millis();
+  blindReadStartedAt = blind.lastReadAt;
+  blindReadOutdated = false;
+  if (esp_now_send(blind.receiverMac, request, sizeof(request)) == ESP_OK) pendingBlindRead = &blind;
+}
+
+// The FPGA clears a command when the blind reaches the end, or while it ignores the
+// buttons after a restart. Then the next press must move the blind, not stop it.
+void serviceBlindReadback() {
+  const unsigned long now = millis();
+  BlindReplyEvent event;
+  while (xQueueReceive(blindReplyQueue, &event, 0) == pdTRUE) {
+    if (pendingBlindRead == nullptr || memcmp(event.mac, pendingBlindRead->receiverMac, 6) != 0 ||
+        event.bytes[0] != 0x87 || event.bytes[BLIND_REPLY_SIZE - 1] != 0x6D) continue;
+    Blind &blind = *pendingBlindRead;
+    pendingBlindRead = nullptr;
+    blind.readsMissed = 0;
+    if (!blindReadOutdated && blind.motion != STOPPED && event.bytes[1] == 0 && event.bytes[2] == 0) {
+      debugPrint("[BLINDS %s] FPGA reports the movement has ended", blind.name);
+      blind.motion = STOPPED;
+    }
+  }
+  if (pendingBlindRead != nullptr) {
+    if (now - blindReadStartedAt < BLIND_READ_TIMEOUT_MS) return;
+    Blind &blind = *pendingBlindRead;
+    pendingBlindRead = nullptr;
+    if (++blind.readsMissed >= BLIND_READ_MAX_MISSED) {
+      Serial.printf("[BLINDS %s] FPGA does not answer; using the travel time only\n", blind.name);
+    }
+  }
+  for (int i = 0; i < NUM_BLINDS; i++) {
+    Blind &blind = myBlinds[i];
+    if (blind.readsMissed >= BLIND_READ_MAX_MISSED) {
+      if (now - blind.lastReadAt < BLIND_READ_PAUSE_MS) continue;
+      blind.readsMissed = 0;
+    }
+    // After the repeats, so a lost first packet does not look like an ended movement.
+    if (blind.motion != STOPPED && blind.moveRepeatsLeft == 0 &&
+        now - blind.lastMoveSentAt >= BLIND_MOVE_REPEAT_MS && now - blind.lastReadAt >= BLIND_READ_MS) {
+      startBlindRead(blind);
+      return;
+    }
   }
 }
 

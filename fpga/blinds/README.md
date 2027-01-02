@@ -29,7 +29,7 @@ Build and test commands are in [building](../../docs/building.md), the registers
 | `g_N_BLINDS` | 9 | Number of blinds, 5 registers each |
 | `g_N_ON_OFF` | 10 | Number of on/off relays, 1 register each |
 | `g_timer` | 30000 | Shortest opening after a restart, 60 s |
-| `g_dly_timer` | 800 | Pause between movements, 1.6 s |
+| `g_dly_timer` | 250 | Motor pause after every stop, 0.5 s. A command sent during it waits. Check the motor datasheet before lowering it |
 | `g_RX_TIMEOUT_MS` | 20 | Drops an unfinished UART frame |
 
 After a restart the opening takes the travel time that the button board sends, but at least

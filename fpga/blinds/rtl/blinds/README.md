@@ -37,7 +37,7 @@ Source: [blinds.vhd](blinds.vhd)
    register is cleared. It stops by itself at the end of the travel and clears the command.
 4. **Pause.** Every movement is followed by a pause of `g_dly_timer` beats.
 
-`top` sets `g_timer` to 30000 (60 s) and `g_dly_timer` to 800 (1.6 s).
+`top` sets `g_timer` to 30000 (60 s) and `g_dly_timer` to 250 (0.5 s).
 
 Writing 0 to the setup register stops the blind. Setting it to 1 again repeats the restart
 run. The position does not include movements made with the
